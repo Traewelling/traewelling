@@ -11,6 +11,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/welcome.css',
+                'resources/css/year-in-review.css',
                 'resources/js/year-in-review.js',
                 'resources/tailwind-app/app.ts',
                 'resources/tailwind-app/welcome.ts',

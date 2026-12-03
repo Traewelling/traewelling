@@ -22,6 +22,29 @@ Check back here regularly to stay ahead of removals.
 
 ---
 
+# 2026-12-03
+
+`GET /api/v1/statistics/overview` now contains `totalDurationMinutes`, `totalArrivalDelayMinutes`,
+`totalPunctualArrivals`, `totalArrivalsWithActualTime`, `totalOperators`, `totalOperatorsWithoutWikidata`,
+`totalLines`, `totalStations` and `totalEvents` in `summary`.
+
+`GET /api/v1/statistics/favorites` now contains `operators` (with `operatorId`, `name`, `wikidataId`, `count`,
+`distanceKm` and `durationMinutes`), and `durationMinutes` in `lines` and `routes`. The new query parameter `order` (`count`, `distance` or `duration`, default `count`) sorts lines, routes
+and operators. `lines` are now grouped by operator as well and contain `operator`.
+
+New endpoint `GET /api/v1/statistics/records`: the fastest, slowest and most delayed check-in and the most liked
+check-ins in a date range.
+
+New endpoint `GET /api/v1/statistics/events`: the events the user checked in to in a date range, with the number,
+distance and duration of the user's check-ins.
+
+`GET /api/v1/statistics/global` accepts the optional query parameters `from` and `until`, at most 365 days apart.
+Without them it still returns the last 4 weeks.
+
+Removed the undocumented endpoint `GET /api/v1/year-in-review`.
+
+---
+
 # 2026-11-26
 
 `TransportResource` now contains `feed` and `routeId`: the Transitous feed and the GTFS `route_id` of the trip, e.g.

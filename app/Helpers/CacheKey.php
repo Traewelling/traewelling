@@ -8,6 +8,7 @@ use App\Enum\TravelType;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class CacheKey
 {
@@ -54,6 +55,8 @@ class CacheKey
     private const string ICS_USER_MONTHLY = 'IcsUserMonthly_%s_%s';
 
     private const string REROUTE_POLYLINE_JOB = 'ReroutePolylineJob_%s';
+
+    private const string STATISTICS_USER_VERSION = 'StatisticsUserVersion_%s';
 
     // formatting keys
     private const string FOR = '%s-for-%s';
@@ -129,7 +132,7 @@ class CacheKey
             self::FROM_TO,
             self::STATISTICS_GLOBAL,
             $from->toDateString(),
-            $to->startOfHour()->toDateString()
+            $to->toDateString()
         );
     }
 
@@ -141,11 +144,6 @@ class CacheKey
     public static function getMastodonProfileErrorKey(User $user): string
     {
         return sprintf('mastodon_error_%s', $user->id);
-    }
-
-    public static function getYearInReviewKey(User $user, int $year): string
-    {
-        return sprintf('year-in-review-%s-%s', $user->id, $year);
     }
 
     public static function getAccountDeletionNotificationTwoWeeksBeforeKey(User $user): string
@@ -163,6 +161,20 @@ class CacheKey
     public static function forgetIcsUserMonthly(User|int $user, Carbon $date): void
     {
         Cache::forget(self::getIcsUserMonthlyKey($user, $date));
+    }
+
+    public static function getUserStatisticsKey(User|int $user, string ...$parts): string
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+        $version = Cache::get(sprintf(self::STATISTICS_USER_VERSION, $userId), 0);
+
+        return implode('.', ['stats', $userId, $version, ...$parts]);
+    }
+
+    public static function forgetUserStatistics(User|int $user): void
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+        Cache::forever(sprintf(self::STATISTICS_USER_VERSION, $userId), Str::random(8));
     }
 
     public static function increment(string $key): void

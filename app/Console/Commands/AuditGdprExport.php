@@ -8,7 +8,6 @@ use App\Models\Checkin;
 use App\Models\Status;
 use App\Models\User;
 use App\Models\Webhook;
-use App\Models\YearInReviewCache;
 use App\Services\PersonalDataSelection\Exporters\Base\AbstractExporter;
 use App\Services\PersonalDataSelection\Exporters\StatusExporter;
 use Illuminate\Console\Command;
@@ -122,9 +121,7 @@ class AuditGdprExport extends Command
      * Model classes whose tables have a user_id column but are intentionally not exported.
      * Format: 'App\Models\Foo' => 'justification'
      */
-    private const INTENTIONALLY_EXCLUDED_MODELS = [
-        YearInReviewCache::class => 'Derived/cached statistics, regeneratable from exported data',
-    ];
+    private const INTENTIONALLY_EXCLUDED_MODELS = [];
 
     private const MANUAL_MODEL_EXPORTERS = [
         Status::class => StatusExporter::class,

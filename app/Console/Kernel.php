@@ -3,7 +3,6 @@
 namespace App\Console;
 
 use App\Console\Commands\CacheLeaderboard;
-use App\Console\Commands\CacheYearInReview;
 use App\Console\Commands\CleanUpProfilePictures;
 use App\Console\Commands\CloseStaleReports;
 use App\Console\Commands\DatabaseCleaner\DatabaseCleaner;
@@ -49,10 +48,6 @@ class Kernel extends ConsoleKernel
 
         // weekly tasks
         $schedule->command(MastodonServers::class)->weekly();
-
-        if (config('trwl.year_in_review.scheduler')) {
-            $schedule->command(CacheYearInReview::class)->withoutOverlapping()->dailyAt('2:00');
-        }
     }
 
     protected function commands(): void

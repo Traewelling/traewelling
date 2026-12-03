@@ -7310,11 +7310,25 @@ export class Api<
      *
      * @tags Statistics
      * @name GetGlobalStatistics
-     * @summary Get global statistics of the last 4 weeks
+     * @summary Get global statistics for a date range of at most 365 days, by default the last 4 weeks
      * @request GET:/v1/statistics/global
      * @secure
      */
-    getGlobalStatistics: (params: RequestParams = {}) =>
+    getGlobalStatistics: (
+      query?: {
+        /**
+         * Start date
+         * @example "2024-01-01"
+         */
+        from?: any;
+        /**
+         * End date
+         * @example "2024-12-31"
+         */
+        until?: any;
+      },
+      params: RequestParams = {},
+    ) =>
       this.request<
         {
           data: StatisticsGlobalData;
@@ -7329,6 +7343,7 @@ export class Api<
       >({
         path: `/v1/statistics/global`,
         method: "GET",
+        query: query,
         secure: true,
         format: "json",
         ...params,
@@ -7376,6 +7391,30 @@ export class Api<
                * @example 29.39
                */
               mean_distance_km?: number;
+              /** @example 2345 */
+              totalDurationMinutes?: number;
+              /** @example 87 */
+              totalArrivalDelayMinutes?: number;
+              /**
+               * Arrivals at most 5 minutes late
+               * @example 30
+               */
+              totalPunctualArrivals?: number;
+              /**
+               * Arrivals with a real-time or manually entered arrival time
+               * @example 38
+               */
+              totalArrivalsWithActualTime?: number;
+              /** @example 4 */
+              totalOperators?: number;
+              /** @example 1 */
+              totalOperatorsWithoutWikidata?: number;
+              /** @example 12 */
+              totalLines?: number;
+              /** @example 18 */
+              totalStations?: number;
+              /** @example 2 */
+              totalEvents?: number;
               longest_checkin_by_distance?: StatusResource | null;
               shortest_checkin_by_distance?: StatusResource | null;
               longest_checkin_by_duration?: StatusResource | null;
@@ -7437,11 +7476,118 @@ export class Api<
      *
      * @tags Statistics
      * @name GetStatisticsFavorites
-     * @summary Get favorite stations, lines, and routes for a date range
+     * @summary Get favorite stations, lines, routes and operators for a date range
      * @request GET:/v1/statistics/favorites
      * @secure
      */
     getStatisticsFavorites: (
+      query?: {
+        /**
+         * Start date
+         * @example "2024-01-01"
+         */
+        from?: any;
+        /**
+         * End date
+         * @example "2024-12-31"
+         */
+        until?: any;
+        /**
+         * Sort order of lines, routes and operators
+         * @default "count"
+         */
+        order?: "count" | "distance" | "duration";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: {
+            stations?: {
+              /** @example 1 */
+              station_id?: number;
+              /** @example "Frankfurt Hbf" */
+              name?: string;
+              /** @example 12 */
+              count?: number;
+            }[];
+            lines?: {
+              /** @example "RE 1" */
+              linename?: string;
+              /** @example "RE 1" */
+              number?: string | null;
+              operator?: OperatorResource | null;
+              /** @example 8 */
+              count?: number;
+              /**
+               * @format float
+               * @example 412.5
+               */
+              distance_km?: number;
+              /** @example 320 */
+              durationMinutes?: number;
+            }[];
+            routes?: {
+              /** @example 1 */
+              origin_id?: number;
+              /** @example "Frankfurt Hbf" */
+              origin?: string;
+              /** @example 2 */
+              destination_id?: number;
+              /** @example "Mainz Hbf" */
+              destination?: string;
+              /** @example 5 */
+              count?: number;
+              /**
+               * @format float
+               * @example 190.3
+               */
+              distance_km?: number;
+              /** @example 175 */
+              durationMinutes?: number;
+            }[];
+            operators?: {
+              /**
+               * @format uuid
+               * @example "00000000-0000-0000-0000-000000000000"
+               */
+              operatorId?: string;
+              /** @example "DB Regio Bayern" */
+              name?: string;
+              /** @example "Q1152076" */
+              wikidataId?: string | null;
+              /** @example 21 */
+              count?: number;
+              /**
+               * @format float
+               * @example 980.4
+               */
+              distanceKm?: number;
+              /** @example 760 */
+              durationMinutes?: number;
+            }[];
+          };
+        },
+        void
+      >({
+        path: `/v1/statistics/favorites`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Statistics
+     * @name GetStatisticsRecords
+     * @summary Get the fastest, slowest, most delayed and most liked check-ins for a date range
+     * @request GET:/v1/statistics/records
+     * @secure
+     */
+    getStatisticsRecords: (
       query?: {
         /**
          * Start date
@@ -7459,21 +7605,64 @@ export class Api<
       this.request<
         {
           data: {
-            stations?: {
-              /** @example 1 */
-              station_id?: number;
-              /** @example "Frankfurt Hbf" */
-              name?: string;
-              /** @example 12 */
-              count?: number;
-            }[];
-            lines?: any[];
-            routes?: any[];
+            fastest?: StatusResource | null;
+            slowest?: StatusResource | null;
+            mostDelayed?: StatusResource | null;
+            mostLiked?: StatusResource[];
           };
         },
         void
       >({
-        path: `/v1/statistics/favorites`,
+        path: `/v1/statistics/records`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Statistics
+     * @name GetStatisticsEvents
+     * @summary Get the events the user checked in to in a date range
+     * @request GET:/v1/statistics/events
+     * @secure
+     */
+    getStatisticsEvents: (
+      query?: {
+        /**
+         * Start date
+         * @example "2024-01-01"
+         */
+        from?: any;
+        /**
+         * End date
+         * @example "2024-12-31"
+         */
+        until?: any;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: {
+            event: EventResource;
+            /** @example 4 */
+            count: number;
+            /**
+             * @format float
+             * @example 312.4
+             */
+            distanceKm: number;
+            /** @example 245 */
+            durationMinutes: number;
+          }[];
+        },
+        void
+      >({
+        path: `/v1/statistics/events`,
         method: "GET",
         query: query,
         secure: true,
@@ -8652,24 +8841,6 @@ export class Api<
       this.request<void, void>({
         path: `/v1/webhooks/${id}`,
         method: "DELETE",
-        secure: true,
-        ...params,
-      }),
-  };
-  yearInReview = {
-    /**
-     * @description Please note: This endpoint is only available when the year in review feature is enabled in the backend configuration. There is no full documentation - this endpoint may change every year.
-     *
-     * @tags Statistics
-     * @name GetYearInReview
-     * @summary Returns the year in review for the given year and authenticated user
-     * @request GET:/v1/year-in-review
-     * @secure
-     */
-    getYearInReview: (params: RequestParams = {}) =>
-      this.request<void, void>({
-        path: `/v1/year-in-review`,
-        method: "GET",
         secure: true,
         ...params,
       }),

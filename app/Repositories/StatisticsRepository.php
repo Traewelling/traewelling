@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Dto\Internal\GlobalCheckinStats;
+use App\Enum\StatisticsOrder;
+use App\Models\Event;
+use App\Models\Operator;
+use App\Models\Status;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
@@ -23,8 +27,25 @@ class StatisticsRepository
     private static function diffMinutes(string $from, string $to): string
     {
         return DB::getDriverName() === 'sqlite'
-            ? "CAST((julianday($to) - julianday($from)) * 1440 AS INTEGER)"
+            ? "CAST(ROUND((julianday($to) - julianday($from)) * 1440) AS INTEGER)"
             : "TIMESTAMPDIFF(MINUTE, $from, $to)";
+    }
+
+    private static function arrivalDelayMinutes(): string
+    {
+        return self::diffMinutes(
+            'destination.arrival_planned',
+            'COALESCE(train_checkins.manual_arrival, destination.arrival_real)'
+        );
+    }
+
+    private static function orderColumn(StatisticsOrder $order): string
+    {
+        return match ($order) {
+            StatisticsOrder::Count => 'count',
+            StatisticsOrder::Distance => 'total_distance_meters',
+            StatisticsOrder::Duration => 'total_duration_minutes',
+        };
     }
 
     private function checkinBase(User $user, Carbon $from, Carbon $until): Builder
@@ -147,14 +168,81 @@ class StatisticsRepository
 
     public function checkinAggregate(User $user, Carbon $from, Carbon $until): ?object
     {
+        $delay = self::arrivalDelayMinutes();
+
         return $this->checkinBase($user, $from, $until)
+            ->join('train_stopovers AS destination', 'train_checkins.destination_stopover_id', '=', 'destination.id')
             ->selectRaw(
                 'COUNT(*) AS total_checkins,'
-                . ' COUNT(DISTINCT DATE(departure)) AS active_days,'
-                . ' SUM(distance) AS total_distance_meters,'
-                . ' AVG(distance) AS mean_distance_meters'
+                . ' COUNT(DISTINCT DATE(train_checkins.departure)) AS active_days,'
+                . ' SUM(train_checkins.distance) AS total_distance_meters,'
+                . ' AVG(train_checkins.distance) AS mean_distance_meters,'
+                . ' SUM(train_checkins.duration) AS total_duration_minutes,'
+                . " SUM(CASE WHEN $delay > 0 THEN $delay ELSE 0 END) AS total_arrival_delay_minutes,"
+                . " SUM(CASE WHEN $delay IS NOT NULL THEN 1 ELSE 0 END) AS total_arrivals_with_actual_time,"
+                . " SUM(CASE WHEN $delay <= 5 THEN 1 ELSE 0 END) AS total_punctual_arrivals"
             )
             ->first();
+    }
+
+    public function operatorCount(User $user, Carbon $from, Carbon $until): int
+    {
+        return $this->checkinBase($user, $from, $until)
+            ->join('hafas_trips', 'train_checkins.trip_id', '=', 'hafas_trips.trip_id')
+            ->distinct()
+            ->count('hafas_trips.operator_id');
+    }
+
+    public function operatorWithoutWikidataCount(User $user, Carbon $from, Carbon $until): int
+    {
+        return $this->checkinBase($user, $from, $until)
+            ->join('hafas_trips', 'train_checkins.trip_id', '=', 'hafas_trips.trip_id')
+            ->whereNotNull('hafas_trips.operator_id')
+            ->whereNotExists(static function (Builder $query): void {
+                $query->selectRaw('1')
+                    ->from('operator_identifiers')
+                    ->whereColumn('operator_identifiers.operator_id', 'hafas_trips.operator_id')
+                    ->where('operator_identifiers.type', '=', 'wikidata');
+            })
+            ->distinct()
+            ->count('hafas_trips.operator_id');
+    }
+
+    public function lineCount(User $user, Carbon $from, Carbon $until): int
+    {
+        $lines = $this->checkinBase($user, $from, $until)
+            ->join('hafas_trips', 'train_checkins.trip_id', '=', 'hafas_trips.trip_id')
+            ->whereNotNull('hafas_trips.linename')
+            ->groupBy('hafas_trips.operator_id', 'hafas_trips.linename')
+            ->select('hafas_trips.linename');
+
+        return DB::query()->fromSub($lines, 'lines')->count();
+    }
+
+    private function stationIdsOf(Builder $checkins): Builder
+    {
+        $origins = $checkins->clone()
+            ->join('train_stopovers', 'train_checkins.origin_stopover_id', '=', 'train_stopovers.id')
+            ->select('train_stopovers.train_station_id');
+        $destinations = $checkins->clone()
+            ->join('train_stopovers', 'train_checkins.destination_stopover_id', '=', 'train_stopovers.id')
+            ->select('train_stopovers.train_station_id');
+
+        return $origins->union($destinations);
+    }
+
+    public function stationCount(User $user, Carbon $from, Carbon $until): int
+    {
+        return DB::query()->fromSub($this->stationIdsOf($this->checkinBase($user, $from, $until)), 'stations')->count();
+    }
+
+    public function eventCount(User $user, Carbon $from, Carbon $until): int
+    {
+        return $this->checkinBase($user, $from, $until)
+            ->join('statuses', 'train_checkins.status_id', '=', 'statuses.id')
+            ->whereNotNull('statuses.event_id')
+            ->distinct()
+            ->count('statuses.event_id');
     }
 
     public function longestRideStatusId(User $user, Carbon $from, Carbon $until): ?int
@@ -187,6 +275,111 @@ class StatisticsRepository
             ->orderBy(DB::raw(self::diffSeconds('train_checkins.departure', 'train_checkins.arrival')))
             ->orderBy('train_checkins.id')
             ->value('train_checkins.status_id');
+    }
+
+    public function fastestRideStatusId(User $user, Carbon $from, Carbon $until): ?int
+    {
+        return $this->checkinBase($user, $from, $until)
+            ->where('train_checkins.duration', '>', 0)
+            ->orderByRaw('train_checkins.distance * 1.0 / train_checkins.duration DESC')
+            ->orderByDesc('train_checkins.id')
+            ->value('train_checkins.status_id');
+    }
+
+    public function slowestRideStatusId(User $user, Carbon $from, Carbon $until): ?int
+    {
+        return $this->checkinBase($user, $from, $until)
+            ->where('train_checkins.duration', '>', 0)
+            ->orderByRaw('train_checkins.distance * 1.0 / train_checkins.duration')
+            ->orderBy('train_checkins.id')
+            ->value('train_checkins.status_id');
+    }
+
+    public function mostDelayedRideStatusId(User $user, Carbon $from, Carbon $until): ?int
+    {
+        $delay = self::arrivalDelayMinutes();
+
+        return $this->checkinBase($user, $from, $until)
+            ->join('train_stopovers AS destination', 'train_checkins.destination_stopover_id', '=', 'destination.id')
+            ->whereRaw("$delay > 0")
+            ->orderByRaw("$delay DESC")
+            ->orderByDesc('train_checkins.id')
+            ->value('train_checkins.status_id');
+    }
+
+    /**
+     * @return Collection<int, int>
+     */
+    public function mostLikedStatusIds(User $user, Carbon $from, Carbon $until, int $limit = 3): Collection
+    {
+        return $this->checkinBase($user, $from, $until)
+            ->join('likes', 'train_checkins.status_id', '=', 'likes.status_id')
+            ->groupBy('train_checkins.status_id')
+            ->orderByRaw('COUNT(*) DESC')
+            ->orderByDesc('train_checkins.status_id')
+            ->limit($limit)
+            ->pluck('train_checkins.status_id')
+            ->map(static fn ($statusId): int => (int) $statusId);
+    }
+
+    /**
+     * @param  array<int>  $statusIds
+     * @return Collection<int, Status>
+     */
+    public function statusesWithResourceRelations(array $statusIds): Collection
+    {
+        if ($statusIds === []) {
+            return collect();
+        }
+
+        return Status::with([
+            'event',
+            'likes',
+            'user',
+            'createdByUser',
+            'checkin.originStopover.station',
+            'checkin.destinationStopover.station',
+            'checkin.trip.operator',
+            'checkin.trip.motisSourceLicense',
+            'checkin.statusTags',
+            'tags',
+            'mentions.mentioned',
+            'ticket',
+            'client',
+        ])->whereIn('id', $statusIds)->get()->keyBy('id');
+    }
+
+    /**
+     * @param  array<string>  $operatorIds
+     * @return Collection<string, Operator>
+     */
+    public function operatorsWithIdentifiers(array $operatorIds): Collection
+    {
+        return Operator::with('identifiers')->whereIn('id', $operatorIds)->get()->keyBy('id');
+    }
+
+    /**
+     * @return Collection<int, Event>
+     */
+    public function events(User $user, Carbon $from, Carbon $until): Collection
+    {
+        $ownCheckins = $this->checkinBase($user, $from, $until)
+            ->join('statuses', 'train_checkins.status_id', '=', 'statuses.id')
+            ->whereNotNull('statuses.event_id')
+            ->groupBy('statuses.event_id')
+            ->select([
+                'statuses.event_id',
+                DB::raw('COUNT(*) AS checkin_count'),
+                DB::raw('SUM(train_checkins.distance) AS checkin_distance_meters'),
+                DB::raw('SUM(train_checkins.duration) AS checkin_duration_minutes'),
+            ]);
+
+        return Event::with('station')
+            ->joinSub($ownCheckins, 'own', 'own.event_id', '=', 'events.id')
+            ->select(['events.*', 'own.checkin_count', 'own.checkin_distance_meters', 'own.checkin_duration_minutes'])
+            ->orderByDesc('own.checkin_count')
+            ->orderBy('events.id')
+            ->get();
     }
 
     public function distanceByYear(User $user): Collection
@@ -278,26 +471,56 @@ class StatisticsRepository
             ->get();
     }
 
-    public function favoriteLines(User $user, Carbon $from, Carbon $until, int $limit = 10): Collection
+    public function favoriteLines(User $user, Carbon $from, Carbon $until, StatisticsOrder $order = StatisticsOrder::Count, int $limit = 10): Collection
     {
         return DB::table('train_checkins')
             ->join('hafas_trips', 'train_checkins.trip_id', '=', 'hafas_trips.trip_id')
             ->where('train_checkins.user_id', '=', $user->id)
             ->whereBetween('train_checkins.departure', [$from, $until])
             ->whereNotNull('hafas_trips.linename')
-            ->groupBy('hafas_trips.linename', 'hafas_trips.number')
+            ->groupBy('hafas_trips.operator_id', 'hafas_trips.linename', 'hafas_trips.number')
             ->select([
+                'hafas_trips.operator_id',
                 'hafas_trips.linename',
                 'hafas_trips.number',
                 DB::raw('COUNT(*) AS count'),
                 DB::raw('SUM(train_checkins.distance) AS total_distance_meters'),
+                DB::raw('SUM(train_checkins.duration) AS total_duration_minutes'),
             ])
-            ->orderByDesc('count')
+            ->orderByDesc(self::orderColumn($order))
             ->limit($limit)
             ->get();
     }
 
-    public function favoriteRoutes(User $user, Carbon $from, Carbon $until, int $limit = 10): Collection
+    public function favoriteOperators(User $user, Carbon $from, Carbon $until, StatisticsOrder $order = StatisticsOrder::Count, int $limit = 10): Collection
+    {
+        return DB::table('train_checkins')
+            ->join('hafas_trips', 'train_checkins.trip_id', '=', 'hafas_trips.trip_id')
+            ->join('operators', 'hafas_trips.operator_id', '=', 'operators.id')
+            ->where('train_checkins.user_id', '=', $user->id)
+            ->whereBetween('train_checkins.departure', [$from, $until])
+            ->groupBy('operators.id', 'operators.name')
+            ->select([
+                'operators.id AS operator_id',
+                'operators.name',
+                DB::raw('COUNT(*) AS count'),
+                DB::raw('SUM(train_checkins.distance) AS total_distance_meters'),
+                DB::raw('SUM(train_checkins.duration) AS total_duration_minutes'),
+            ])
+            ->selectSub(
+                DB::table('operator_identifiers')
+                    ->select('identifier')
+                    ->whereColumn('operator_identifiers.operator_id', 'operators.id')
+                    ->where('operator_identifiers.type', '=', 'wikidata')
+                    ->limit(1),
+                'wikidata_id'
+            )
+            ->orderByDesc(self::orderColumn($order))
+            ->limit($limit)
+            ->get();
+    }
+
+    public function favoriteRoutes(User $user, Carbon $from, Carbon $until, StatisticsOrder $order = StatisticsOrder::Count, int $limit = 10): Collection
     {
         return DB::table('train_checkins')
             ->join('train_stopovers as orig_sv', 'train_checkins.origin_stopover_id', '=', 'orig_sv.id')
@@ -316,8 +539,9 @@ class StatisticsRepository
                 'dest_st.name as destination_name',
                 DB::raw('COUNT(*) AS count'),
                 DB::raw('SUM(train_checkins.distance) AS total_distance_meters'),
+                DB::raw('SUM(train_checkins.duration) AS total_duration_minutes'),
             ])
-            ->orderByDesc('count')
+            ->orderByDesc(self::orderColumn($order))
             ->limit($limit)
             ->get();
     }

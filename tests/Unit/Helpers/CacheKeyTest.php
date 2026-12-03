@@ -27,14 +27,6 @@ class CacheKeyTest extends UnitTestCase
         $this->assertEquals($expected, CacheKey::getMastodonProfileInformationKey($user));
     }
 
-    public function test_year_in_review_key(): void
-    {
-        $user = User::factory()->make();
-        $year = 2021;
-        $expected = "year-in-review-{$user->id}-{$year}";
-        $this->assertEquals($expected, CacheKey::getYearInReviewKey($user, $year));
-    }
-
     public function test_account_deletion_notification_two_weeks_before_key(): void
     {
         $user = User::factory()->make();

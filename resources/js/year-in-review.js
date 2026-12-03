@@ -1,5 +1,11 @@
+import { i18nVue } from 'laravel-vue-i18n';
 import { createApp } from 'vue';
 import YearInReview from '../vue/full-pages/year-in-review.vue';
 
-const app = createApp(YearInReview);
-app.mount('#year-in-review-app');
+createApp(YearInReview)
+    .use(i18nVue, {
+        fallbackLang: 'en',
+        fallbackMissingTranslations: true,
+        resolve: (lang) => import(`../../lang/${lang}.json`),
+    })
+    .mount('#year-in-review-app');

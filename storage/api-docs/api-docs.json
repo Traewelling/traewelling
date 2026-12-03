@@ -6953,8 +6953,22 @@
                 "tags": [
                     "Statistics"
                 ],
-                "summary": "Get global statistics of the last 4 weeks",
+                "summary": "Get global statistics for a date range of at most 365 days, by default the last 4 weeks",
                 "operationId": "getGlobalStatistics",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Start date",
+                        "example": "2024-01-01"
+                    },
+                    {
+                        "name": "until",
+                        "in": "query",
+                        "description": "End date",
+                        "example": "2024-12-31"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "successful operation",
@@ -7055,6 +7069,44 @@
                                                             "type": "number",
                                                             "format": "float",
                                                             "example": 29.39
+                                                        },
+                                                        "totalDurationMinutes": {
+                                                            "type": "integer",
+                                                            "example": 2345
+                                                        },
+                                                        "totalArrivalDelayMinutes": {
+                                                            "type": "integer",
+                                                            "example": 87
+                                                        },
+                                                        "totalPunctualArrivals": {
+                                                            "description": "Arrivals at most 5 minutes late",
+                                                            "type": "integer",
+                                                            "example": 30
+                                                        },
+                                                        "totalArrivalsWithActualTime": {
+                                                            "description": "Arrivals with a real-time or manually entered arrival time",
+                                                            "type": "integer",
+                                                            "example": 38
+                                                        },
+                                                        "totalOperators": {
+                                                            "type": "integer",
+                                                            "example": 4
+                                                        },
+                                                        "totalOperatorsWithoutWikidata": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "totalLines": {
+                                                            "type": "integer",
+                                                            "example": 12
+                                                        },
+                                                        "totalStations": {
+                                                            "type": "integer",
+                                                            "example": 18
+                                                        },
+                                                        "totalEvents": {
+                                                            "type": "integer",
+                                                            "example": 2
                                                         },
                                                         "longest_checkin_by_distance": {
                                                             "oneOf": [
@@ -7225,7 +7277,7 @@
                 "tags": [
                     "Statistics"
                 ],
-                "summary": "Get favorite stations, lines, and routes for a date range",
+                "summary": "Get favorite stations, lines, routes and operators for a date range",
                 "operationId": "getStatisticsFavorites",
                 "parameters": [
                     {
@@ -7239,6 +7291,20 @@
                         "in": "query",
                         "description": "End date",
                         "example": "2024-12-31"
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "description": "Sort order of lines, routes and operators",
+                        "schema": {
+                            "type": "string",
+                            "default": "count",
+                            "enum": [
+                                "count",
+                                "distance",
+                                "duration"
+                            ]
+                        }
                     }
                 ],
                 "responses": {
@@ -7275,14 +7341,317 @@
                                                 },
                                                 "lines": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "properties": {
+                                                            "linename": {
+                                                                "type": "string",
+                                                                "example": "RE 1"
+                                                            },
+                                                            "number": {
+                                                                "type": "string",
+                                                                "example": "RE 1",
+                                                                "nullable": true
+                                                            },
+                                                            "operator": {
+                                                                "oneOf": [
+                                                                    {
+                                                                        "$ref": "#/components/schemas/OperatorResource"
+                                                                    },
+                                                                    {
+                                                                        "type": "object",
+                                                                        "nullable": true,
+                                                                        "enum": [
+                                                                            null
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "count": {
+                                                                "type": "integer",
+                                                                "example": 8
+                                                            },
+                                                            "distance_km": {
+                                                                "type": "number",
+                                                                "format": "float",
+                                                                "example": 412.5
+                                                            },
+                                                            "durationMinutes": {
+                                                                "type": "integer",
+                                                                "example": 320
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
                                                 },
                                                 "routes": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "properties": {
+                                                            "origin_id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "origin": {
+                                                                "type": "string",
+                                                                "example": "Frankfurt Hbf"
+                                                            },
+                                                            "destination_id": {
+                                                                "type": "integer",
+                                                                "example": 2
+                                                            },
+                                                            "destination": {
+                                                                "type": "string",
+                                                                "example": "Mainz Hbf"
+                                                            },
+                                                            "count": {
+                                                                "type": "integer",
+                                                                "example": 5
+                                                            },
+                                                            "distance_km": {
+                                                                "type": "number",
+                                                                "format": "float",
+                                                                "example": 190.3
+                                                            },
+                                                            "durationMinutes": {
+                                                                "type": "integer",
+                                                                "example": 175
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "operators": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "operatorId": {
+                                                                "type": "string",
+                                                                "format": "uuid",
+                                                                "example": "00000000-0000-0000-0000-000000000000"
+                                                            },
+                                                            "name": {
+                                                                "type": "string",
+                                                                "example": "DB Regio Bayern"
+                                                            },
+                                                            "wikidataId": {
+                                                                "type": "string",
+                                                                "example": "Q1152076",
+                                                                "nullable": true
+                                                            },
+                                                            "count": {
+                                                                "type": "integer",
+                                                                "example": 21
+                                                            },
+                                                            "distanceKm": {
+                                                                "type": "number",
+                                                                "format": "float",
+                                                                "example": 980.4
+                                                            },
+                                                            "durationMinutes": {
+                                                                "type": "integer",
+                                                                "example": 760
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
                                                 }
                                             },
                                             "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "read-statistics"
+                        ]
+                    },
+                    {
+                        "token": []
+                    }
+                ]
+            }
+        },
+        "/v1/statistics/records": {
+            "get": {
+                "tags": [
+                    "Statistics"
+                ],
+                "summary": "Get the fastest, slowest, most delayed and most liked check-ins for a date range",
+                "operationId": "getStatisticsRecords",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Start date",
+                        "example": "2024-01-01"
+                    },
+                    {
+                        "name": "until",
+                        "in": "query",
+                        "description": "End date",
+                        "example": "2024-12-31"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "fastest": {
+                                                    "oneOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/StatusResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "nullable": true,
+                                                            "enum": [
+                                                                null
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "slowest": {
+                                                    "oneOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/StatusResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "nullable": true,
+                                                            "enum": [
+                                                                null
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "mostDelayed": {
+                                                    "oneOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/StatusResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "nullable": true,
+                                                            "enum": [
+                                                                null
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "mostLiked": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/StatusResource"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "read-statistics"
+                        ]
+                    },
+                    {
+                        "token": []
+                    }
+                ]
+            }
+        },
+        "/v1/statistics/events": {
+            "get": {
+                "tags": [
+                    "Statistics"
+                ],
+                "summary": "Get the events the user checked in to in a date range",
+                "operationId": "getStatisticsEvents",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Start date",
+                        "example": "2024-01-01"
+                    },
+                    {
+                        "name": "until",
+                        "in": "query",
+                        "description": "End date",
+                        "example": "2024-12-31"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "event",
+                                                    "count",
+                                                    "distanceKm",
+                                                    "durationMinutes"
+                                                ],
+                                                "properties": {
+                                                    "event": {
+                                                        "$ref": "#/components/schemas/EventResource"
+                                                    },
+                                                    "count": {
+                                                        "type": "integer",
+                                                        "example": 4
+                                                    },
+                                                    "distanceKm": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 312.4
+                                                    },
+                                                    "durationMinutes": {
+                                                        "type": "integer",
+                                                        "example": 245
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
                                         }
                                     },
                                     "type": "object"
@@ -11624,40 +11993,6 @@
                 "security": [
                     {
                         "passport": []
-                    },
-                    {
-                        "token": []
-                    }
-                ]
-            }
-        },
-        "/v1/year-in-review": {
-            "get": {
-                "tags": [
-                    "Statistics"
-                ],
-                "summary": "Returns the year in review for the given year and authenticated user",
-                "description": "Please note: This endpoint is only available when the year in review feature is enabled in the backend configuration. There is no full documentation - this endpoint may change every year.",
-                "operationId": "getYearInReview",
-                "responses": {
-                    "200": {
-                        "description": "JSON object with the year in review data. The structure of the object may change every year. There is no full documentation at this point."
-                    },
-                    "400": {
-                        "description": "Bad request"
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    },
-                    "403": {
-                        "description": "Year in review is not active"
-                    }
-                },
-                "security": [
-                    {
-                        "passport": [
-                            "create-statuses"
-                        ]
                     },
                     {
                         "token": []
