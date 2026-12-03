@@ -54,7 +54,7 @@ async function selectExit(stopover: StopoverResource): Promise<void> {
     try {
         const res = await api.status.updateSingleStatus(
             {
-                destinationId: stopover.id.toString(),
+                destinationId: stopover.station.id.toString(),
                 destinationArrivalPlanned: stopover.arrivalPlanned ?? undefined,
             } as never,
             status.value.id,
@@ -102,9 +102,9 @@ async function selectExit(stopover: StopoverResource): Promise<void> {
                     v-else-if="status"
                     :trip-id="status.checkin.trip.toString()"
                     :line-name="status.checkin.lineName"
-                    :start-id="status.checkin.origin.id"
+                    :start-id="status.checkin.origin.station.id"
                     :planned-when="status.checkin.origin.departurePlanned ?? status.checkin.origin.departureReal"
-                    :selected-id="status.checkin.destination.id"
+                    :selected-id="status.checkin.destination.station.id"
                     :selected-arrival="status.checkin.destination.arrivalPlanned"
                     @select="selectExit"
                     @trip="onTrip"

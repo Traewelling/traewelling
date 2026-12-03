@@ -53,9 +53,9 @@ function selectStart(stopover: StopoverResource): void {
         name: 'line-run',
         query: {
             ...route.query,
-            startId: stopover.id,
+            startId: stopover.station.id,
             plannedWhen: stopover.departurePlanned ?? stopover.arrivalPlanned ?? undefined,
-            originName: stopover.name,
+            originName: stopover.station.name,
         },
     });
 }
@@ -72,10 +72,10 @@ function selectDestination(stopover: StopoverResource): void {
             tripId: tripId.value,
             lineName: lineName.value,
             start: startId.value,
-            destination: stopover.id,
+            destination: stopover.station.id,
             departure: plannedWhen.value,
             originName: originName.value,
-            destinationName: stopover.name,
+            destinationName: stopover.station.name,
             destinationArrival: stopover.arrivalPlanned ?? undefined,
             destinationDeparture: stopover.departurePlanned ?? undefined,
             category: tripCategory.value ?? undefined,

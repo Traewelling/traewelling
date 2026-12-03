@@ -26,7 +26,6 @@ function stopover(id: number, name: string, times: Partial<StopoverResource>): S
     return {
         id,
         uuid: null,
-        stopoverId: id,
         station: {
             id,
             uuid: null,
@@ -38,8 +37,6 @@ function stopover(id: number, name: string, times: Partial<StopoverResource>): S
             time_offset: null,
             created_at: null,
         },
-        name,
-        identifiers: [],
         arrivalPlanned: null,
         arrivalReal: null,
         arrivalPlatformPlanned: null,

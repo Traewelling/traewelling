@@ -43,8 +43,7 @@ const displayLineName = computed(() => (lineName.value ?? '').replaceAll(/\(.*?\
 const destination = computed(
     (): StopoverResource =>
         ({
-            id: Number(destinationId.value),
-            name: destinationName.value ?? '',
+            station: { id: Number(destinationId.value) },
             arrivalPlanned: destinationArrival.value,
             departurePlanned: destinationDeparture.value,
         }) as StopoverResource,

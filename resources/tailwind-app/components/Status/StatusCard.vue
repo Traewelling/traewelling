@@ -313,15 +313,15 @@ function openStatus(event: MouseEvent): void {
                                     :to="{
                                         name: 'stationboard',
                                         query: {
-                                            stationId: statusObject.checkin.origin.id,
-                                            stationName: statusObject.checkin.origin.name,
+                                            stationId: statusObject.checkin.origin.station.id,
+                                            stationName: statusObject.checkin.origin.station.name,
                                             when: stationboardWhen(departure),
                                         },
                                     }"
                                     class="font-medium link link-hover leading-tight"
                                     :class="{ 'line-through text-error': statusObject.checkin.origin.cancelled }"
                                 >
-                                    {{ statusObject.checkin.origin.name }}
+                                    {{ statusObject.checkin.origin.station.name }}
                                     <span
                                         v-if="statusObject.checkin.origin.cancelled"
                                         class="badge badge-error badge-xs ml-1"
@@ -452,11 +452,11 @@ function openStatus(event: MouseEvent): void {
                             <router-link
                                 :to="{
                                     name: 'stationboard',
-                                    query: { stationId: nextStop.id, stationName: nextStop.name },
+                                    query: { stationId: nextStop.station.id, stationName: nextStop.station.name },
                                 }"
                                 class="link link-hover font-medium"
                             >
-                                {{ nextStop.name }}
+                                {{ nextStop.station.name }}
                                 ({{ fmtTime(getArrivalForStopover(nextStop)) }})
                             </router-link>
                         </p>
@@ -468,15 +468,15 @@ function openStatus(event: MouseEvent): void {
                                     :to="{
                                         name: 'stationboard',
                                         query: {
-                                            stationId: statusObject.checkin.destination.id,
-                                            stationName: statusObject.checkin.destination.name,
+                                            stationId: statusObject.checkin.destination.station.id,
+                                            stationName: statusObject.checkin.destination.station.name,
                                             when: stationboardWhen(arrival),
                                         },
                                     }"
                                     class="font-medium link link-hover leading-tight"
                                     :class="{ 'line-through text-error': statusObject.checkin.destination.cancelled }"
                                 >
-                                    {{ statusObject.checkin.destination.name }}
+                                    {{ statusObject.checkin.destination.station.name }}
                                     <span
                                         v-if="statusObject.checkin.destination.cancelled"
                                         class="badge badge-error badge-xs ml-1"

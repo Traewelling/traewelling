@@ -176,7 +176,7 @@ async function remove(): Promise<void> {
             <ChevronDown class="size-4 shrink-0 transition-transform" :class="{ 'rotate-180': expanded }" />
             <span class="flex-1 min-w-0">
                 <span class="block font-medium" :class="{ 'line-through opacity-60': stopover.cancelled }">
-                    {{ stopover.station?.name ?? stopover.name }}
+                    {{ stopover.station?.name }}
                 </span>
                 <span class="flex flex-wrap items-baseline gap-x-3 text-xs text-base-content/70">
                     <span v-if="sharedDate">{{ sharedDate }}</span>

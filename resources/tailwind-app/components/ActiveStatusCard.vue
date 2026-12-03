@@ -88,7 +88,7 @@ onUnmounted(() => {
         <div class="card bg-base-300 shadow-lg w-full cursor-pointer" @click="goToStatus">
             <div class="card-body py-2 px-3">
                 <p class="flex justify-between items-baseline mb-0">
-                    <span>{{ state.status?.checkin?.origin?.name }}</span>
+                    <span>{{ state.status?.checkin?.origin?.station?.name }}</span>
                     <small class="text-base-content/60">{{ format(departure) }}</small>
                 </p>
 
@@ -100,11 +100,13 @@ onUnmounted(() => {
                         :color="state.status?.checkin?.routeTextColor || undefined"
                         :background-color="state.status?.checkin?.routeColor || undefined"
                     />
-                    <span v-show="nextStation">{{ trans('stationboard.next-stop') }} {{ nextStation?.name }}</span>
+                    <span v-show="nextStation"
+                        >{{ trans('stationboard.next-stop') }} {{ nextStation?.station?.name }}</span
+                    >
                 </p>
 
                 <p class="flex justify-between items-baseline mb-0">
-                    <span>{{ state.status?.checkin?.destination?.name }}</span>
+                    <span>{{ state.status?.checkin?.destination?.station?.name }}</span>
                     <small class="text-base-content/60">{{ format(arrival) }}</small>
                 </p>
 

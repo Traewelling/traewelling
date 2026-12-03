@@ -396,19 +396,19 @@ watch(userId, fetchUser);
                                             <td class="text-sm">
                                                 <div v-if="status.checkin">
                                                     <router-link
-                                                        v-if="status.checkin.origin?.id"
-                                                        :to="`/admin/stations/${status.checkin.origin.id}`"
+                                                        v-if="status.checkin.origin?.station?.id"
+                                                        :to="`/admin/stations/${status.checkin.origin.station.id}`"
                                                         class="link link-hover"
                                                     >
-                                                        {{ status.checkin.origin.name }}
+                                                        {{ status.checkin.origin.station.name }}
                                                     </router-link>
                                                     <span class="text-base-content/50 mx-1">→</span>
                                                     <router-link
-                                                        v-if="status.checkin.destination?.id"
-                                                        :to="`/admin/stations/${status.checkin.destination.id}`"
+                                                        v-if="status.checkin.destination?.station?.id"
+                                                        :to="`/admin/stations/${status.checkin.destination.station.id}`"
                                                         class="link link-hover"
                                                     >
-                                                        {{ status.checkin.destination.name }}
+                                                        {{ status.checkin.destination.station.name }}
                                                     </router-link>
                                                     <div class="text-xs text-base-content/50 font-mono mt-0.5">
                                                         {{ status.checkin.lineName }}

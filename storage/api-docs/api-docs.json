@@ -16222,10 +16222,7 @@
                 "required": [
                     "id",
                     "uuid",
-                    "stopoverId",
                     "station",
-                    "name",
-                    "identifiers",
                     "arrivalPlanned",
                     "arrivalReal",
                     "arrivalPlatformPlanned",
@@ -16241,10 +16238,9 @@
                 ],
                 "properties": {
                     "id": {
-                        "description": "Deprecated as station ID. Currently holds the station ID, which is not unique within a trip. Use station for station details. After 2026-11-30 this field will be repurposed to hold the unique stopover ID.",
+                        "description": "Unique ID of this stopover within the trip. Use station for station details.",
                         "type": "integer",
-                        "example": 12345,
-                        "deprecated": true
+                        "example": 987654
                     },
                     "uuid": {
                         "description": "Stable identifier of this stopover. Will become the primary key later.",
@@ -16253,28 +16249,8 @@
                         "example": "00000000-0000-0000-0000-000000000000",
                         "nullable": true
                     },
-                    "stopoverId": {
-                        "description": "Deprecated. Temporary field holding the unique ID of this specific stopover within the trip. Only available until id is repurposed to the stopover ID (after 2026-11-30), then removed.",
-                        "type": "integer",
-                        "example": 987654,
-                        "deprecated": true
-                    },
                     "station": {
                         "$ref": "#/components/schemas/StationResource"
-                    },
-                    "name": {
-                        "description": "Deprecated. Name of the station. Use station.name instead.",
-                        "type": "string",
-                        "example": "Karlsruhe Hbf",
-                        "deprecated": true
-                    },
-                    "identifiers": {
-                        "description": "Deprecated. Only present with withIdentifiers=true. Use station.identifiers instead.",
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/StationIdentifierResource"
-                        },
-                        "deprecated": true
                     },
                     "arrivalPlanned": {
                         "description": "planned arrival according to timetable records",

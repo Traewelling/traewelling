@@ -41,7 +41,7 @@ const stopovers = computed<StopoverResource[]>(() => {
     if (props.startId != null && props.plannedWhen) {
         const givenDeparture = DateTime.fromISO(props.plannedWhen);
         const startIndex = allStopovers.value.findIndex((item) => {
-            if (Number(item.id) !== Number(props.startId)) return false;
+            if (Number(item.station.id) !== Number(props.startId)) return false;
             const dep = item.departurePlanned
                 ? DateTime.fromISO(item.departurePlanned)
                 : item.arrivalPlanned
@@ -81,7 +81,7 @@ function getPlannedTime(item: StopoverResource): string | null {
 
 function isSelected(item: StopoverResource): boolean {
     if (props.selectedId == null) return false;
-    if (Number(item.id) !== Number(props.selectedId)) return false;
+    if (Number(item.station.id) !== Number(props.selectedId)) return false;
     if (props.selectedArrival == null) return true;
     return item.arrivalPlanned === props.selectedArrival;
 }
@@ -165,7 +165,7 @@ watch(() => props.tripId, fetchLineRun);
             >
                 <span class="flex-1 text-sm" :class="{ 'line-through text-error': item.cancelled }">
                     <Check v-if="isSelected(item)" class="size-4 inline-block me-1 -mt-0.5 text-primary" />
-                    {{ item.name }}
+                    {{ item.station.name }}
                     <House v-if="isHome(item)" class="size-4 inline-block ms-1 -mt-0.5 text-primary" />
                     <span v-if="item.cancelled" class="badge badge-error badge-xs align-middle ml-1">
                         {{ trans('stationboard.stop-cancelled') }}
