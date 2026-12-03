@@ -16,10 +16,13 @@ class CheckinObserver
     public function created(Checkin $checkin): void
     {
         $this->forgetIcsCache($checkin->user_id, $checkin->departure);
+        CacheKey::forgetUserStatistics($checkin->user_id);
     }
 
     public function updated(Checkin $checkin): void
     {
+        CacheKey::forgetUserStatistics($checkin->user_id);
+
         if ($checkin->isDirty(['origin', 'destination', 'departure', 'arrival', 'manual_departure', 'manual_arrival'])) {
             // if origin, destination, departure or arrival is changed, update duration
             $this->checkinService->calculateCheckinDuration($checkin->fresh());
@@ -37,6 +40,7 @@ class CheckinObserver
     public function deleted(Checkin $checkin): void
     {
         $this->forgetIcsCache($checkin->user_id, $checkin->departure);
+        CacheKey::forgetUserStatistics($checkin->user_id);
     }
 
     private function forgetIcsCache(int $userId, ?Carbon $departure): void

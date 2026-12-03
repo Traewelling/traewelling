@@ -52,7 +52,6 @@ use App\Http\Controllers\API\v1\TripStopoverController;
 use App\Http\Controllers\API\v1\TrustedUserController;
 use App\Http\Controllers\API\v1\UserController;
 use App\Http\Controllers\API\v1\WebhookController;
-use App\Http\Controllers\API\v1\YearInReviewController;
 use App\Http\Controllers\API\v2\NotificationsController as NotificationsV2Controller;
 use App\Http\Controllers\API\v2\OperatorController as OperatorV2Controller;
 use Illuminate\Support\Facades\Route;
@@ -82,9 +81,6 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
     });
 
     Route::group(['middleware' => ['auth:api', 'privacy-policy']], static function () {
-        Route::get('year-in-review', [YearInReviewController::class, 'show'])
-            ->middleware(['scope:read-statistics']);
-
         Route::post('event', [EventController::class, 'suggest'])->middleware(['scope:write-event-suggestions']);
         Route::get('leaderboard/friends', [StatisticsController::class, 'leaderboardFriends'])
             ->middleware(['scope:read-statistics']);
@@ -142,6 +138,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
             Route::get('/overview', [StatisticsController::class, 'getOverview']);
             Route::get('/history', [StatisticsController::class, 'getHistory']);
             Route::get('/favorites', [StatisticsController::class, 'getFavorites']);
+            Route::get('/records', [StatisticsController::class, 'getRecords']);
+            Route::get('/events', [StatisticsController::class, 'getEvents']);
         });
         Route::group(['prefix' => 'export', 'middleware' => 'scope:write-exports'], static function () {
             Route::post('statuses', [ExportController::class, 'generateStatusExport']); // TODO: undocumented endpoint - document when stable

@@ -1,0 +1,19 @@
+@import 'tailwindcss' source(none);
+@source '../vue/full-pages/year-in-review.vue';
+@source '../views/layouts/year-in-review.blade.php';
+@plugin "daisyui";
+@import './trwl-theme.css';
+
+@theme {
+  --animate-shuttle: shuttle 4s ease-in-out infinite;
+
+  @keyframes shuttle {
+    0%,
+    100% {
+      transform: translateX(-30px);
+    }
+    50% {
+      transform: translateX(30px);
+    }
+  }
+}

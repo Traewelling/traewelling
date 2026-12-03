@@ -9,7 +9,12 @@ use App\Http\Controllers\Backend\LeaderboardController as LeaderboardBackend;
 use App\Http\Controllers\Backend\StatisticController as StatisticBackend;
 use App\Http\Controllers\Backend\Stats\DailyStatsController;
 use App\Http\Controllers\Backend\Support\LocationController;
+use App\Http\Requests\StatisticsFavoritesRequest;
+use App\Http\Requests\StatisticsGlobalRequest;
+use App\Http\Requests\StatisticsPeriodRequest;
+use App\Http\Resources\EventResource;
 use App\Http\Resources\LeaderboardUserResource;
+use App\Http\Resources\OperatorResource;
 use App\Http\Resources\StatisticsGlobalData;
 use App\Http\Resources\StatisticsTravelPurposeResource;
 use App\Http\Resources\StatusResource;
@@ -17,6 +22,7 @@ use App\Models\Status;
 use App\Models\User;
 use App\Services\Statistics\StatisticsService;
 use Carbon\Carbon;
+use Closure;
 use DateTimeZone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -478,9 +484,13 @@ class StatisticsController extends Controller
     #[OA\Get(
         path: '/v1/statistics/global',
         operationId: 'getGlobalStatistics',
-        summary: 'Get global statistics of the last 4 weeks',
+        summary: 'Get global statistics for a date range of at most 365 days, by default the last 4 weeks',
         security: [['passport' => ['read-statistics']], ['token' => []]],
         tags: ['Statistics'],
+        parameters: [
+            new OA\Parameter(name: 'from', description: 'Start date', in: 'query', example: '2024-01-01'),
+            new OA\Parameter(name: 'until', description: 'End date', in: 'query', example: '2024-12-31'),
+        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -507,10 +517,10 @@ class StatisticsController extends Controller
             ),
         ],
     )]
-    public function getGlobalStatistics(): JsonResponse
+    public function getGlobalStatistics(StatisticsGlobalRequest $request): JsonResponse
     {
-        $from = Carbon::now()->subWeeks(4);
-        $until = Carbon::now();
+        $from = $request->from();
+        $until = $request->until();
 
         $globalStats = Cache::remember(
             key: CacheKey::getGlobalStatsKey($from, $until),
@@ -553,6 +563,15 @@ class StatisticsController extends Controller
                                     new OA\Property(property: 'active_days', type: 'integer', example: 15),
                                     new OA\Property(property: 'total_distance_km', type: 'number', format: 'float', example: 1234.56),
                                     new OA\Property(property: 'mean_distance_km', type: 'number', format: 'float', example: 29.39),
+                                    new OA\Property(property: 'totalDurationMinutes', type: 'integer', example: 2345),
+                                    new OA\Property(property: 'totalArrivalDelayMinutes', type: 'integer', example: 87),
+                                    new OA\Property(property: 'totalPunctualArrivals', description: 'Arrivals at most 5 minutes late', type: 'integer', example: 30),
+                                    new OA\Property(property: 'totalArrivalsWithActualTime', description: 'Arrivals with a real-time or manually entered arrival time', type: 'integer', example: 38),
+                                    new OA\Property(property: 'totalOperators', type: 'integer', example: 4),
+                                    new OA\Property(property: 'totalOperatorsWithoutWikidata', type: 'integer', example: 1),
+                                    new OA\Property(property: 'totalLines', type: 'integer', example: 12),
+                                    new OA\Property(property: 'totalStations', type: 'integer', example: 18),
+                                    new OA\Property(property: 'totalEvents', type: 'integer', example: 2),
                                     new OA\Property(property: 'longest_checkin_by_distance', ref: StatusResource::class, nullable: true),
                                     new OA\Property(property: 'shortest_checkin_by_distance', ref: StatusResource::class, nullable: true),
                                     new OA\Property(property: 'longest_checkin_by_duration', ref: StatusResource::class, nullable: true),
@@ -570,51 +589,24 @@ class StatisticsController extends Controller
             new OA\Response(response: 401, description: 'Unauthorized'),
         ],
     )]
-    public function getOverview(Request $request): JsonResponse
+    public function getOverview(StatisticsPeriodRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'from' => ['nullable', 'date'],
-            'until' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
-
-        $from = isset($validated['from']) ? Carbon::parse($validated['from']) : Carbon::now()->subWeeks(4);
-        $until = isset($validated['until']) ? Carbon::parse($validated['until']) : Carbon::now();
+        $from = $request->from();
+        $until = $request->until();
 
         /** @var User $user */
         $user = auth()->user();
 
-        $cacheKey = "stats.overview.{$user->id}.{$from->toDateString()}.{$until->toDateString()}";
+        $cacheKey = CacheKey::getUserStatisticsKey($user, 'overview', $from->toDateString(), $until->toDateString());
         $data = Cache::remember($cacheKey, 3600, function () use ($user, $from, $until) {
             $summary = $this->statisticsService->getSummary($user, $from, $until);
 
-            $statusIds = array_filter([
+            $toStatusResource = $this->statusResolver([
                 $summary['longest_checkin_by_distance'],
                 $summary['shortest_checkin_by_distance'],
                 $summary['longest_checkin_by_duration'],
                 $summary['shortest_checkin_by_duration'],
             ]);
-
-            $statuses = empty($statusIds) ? collect() : Status::with([
-                'event',
-                'likes',
-                'user',
-                'createdByUser',
-                'checkin.originStopover.station',
-                'checkin.destinationStopover.station',
-                'checkin.trip.operator',
-                'checkin.trip.motisSourceLicense',
-                'checkin.statusTags',
-                'tags',
-                'mentions.mentioned',
-                'ticket',
-                'client',
-            ])->whereIn('id', $statusIds)->get()->keyBy('id');
-
-            $toStatusResource = static function (?int $statusId) use ($statuses): ?array {
-                $status = $statusId !== null ? ($statuses[$statusId] ?? null) : null;
-
-                return $status ? (new StatusResource($status))->resolve() : null;
-            };
 
             $summary['longest_checkin_by_distance'] = $toStatusResource($summary['longest_checkin_by_distance']);
             $summary['shortest_checkin_by_distance'] = $toStatusResource($summary['shortest_checkin_by_distance']);
@@ -667,7 +659,7 @@ class StatisticsController extends Controller
         /** @var User $user */
         $user = auth()->user();
 
-        $cacheKey = "stats.history.{$user->id}";
+        $cacheKey = CacheKey::getUserStatisticsKey($user, 'history');
         $data = Cache::remember($cacheKey, 21600, fn () => $this->statisticsService->getHistory($user));
 
         return $this->sendResponse(data: $data);
@@ -676,12 +668,18 @@ class StatisticsController extends Controller
     #[OA\Get(
         path: '/v1/statistics/favorites',
         operationId: 'getStatisticsFavorites',
-        summary: 'Get favorite stations, lines, and routes for a date range',
+        summary: 'Get favorite stations, lines, routes and operators for a date range',
         security: [['passport' => ['read-statistics']], ['token' => []]],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(name: 'from', in: 'query', description: 'Start date', example: '2024-01-01'),
             new OA\Parameter(name: 'until', in: 'query', description: 'End date', example: '2024-12-31'),
+            new OA\Parameter(
+                name: 'order',
+                description: 'Sort order of lines, routes and operators',
+                in: 'query',
+                schema: new OA\Schema(type: 'string', default: 'count', enum: ['count', 'distance', 'duration']),
+            ),
         ],
         responses: [
             new OA\Response(
@@ -700,8 +698,37 @@ class StatisticsController extends Controller
                                         new OA\Property(property: 'count', type: 'integer', example: 12),
                                     ],
                                 )),
-                                new OA\Property(property: 'lines', type: 'array', items: new OA\Items()),
-                                new OA\Property(property: 'routes', type: 'array', items: new OA\Items()),
+                                new OA\Property(property: 'lines', type: 'array', items: new OA\Items(
+                                    properties: [
+                                        new OA\Property(property: 'linename', type: 'string', example: 'RE 1'),
+                                        new OA\Property(property: 'number', type: 'string', example: 'RE 1', nullable: true),
+                                        new OA\Property(property: 'operator', ref: OperatorResource::class, nullable: true),
+                                        new OA\Property(property: 'count', type: 'integer', example: 8),
+                                        new OA\Property(property: 'distance_km', type: 'number', format: 'float', example: 412.5),
+                                        new OA\Property(property: 'durationMinutes', type: 'integer', example: 320),
+                                    ],
+                                )),
+                                new OA\Property(property: 'routes', type: 'array', items: new OA\Items(
+                                    properties: [
+                                        new OA\Property(property: 'origin_id', type: 'integer', example: 1),
+                                        new OA\Property(property: 'origin', type: 'string', example: 'Frankfurt Hbf'),
+                                        new OA\Property(property: 'destination_id', type: 'integer', example: 2),
+                                        new OA\Property(property: 'destination', type: 'string', example: 'Mainz Hbf'),
+                                        new OA\Property(property: 'count', type: 'integer', example: 5),
+                                        new OA\Property(property: 'distance_km', type: 'number', format: 'float', example: 190.3),
+                                        new OA\Property(property: 'durationMinutes', type: 'integer', example: 175),
+                                    ],
+                                )),
+                                new OA\Property(property: 'operators', type: 'array', items: new OA\Items(
+                                    properties: [
+                                        new OA\Property(property: 'operatorId', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
+                                        new OA\Property(property: 'name', type: 'string', example: 'DB Regio Bayern'),
+                                        new OA\Property(property: 'wikidataId', type: 'string', example: 'Q1152076', nullable: true),
+                                        new OA\Property(property: 'count', type: 'integer', example: 21),
+                                        new OA\Property(property: 'distanceKm', type: 'number', format: 'float', example: 980.4),
+                                        new OA\Property(property: 'durationMinutes', type: 'integer', example: 760),
+                                    ],
+                                )),
                             ],
                             type: 'object',
                         ),
@@ -712,22 +739,158 @@ class StatisticsController extends Controller
             new OA\Response(response: 401, description: 'Unauthorized'),
         ],
     )]
-    public function getFavorites(Request $request): JsonResponse
+    public function getFavorites(StatisticsFavoritesRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'from' => ['nullable', 'date'],
-            'until' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
-
-        $from = isset($validated['from']) ? Carbon::parse($validated['from']) : Carbon::now()->subWeeks(4);
-        $until = isset($validated['until']) ? Carbon::parse($validated['until']) : Carbon::now();
+        $from = $request->from();
+        $until = $request->until();
+        $order = $request->order();
 
         /** @var User $user */
         $user = auth()->user();
 
-        $cacheKey = "stats.favorites.{$user->id}.{$from->toDateString()}.{$until->toDateString()}";
-        $data = Cache::remember($cacheKey, 3600, fn () => $this->statisticsService->getFavorites($user, $from, $until));
+        $cacheKey = CacheKey::getUserStatisticsKey($user, 'favorites', $from->toDateString(), $until->toDateString(), $order->value);
+        $data = Cache::remember($cacheKey, 3600, function () use ($user, $from, $until, $order): array {
+            $favorites = $this->statisticsService->getFavorites($user, $from, $until, $order);
+            $favorites['lines'] = $favorites['lines']->map(static fn (array $line): array => [
+                ...$line,
+                'operator' => $line['operator'] !== null ? new OperatorResource($line['operator'])->resolve() : null,
+            ]);
+
+            return $favorites;
+        });
 
         return $this->sendResponse(data: $data);
+    }
+
+    #[OA\Get(
+        path: '/v1/statistics/records',
+        operationId: 'getStatisticsRecords',
+        summary: 'Get the fastest, slowest, most delayed and most liked check-ins for a date range',
+        security: [['passport' => ['read-statistics']], ['token' => []]],
+        tags: ['Statistics'],
+        parameters: [
+            new OA\Parameter(name: 'from', in: 'query', description: 'Start date', example: '2024-01-01'),
+            new OA\Parameter(name: 'until', in: 'query', description: 'End date', example: '2024-12-31'),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'successful operation',
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            properties: [
+                                new OA\Property(property: 'fastest', ref: StatusResource::class, nullable: true),
+                                new OA\Property(property: 'slowest', ref: StatusResource::class, nullable: true),
+                                new OA\Property(property: 'mostDelayed', ref: StatusResource::class, nullable: true),
+                                new OA\Property(property: 'mostLiked', type: 'array', items: new OA\Items(ref: StatusResource::class)),
+                            ],
+                            type: 'object',
+                        ),
+                    ],
+                ),
+            ),
+            new OA\Response(response: 400, description: 'Bad request'),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+        ],
+    )]
+    public function getRecords(StatisticsPeriodRequest $request): JsonResponse
+    {
+        $from = $request->from();
+        $until = $request->until();
+
+        /** @var User $user */
+        $user = auth()->user();
+
+        $cacheKey = CacheKey::getUserStatisticsKey($user, 'records', $from->toDateString(), $until->toDateString());
+        $data = Cache::remember($cacheKey, 3600, function () use ($user, $from, $until): array {
+            $records = $this->statisticsService->getRecords($user, $from, $until);
+
+            $toStatusResource = $this->statusResolver([
+                $records['fastest'],
+                $records['slowest'],
+                $records['mostDelayed'],
+                ...$records['mostLiked'],
+            ]);
+
+            return [
+                'fastest' => $toStatusResource($records['fastest']),
+                'slowest' => $toStatusResource($records['slowest']),
+                'mostDelayed' => $toStatusResource($records['mostDelayed']),
+                'mostLiked' => array_values(array_filter(array_map($toStatusResource, $records['mostLiked']))),
+            ];
+        });
+
+        return $this->sendResponse(data: $data);
+    }
+
+    #[OA\Get(
+        path: '/v1/statistics/events',
+        operationId: 'getStatisticsEvents',
+        summary: 'Get the events the user checked in to in a date range',
+        security: [['passport' => ['read-statistics']], ['token' => []]],
+        tags: ['Statistics'],
+        parameters: [
+            new OA\Parameter(name: 'from', in: 'query', description: 'Start date', example: '2024-01-01'),
+            new OA\Parameter(name: 'until', in: 'query', description: 'End date', example: '2024-12-31'),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'successful operation',
+                content: new OA\JsonContent(
+                    required: ['data'],
+                    properties: [
+                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(
+                            required: ['event', 'count', 'distanceKm', 'durationMinutes'],
+                            properties: [
+                                new OA\Property(property: 'event', ref: EventResource::class),
+                                new OA\Property(property: 'count', type: 'integer', example: 4),
+                                new OA\Property(property: 'distanceKm', type: 'number', format: 'float', example: 312.4),
+                                new OA\Property(property: 'durationMinutes', type: 'integer', example: 245),
+                            ],
+                        )),
+                    ],
+                ),
+            ),
+            new OA\Response(response: 400, description: 'Bad request'),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+        ],
+    )]
+    public function getEvents(StatisticsPeriodRequest $request): JsonResponse
+    {
+        $from = $request->from();
+        $until = $request->until();
+
+        /** @var User $user */
+        $user = auth()->user();
+
+        $cacheKey = CacheKey::getUserStatisticsKey($user, 'events', $from->toDateString(), $until->toDateString());
+        $data = Cache::remember($cacheKey, 3600, fn (): array => $this->statisticsService
+            ->getEvents($user, $from, $until)
+            ->map(static fn (array $row): array => [
+                ...$row,
+                'event' => new EventResource($row['event'])->resolve(),
+            ])
+            ->all());
+
+        return $this->sendResponse(data: $data);
+    }
+
+    /**
+     * @param  array<int|null>  $statusIds
+     * @return Closure(int|null): (array|null)
+     */
+    private function statusResolver(array $statusIds): Closure
+    {
+        $statuses = $this->statisticsService->getStatusesById(array_values(array_filter($statusIds)));
+
+        return static function (?int $statusId) use ($statuses): ?array {
+            $status = $statusId !== null ? $statuses->get($statusId) : null;
+
+            return $status !== null ? new StatusResource($status)->resolve() : null;
+        };
     }
 }

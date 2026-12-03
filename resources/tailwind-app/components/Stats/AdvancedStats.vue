@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { trans } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { StatusResource } from '../../../types/Api.gen';
+import { OperatorResource, StatusResource } from '../../../types/Api.gen';
 import StatusCard from '../Status/StatusCard.vue';
 
 interface AdvancedSummary {
@@ -19,7 +19,13 @@ interface AdvancedStatsData {
     summary: AdvancedSummary;
     favorites: {
         stations: { station_id: number; name: string; count: number }[];
-        lines: { linename: string; number: string | null; count: number; distance_km: number }[];
+        lines: {
+            linename: string;
+            number: string | null;
+            operator: OperatorResource | null;
+            count: number;
+            distance_km: number;
+        }[];
         routes: {
             origin_id: number;
             origin: string;
@@ -144,11 +150,14 @@ const hasData = computed(() => props.data !== null && props.data !== undefined &
                             <tbody>
                                 <tr
                                     v-for="(line, i) in data!.favorites.lines"
-                                    :key="`${line.linename}-${line.number ?? i}`"
+                                    :key="`${line.operator?.uuid}-${line.linename}-${line.number ?? i}`"
                                 >
                                     <td class="w-12 text-base-content/70">#{{ i + 1 }}</td>
                                     <td>
                                         <p class="font-medium">{{ line.linename }}</p>
+                                        <p v-if="line.operator" class="text-xs text-base-content/70">
+                                            {{ line.operator.name }}
+                                        </p>
                                         <p class="text-xs text-base-content/60">{{ line.distance_km }} km total</p>
                                     </td>
                                     <td class="text-right">
