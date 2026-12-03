@@ -4005,7 +4005,7 @@
                         "name": "id",
                         "in": "path",
                         "description": "ID of the privacy policy",
-                        "required": false,
+                        "required": true,
                         "example": "cec8587a-c73d-45dd-b35e-04f8edf637fc"
                     }
                 ],
@@ -9367,10 +9367,7 @@
                                     ],
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "App\\Models\\Station"
-                                            }
+                                            "$ref": "#/components/schemas/StationResource"
                                         }
                                     },
                                     "type": "object"
@@ -13456,6 +13453,8 @@
                     "id",
                     "uuid",
                     "tripId",
+                    "feed",
+                    "routeId",
                     "checkinsCount",
                     "category",
                     "mode",
@@ -13483,6 +13482,14 @@
                     },
                     "tripId": {
                         "type": "string"
+                    },
+                    "feed": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "routeId": {
+                        "type": "string",
+                        "nullable": true
                     },
                     "checkinsCount": {
                         "type": "integer",
@@ -13796,7 +13803,7 @@
                         "example": "123e4567-e89b-12d3-a456-426614174000"
                     },
                     "type": {
-                        "type": "enum",
+                        "type": "string",
                         "example": "info",
                         "enum": [
                             "info",
@@ -15067,7 +15074,7 @@
                 ],
                 "properties": {
                     "name": {
-                        "type": "enum",
+                        "type": "string",
                         "example": "website",
                         "enum": [
                             "website",
@@ -16290,6 +16297,8 @@
                     "trip",
                     "tripUuid",
                     "hafasId",
+                    "feed",
+                    "routeId",
                     "category",
                     "number",
                     "lineName",
@@ -16324,6 +16333,18 @@
                     "hafasId": {
                         "type": "string",
                         "example": "1|1234|567"
+                    },
+                    "feed": {
+                        "description": "Transitous feed of the trip, if available",
+                        "type": "string",
+                        "example": "de-DELFI",
+                        "nullable": true
+                    },
+                    "routeId": {
+                        "description": "GTFS route_id of the trip within its feed, if available",
+                        "type": "string",
+                        "example": "de:nvbw:90T44_:_100",
+                        "nullable": true
                     },
                     "category": {
                         "$ref": "#/components/schemas/HafasTravelType"
