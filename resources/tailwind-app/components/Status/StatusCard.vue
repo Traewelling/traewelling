@@ -419,8 +419,7 @@ function openStatus(event: MouseEvent): void {
                                     v-if="segment.username"
                                     :to="{ name: 'user-profile', params: { username: segment.username } }"
                                     class="link link-primary"
-                                    >{{ segment.text }}</router-link
-                                ><template v-else>{{ segment.text }}</template>
+                                    >{{ segment.text }}</router-link><template v-else>{{ segment.text }}</template>
                             </template>
                         </p>
 
