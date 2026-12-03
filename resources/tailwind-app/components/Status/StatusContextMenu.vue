@@ -80,8 +80,8 @@ function getNowIso(): string {
 
 function share() {
     const url = `${window.location.origin}/status/${props.status.uuid}`;
-    const origin = props.status.checkin.origin.name;
-    const dest = props.status.checkin.destination.name;
+    const origin = props.status.checkin.origin.station.name;
+    const dest = props.status.checkin.destination.station.name;
     const text = props.status.body
         ? `${props.status.body} (@ ${props.status.checkin.lineName} ${origin} -> ${dest}) #NowTräwelling`
         : `${props.status.checkin.lineName} ${origin} -> ${dest} #NowTräwelling`;
@@ -102,11 +102,11 @@ function rideAlongRoute() {
         query: {
             tripId: t.trip.toString(),
             lineName: t.lineName,
-            start: t.origin.id.toString(),
-            destination: t.destination.id.toString(),
+            start: t.origin.station.id.toString(),
+            destination: t.destination.station.id.toString(),
             departure: t.origin.departurePlanned ?? t.origin.departureReal ?? '',
-            originName: t.origin.name,
-            destinationName: t.destination.name,
+            originName: t.origin.station.name,
+            destinationName: t.destination.station.name,
             destinationArrival: t.destination.arrivalPlanned ?? undefined,
             destinationDeparture: t.destination.departurePlanned ?? undefined,
             category: t.category,

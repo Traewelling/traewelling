@@ -300,11 +300,11 @@ watch(tripId, fetchTrip);
                                         </td>
                                         <td class="text-sm">
                                             <router-link
-                                                v-if="status.checkin?.origin?.id"
-                                                :to="`/admin/stations/${status.checkin.origin.id}`"
+                                                v-if="status.checkin?.origin?.station?.id"
+                                                :to="`/admin/stations/${status.checkin.origin.station.id}`"
                                                 class="link link-hover"
                                             >
-                                                {{ status.checkin.origin.name }}
+                                                {{ status.checkin.origin.station.name }}
                                             </router-link>
                                             <div class="text-xs text-base-content/60">
                                                 dep {{ formatTime(status.checkin?.origin?.departurePlanned) }}
@@ -312,11 +312,11 @@ watch(tripId, fetchTrip);
                                         </td>
                                         <td class="text-sm">
                                             <router-link
-                                                v-if="status.checkin?.destination?.id"
-                                                :to="`/admin/stations/${status.checkin.destination.id}`"
+                                                v-if="status.checkin?.destination?.station?.id"
+                                                :to="`/admin/stations/${status.checkin.destination.station.id}`"
                                                 class="link link-hover"
                                             >
-                                                {{ status.checkin.destination.name }}
+                                                {{ status.checkin.destination.station.name }}
                                             </router-link>
                                             <div class="text-xs text-base-content/60">
                                                 arr {{ formatTime(status.checkin?.destination?.arrivalPlanned) }}

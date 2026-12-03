@@ -83,13 +83,13 @@ function formatTime(isoString: string | null | undefined): string {
                         class="text-base-content/70 hover:text-base-content transition-colors block"
                     >
                         <span class="block truncate">
-                            {{ passenger.checkin.origin.name }}
+                            {{ passenger.checkin.origin.station.name }}
                             <span class="text-base-content/70">
                                 ({{ formatTime(getDepartureForStopover(passenger.checkin.origin).dateTime.toISO()) }})
                             </span>
                         </span>
                         <span class="block truncate">
-                            &rarr;&nbsp;{{ passenger.checkin.destination.name }}
+                            &rarr;&nbsp;{{ passenger.checkin.destination.station.name }}
                             <span class="text-base-content/70">
                                 ({{
                                     formatTime(getArrivalForStopover(passenger.checkin.destination).dateTime.toISO())

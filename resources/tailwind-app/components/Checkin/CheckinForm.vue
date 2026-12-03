@@ -89,7 +89,7 @@ async function checkIn(): Promise<void> {
         tripId: props.tripId,
         lineName: props.lineName,
         start: props.stopId,
-        destination: props.destination.id,
+        destination: props.destination.station.id,
         departure: DateTime.fromISO(props.plannedWhen).setZone('UTC').toISO() ?? undefined,
         arrival: arrival ? (DateTime.fromISO(arrival).setZone('UTC').toISO() ?? undefined) : undefined,
         force: collision.value || undefined,
@@ -143,9 +143,11 @@ async function checkIn(): Promise<void> {
                                 <span v-if="conflict.checkin?.origin?.departurePlanned" class="opacity-70">
                                     {{ DateTime.fromISO(conflict.checkin.origin.departurePlanned).toFormat('HH:mm') }}
                                 </span>
-                                <span v-if="conflict.checkin?.origin?.name">{{ conflict.checkin.origin.name }}</span>
-                                <span v-if="conflict.checkin?.destination?.name">
-                                    &rarr; {{ conflict.checkin.destination.name }}
+                                <span v-if="conflict.checkin?.origin?.station?.name">{{
+                                    conflict.checkin.origin.station.name
+                                }}</span>
+                                <span v-if="conflict.checkin?.destination?.station?.name">
+                                    &rarr; {{ conflict.checkin.destination.station.name }}
                                 </span>
                                 <span v-if="conflict.checkin?.destination?.arrivalPlanned" class="opacity-70">
                                     {{

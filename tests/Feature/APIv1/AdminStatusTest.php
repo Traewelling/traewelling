@@ -119,9 +119,8 @@ class AdminStatusTest extends ApiTestCase
         $this->assertNotEmpty($res->json('data.stopovers'));
 
         $stopover = $res->json('data.stopovers.0');
-        $this->assertArrayHasKey('stopoverId', $stopover);
         $this->assertArrayHasKey('station', $stopover);
-        $this->assertSame($stopover['station']['id'], $stopover['id']);
+        $this->assertContains($stopover['id'], $status->checkin->trip->stopovers->pluck('id')->all());
     }
 
     public function test_admin_can_update_status(): void

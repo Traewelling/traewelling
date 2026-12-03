@@ -41,8 +41,8 @@ async function fetchStatus(): Promise<void> {
         }
         if (status.value) {
             form.value = {
-                origin: status.value.checkin?.origin.stopoverId ?? 0,
-                destination: status.value.checkin?.destination.stopoverId ?? 0,
+                origin: status.value.checkin?.origin.id ?? 0,
+                destination: status.value.checkin?.destination.id ?? 0,
                 body: status.value.body ?? '',
                 visibility: status.value.visibility ?? 0,
                 business: status.value.business ?? 0,
@@ -274,12 +274,8 @@ onMounted(() => fetchStatus());
                                         required
                                     >
                                         <option :value="0" disabled>Select origin...</option>
-                                        <option
-                                            v-for="s in status.stopovers ?? []"
-                                            :key="s.stopoverId"
-                                            :value="s.stopoverId"
-                                        >
-                                            {{ s.name }}
+                                        <option v-for="s in status.stopovers ?? []" :key="s.id" :value="s.id">
+                                            {{ s.station.name }}
                                             (D:
                                             {{
                                                 s.departurePlanned
@@ -301,12 +297,8 @@ onMounted(() => fetchStatus());
                                         required
                                     >
                                         <option :value="0" disabled>Select destination...</option>
-                                        <option
-                                            v-for="s in status.stopovers ?? []"
-                                            :key="s.stopoverId"
-                                            :value="s.stopoverId"
-                                        >
-                                            {{ s.name }}
+                                        <option v-for="s in status.stopovers ?? []" :key="s.id" :value="s.id">
+                                            {{ s.station.name }}
                                             (A:
                                             {{
                                                 s.arrivalPlanned

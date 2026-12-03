@@ -74,8 +74,8 @@ class StatusTest extends ApiTestCase
             ],
         ]);
 
-        $this->assertEquals($checkin->originStopover->station->id, $response->json('data.checkin.origin.id'));
-        $this->assertEquals($checkin->destinationStopover->station->id, $response->json('data.checkin.destination.id'));
+        $this->assertEquals($checkin->originStopover->id, $response->json('data.checkin.origin.id'));
+        $this->assertEquals($checkin->destinationStopover->id, $response->json('data.checkin.destination.id'));
     }
 
     public function test_status_contains_the_identifiers_of_its_trip(): void

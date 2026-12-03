@@ -2147,9 +2147,8 @@ export interface StatusTagSuggestionResource {
 /** StopoverResource */
 export interface StopoverResource {
   /**
-   * Deprecated as station ID. Currently holds the station ID, which is not unique within a trip. Use station for station details. After 2026-11-30 this field will be repurposed to hold the unique stopover ID.
-   * @deprecated
-   * @example 12345
+   * Unique ID of this stopover within the trip. Use station for station details.
+   * @example 987654
    */
   id: number;
   /**
@@ -2158,24 +2157,7 @@ export interface StopoverResource {
    * @example "00000000-0000-0000-0000-000000000000"
    */
   uuid: string | null;
-  /**
-   * Deprecated. Temporary field holding the unique ID of this specific stopover within the trip. Only available until id is repurposed to the stopover ID (after 2026-11-30), then removed.
-   * @deprecated
-   * @example 987654
-   */
-  stopoverId: number;
   station: StationResource;
-  /**
-   * Deprecated. Name of the station. Use station.name instead.
-   * @deprecated
-   * @example "Karlsruhe Hbf"
-   */
-  name: string;
-  /**
-   * Deprecated. Only present with withIdentifiers=true. Use station.identifiers instead.
-   * @deprecated
-   */
-  identifiers: StationIdentifierResource[];
   /**
    * planned arrival according to timetable records
    * @format date-time

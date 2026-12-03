@@ -325,7 +325,7 @@ fetchTrip(true);
 
                         <StopoverEditor
                             v-for="stopover in trip.stopovers"
-                            :key="stopover.uuid ?? stopover.stopoverId"
+                            :key="stopover.uuid ?? stopover.id"
                             :trip-uuid="tripUuid"
                             :stopover="stopover"
                             @changed="fetchTrip()"

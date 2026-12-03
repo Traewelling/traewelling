@@ -281,8 +281,8 @@ class TripStatusesTest extends ApiTestCase
                     'visibility',
                     'user' => ['id', 'displayName', 'username', 'profilePicture'],
                     'checkin' => [
-                        'origin' => ['id', 'name'],
-                        'destination' => ['id', 'name'],
+                        'origin' => ['id', 'station' => ['name']],
+                        'destination' => ['id', 'station' => ['name']],
                     ],
                     'createdAt',
                 ],

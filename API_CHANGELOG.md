@@ -15,10 +15,19 @@ Check back here regularly to stay ahead of removals.
 
 | Announced  | What?                                                                                                                                                                                                                      | Safe until | PR                                                            |
 |------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|---------------------------------------------------------------|
-| 2026-07-19 | `StopoverResource.id` is deprecated as station ID: it currently holds the station ID (not unique within a trip). Use `station` for station details. After the safe-until date `id` is repurposed to the unique stopover ID | 2026-11-30 | [#4959](https://github.com/Traewelling/traewelling/pull/4959) |
-| 2026-07-19 | `StopoverResource.name` is deprecated → use `station.name` instead                                                                                                                                                         | 2026-11-30 | [#4959](https://github.com/Traewelling/traewelling/pull/4959) |
-| 2026-07-19 | `StopoverResource.identifiers` (only present with `withIdentifiers=true`) is deprecated → use `station.identifiers` instead                                                                                                | 2026-11-30 | [#4959](https://github.com/Traewelling/traewelling/pull/4959) |
 | 2026-11-15 | `GET /api/v1/operators` is switched off, use `GET /api/v2/operators` instead                                                                                                                                               | 2027-05-31 |                                                               |
+
+---
+
+# 2026-12-04
+
+Removed the following deprecated fields, announced in 2026-07:
+
+- `StopoverResource.name`: use `station.name` instead
+- `StopoverResource.identifiers`: use `station.identifiers` instead
+- `StopoverResource.stopoverId`: use `id` instead
+- `StopoverResource.id` is now the unique ID of the stopover instead of the ID of its station. Use `station.id` for the
+  station.
 
 ---
 

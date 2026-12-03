@@ -116,7 +116,7 @@ class WebhookStatusTest extends ApiTestCase
                 $job->payload['event']
             );
             assertEquals($status->id, $job->payload['status']['id']);
-            assertEquals(self::GOETTINGEN_HBF['name'], $job->payload['status']['checkin']['destination']['name']);
+            assertEquals(self::GOETTINGEN_HBF['name'], $job->payload['status']['checkin']['destination']['station']['name']);
 
             return true;
         });

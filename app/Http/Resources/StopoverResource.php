@@ -11,10 +11,7 @@ use OpenApi\Attributes as OA;
     required: [
         'id',
         'uuid',
-        'stopoverId',
         'station',
-        'name',
-        'identifiers',
         'arrivalPlanned',
         'arrivalReal',
         'arrivalPlatformPlanned',
@@ -31,10 +28,9 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'id',
-            description: 'Deprecated as station ID. Currently holds the station ID, which is not unique within a trip. Use station for station details. After 2026-11-30 this field will be repurposed to hold the unique stopover ID.',
+            description: 'Unique ID of this stopover within the trip. Use station for station details.',
             type: 'integer',
-            example: 12345,
-            deprecated: true,
+            example: 987654,
         ),
         new OA\Property(
             property: 'uuid',
@@ -44,28 +40,7 @@ use OpenApi\Attributes as OA;
             example: '00000000-0000-0000-0000-000000000000',
             nullable: true,
         ),
-        new OA\Property(
-            property: 'stopoverId',
-            description: 'Deprecated. Temporary field holding the unique ID of this specific stopover within the trip. Only available until id is repurposed to the stopover ID (after 2026-11-30), then removed.',
-            type: 'integer',
-            example: 987654,
-            deprecated: true,
-        ),
         new OA\Property(property: 'station', ref: StationResource::class),
-        new OA\Property(
-            property: 'name',
-            description: 'Deprecated. Name of the station. Use station.name instead.',
-            type: 'string',
-            example: 'Karlsruhe Hbf',
-            deprecated: true,
-        ),
-        new OA\Property(
-            property: 'identifiers',
-            description: 'Deprecated. Only present with withIdentifiers=true. Use station.identifiers instead.',
-            type: 'array',
-            items: new OA\Items(ref: StationIdentifierResource::class),
-            deprecated: true,
-        ),
         new OA\Property(
             property: 'arrivalPlanned',
             description: 'planned arrival according to timetable records',
@@ -155,15 +130,9 @@ class StopoverResource extends JsonResource
     {
         /** @var Stopover $this */
         return [
-            'id' => (int) $this->train_station_id, // @deprecated - after 2026-11-30 this becomes $this->id (stopover ID); use station for station details
+            'id' => (int) $this->id,
             'uuid' => $this->uuid,
-            'stopoverId' => (int) $this->id, // @deprecated - temporary bridge until id is repurposed to the stopover ID, then removed
-            'station' => new StationResource($this->whenLoaded('station')),
-            'name' => $this->station->name, // @deprecated - use station.name instead
-            'identifiers' => $this->when( // @deprecated - remove after 2026-11-30 -> use station.identifiers instead
-                $this->relationLoaded('station') && $this->station->relationLoaded('stationIdentifiers'),
-                fn () => StationIdentifierResource::collection($this->station->stationIdentifiers),
-            ),
+            'station' => new StationResource($this->station),
             'arrivalPlanned' => $this->arrival_planned?->toIso8601String(),
             'arrivalReal' => $this->arrival_real?->toIso8601String(),
             'arrivalPlatformPlanned' => $this->arrival_platform_planned ?? null,
@@ -173,8 +142,8 @@ class StopoverResource extends JsonResource
             'departurePlatformPlanned' => $this->departure_platform_planned ?? null,
             'departurePlatformReal' => $this->departure_platform_real ?? null,
             'platform' => $this->platform ?? null,
-            'isArrivalDelayed' => (bool) $this->isArrivalDelayed, // @deprecated - remove after 2026-11-30
-            'isDepartureDelayed' => (bool) $this->isDepartureDelayed, // @deprecated - remove after 2026-11-30
+            'isArrivalDelayed' => (bool) $this->isArrivalDelayed,
+            'isDepartureDelayed' => (bool) $this->isDepartureDelayed,
             'cancelled' => (bool) ($this->cancelled ?? false),
         ];
     }

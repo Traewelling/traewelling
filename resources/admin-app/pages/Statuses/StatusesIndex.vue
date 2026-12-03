@@ -128,12 +128,12 @@ onMounted(() => fetchStatuses());
                                 <span class="font-medium">{{ status.user?.displayName }}</span>
                                 <span class="text-base-content/50 ml-1">@{{ status.user?.username }}</span>
                             </td>
-                            <td class="text-sm max-w-36 truncate">{{ status.checkin?.origin.name ?? '—' }}</td>
+                            <td class="text-sm max-w-36 truncate">{{ status.checkin?.origin.station.name ?? '—' }}</td>
                             <td class="text-sm max-w-36 truncate">
-                                {{ status.checkin?.destination.name ?? '—' }}
+                                {{ status.checkin?.destination.station.name ?? '—' }}
                             </td>
                             <td class="text-xs text-base-content/60 whitespace-nowrap">
-                                {{ formatDate(status.checkin?.destination.name) }}
+                                {{ formatDate(status.checkin?.origin.departurePlanned) }}
                             </td>
                             <td>
                                 <span class="badge badge-sm badge-ghost">{{ visibilityLabel(status.visibility) }}</span>
