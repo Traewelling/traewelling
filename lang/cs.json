@@ -1461,5 +1461,8 @@
     "checkin.select-exit": "Vyberte výstupní zastávku",
     "generic.unsaved": "Neuloženo",
     "menu.change-exit": "Změnit východ",
-    "trip.edit.stopover-in-use": "Tato zastávka je využívána v rámci zapsané cesty a nelze ji odstranit. Nejprve upravte dané zápisy jízd."
+    "trip.edit.stopover-in-use": "Tato zastávka je využívána v rámci zapsané cesty a nelze ji odstranit. Nejprve upravte dané zápisy jízd.",
+    "menu.oauth_authorize.third_party.trust": "Pokračujte pouze v případě, že aplikaci důvěřujete.",
+    "stationboard.hidden-departures": "Jeden odjezd byl skryt kvůli problémům s licencí.|:count odjezdů bylo skryto kvůli problémům s licencí.",
+    "welcome.header.title": "Váš cestovní deník pro veřejnou dopravu."
 }
