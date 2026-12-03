@@ -159,8 +159,7 @@ onMounted(() => fetchSuggestions());
             <div class="modal-box">
                 <h3 class="font-bold text-lg mb-4">Deny Suggestion</h3>
                 <p class="text-sm mb-4">
-                    Deny <span class="font-semibold">{{ denyTarget?.name }}</span
-                    >?
+                    Deny <span class="font-semibold">{{ denyTarget?.name }}</span>?
                 </p>
                 <fieldset class="fieldset mb-4">
                     <legend class="fieldset-legend text-xs">Reason</legend>

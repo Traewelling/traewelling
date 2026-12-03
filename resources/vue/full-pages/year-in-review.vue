@@ -518,8 +518,7 @@ onUnmounted(() => {
             <!-- Welcome Section -->
             <section ref="sectionWelcome" class="section section-welcome">
                 <h1 ref="welcomeTitle" class="welcome-title">
-                    {{ t('hello') }} <span class="highlight">{{ data.user?.name }}</span
-                    >!
+                    {{ t('hello') }} <span class="highlight">{{ data.user?.name }}</span>!
                 </h1>
                 <h2 ref="welcomeSubtitle" class="welcome-subtitle">{{ data.year }} {{ t('longyear') }}</h2>
             </section>
