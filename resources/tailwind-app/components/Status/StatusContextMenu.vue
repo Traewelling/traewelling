@@ -121,7 +121,7 @@ function rideAlongRoute() {
 async function departureNow() {
     busyDepartureNow.value = true;
     try {
-        const res = await api.status.updateSingleStatus({ manualDeparture: getNowIso() } as never, props.status.id);
+        const res = await api.status.updateSingleStatus(props.status.id, { manualDeparture: getNowIso() } as never);
         activeCheckin.updateStatus(res.data.data as StatusResource);
         emit('status-updated', res.data.data as StatusResource);
     } finally {
@@ -132,7 +132,7 @@ async function departureNow() {
 async function arrivalNow() {
     busyArrivalNow.value = true;
     try {
-        const res = await api.status.updateSingleStatus({ manualArrival: getNowIso() } as never, props.status.id);
+        const res = await api.status.updateSingleStatus(props.status.id, { manualArrival: getNowIso() } as never);
         activeCheckin.updateStatus(res.data.data as StatusResource);
         emit('status-updated', res.data.data as StatusResource);
     } finally {

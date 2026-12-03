@@ -92,11 +92,7 @@ class ExportController extends Controller
                         type: 'array',
                         items: new OA\Items(ref: ExportableColumn::class),
                     ),
-                    new OA\Property(
-                        property: 'filetype',
-                        ref: ExportableFileType::class,
-                        example: 'csv_human',
-                    ),
+                    new OA\Property(property: 'filetype', ref: ExportableFileType::class),
                 ],
             ),
         ),

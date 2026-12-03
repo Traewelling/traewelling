@@ -52,13 +52,10 @@ async function selectExit(stopover: StopoverResource): Promise<void> {
     if (saving.value || !status.value) return;
     saving.value = true;
     try {
-        const res = await api.status.updateSingleStatus(
-            {
-                destinationId: stopover.station.id.toString(),
-                destinationArrivalPlanned: stopover.arrivalPlanned ?? undefined,
-            } as never,
-            status.value.id,
-        );
+        const res = await api.status.updateSingleStatus(status.value.id, {
+            destinationId: stopover.station.id.toString(),
+            destinationArrivalPlanned: stopover.arrivalPlanned ?? undefined,
+        } as never);
         const updatedStatus = res.data.data as StatusResource;
         activeCheckin.updateStatus(updatedStatus);
         await router.push({ name: 'single-status', params: { uuid: updatedStatus.uuid } });

@@ -79,7 +79,7 @@ async function save() {
             manualArrival: manualArrival.value ? LuxonDateTime.fromISO(manualArrival.value).toISO() : null,
         } as StatusUpdateBody;
 
-        const res = await api.status.updateSingleStatus(updateBody, props.status.id);
+        const res = await api.status.updateSingleStatus(props.status.id, updateBody);
         activeCheckin.updateStatus(res.data.data as StatusResource);
         emit('saved', res.data.data as StatusResource);
     } catch {
