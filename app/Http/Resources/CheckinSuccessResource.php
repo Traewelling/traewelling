@@ -33,16 +33,8 @@ use OpenApi\Attributes as OA;
     title: 'CheckinResponse',
     required: ['status', 'points', 'alsoOnThisConnection'],
     properties: [
-        new OA\Property(
-            property: 'status',
-            ref: '#/components/schemas/StatusResource',
-            description: 'StatusModel of the created status',
-        ),
-        new OA\Property(
-            property: 'points',
-            ref: '#/components/schemas/Points',
-            description: 'points and reasons for the points',
-        ),
+        new OA\Property(property: 'status', ref: '#/components/schemas/StatusResource'),
+        new OA\Property(property: 'points', ref: '#/components/schemas/Points'),
         new OA\Property(
             property: 'alsoOnThisConnection',
             description: 'Statuses of other people on this connection',

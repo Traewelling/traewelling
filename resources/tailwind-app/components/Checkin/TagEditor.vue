@@ -95,7 +95,7 @@ async function postTags(statusId: number): Promise<void> {
     if (hasUnsavedInput.value) {
         addTag();
     }
-    await Promise.all(tags.value.map((tag) => api.status.createSingleStatusTag(tag as StatusTagResource, statusId)));
+    await Promise.all(tags.value.map((tag) => api.status.createSingleStatusTag(statusId, tag as StatusTagResource)));
 }
 
 defineExpose({ postTags });

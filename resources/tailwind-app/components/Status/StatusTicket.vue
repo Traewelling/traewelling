@@ -44,10 +44,9 @@ async function fetchTickets(): Promise<void> {
 async function assign(): Promise<void> {
     saving.value = true;
     try {
-        const response = await api.statuses.assignTicketToStatus(
-            { ticketId: selectedTicketId.value ?? null },
-            props.statusId,
-        );
+        const response = await api.statuses.assignTicketToStatus(props.statusId, {
+            ticketId: selectedTicketId.value ?? null,
+        });
         emit('ticket-changed', response.data.data?.ticket ?? null);
         selectedTicketId.value = null;
     } catch (e) {
@@ -60,7 +59,7 @@ async function assign(): Promise<void> {
 async function remove(): Promise<void> {
     saving.value = true;
     try {
-        await api.statuses.assignTicketToStatus({ ticketId: null }, props.statusId);
+        await api.statuses.assignTicketToStatus(props.statusId, { ticketId: null });
         emit('ticket-changed', null);
     } catch (e) {
         console.error('Error removing ticket:', e);

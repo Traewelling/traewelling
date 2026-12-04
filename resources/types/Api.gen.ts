@@ -243,16 +243,6 @@ export enum ExportableColumn {
   Operator = "operator",
 }
 
-/**
- * DataProvider
- * What type of data provider did the user specify? (users need to be in closed-beta for this to take effect)
- * @example "default"
- */
-export enum DataProvider {
-  Default = "default",
-  Transitous = "transitous",
-}
-
 /** Enumeration of configuration features available in the application. */
 export enum ConfigurationFeatureEnum {
   UserRegistration = "user_registration",
@@ -272,11 +262,8 @@ export enum Business {
 
 /** Represents a configuration feature and its status. */
 export interface Feature {
-  /**
-   * The name of the feature.
-   * @example "user_registration"
-   */
-  name: string;
+  /** Enumeration of configuration features available in the application. */
+  name: ConfigurationFeatureEnum;
   /** Indicates whether the feature is enabled. */
   enabled: boolean;
 }
@@ -1614,7 +1601,6 @@ export interface LightUserResource {
  */
 export interface Links {
   /**
-   * Shared OA schema for Laravel pagination links. Not a real resource.
    * @format uri
    * @example "https://traewelling.de/api/v1/ENDPOINT?page=1"
    */
@@ -1729,10 +1715,7 @@ export interface OperatorResource {
  * Pagination meta data
  */
 export interface PaginationMeta {
-  /**
-   * Shared OA schema for Laravel pagination meta data. Not a real resource.
-   * @example 2
-   */
+  /** @example 2 */
   current_page: number;
   /** @example 16 */
   from: number;
@@ -2101,6 +2084,11 @@ export interface StatusResource {
    */
   isLikable: boolean;
   client: ClientResource | null;
+  /**
+   * TODO: This resource is deprecated. It mixes a checkin with the data of its trip and therefore
+   *       represents no model at all. Future API versions should return proper model resources
+   *       (CheckinResource, TripResource, ...) instead of this wild mix.
+   */
   checkin: TransportResource;
   event: EventResource | null;
   /** User model with just basic information */
@@ -2418,14 +2406,14 @@ export interface TokenResource {
   refreshExpiresAt: string | null;
 }
 
-/** TransportResource */
+/**
+ * TransportResource
+ * TODO: This resource is deprecated. It mixes a checkin with the data of its trip and therefore
+ *       represents no model at all. Future API versions should return proper model resources
+ *       (CheckinResource, TripResource, ...) instead of this wild mix.
+ */
 export interface TransportResource {
-  /**
-   * TODO: This resource is deprecated. It mixes a checkin with the data of its trip and therefore
-   *       represents no model at all. Future API versions should return proper model resources
-   *       (CheckinResource, TripResource, ...) instead of this wild mix.
-   * @example "4711"
-   */
+  /** @example "4711" */
   trip: number;
   /**
    * Stable identifier of the trip this checkin belongs to. Use this for all trip endpoints.
@@ -4158,7 +4146,7 @@ export class Api<
      * @request GET:/v1/event/{slug}
      * @secure
      */
-    getEvent: (slug?: string, params: RequestParams = {}) =>
+    getEvent: (slug: string, params: RequestParams = {}) =>
       this.request<
         {
           data: EventResource;
@@ -4181,7 +4169,7 @@ export class Api<
      * @request GET:/v1/event/{slug}/details
      * @secure
      */
-    getEventDetails: (slug?: string, params: RequestParams = {}) =>
+    getEventDetails: (slug: string, params: RequestParams = {}) =>
       this.request<
         {
           data: EventDetailsResource;
@@ -4205,7 +4193,7 @@ export class Api<
      * @secure
      */
     getEventStatuses: (
-      slug?: string,
+      slug: string,
       query?: {
         /** Page of pagination */
         page?: number;
@@ -4376,7 +4364,7 @@ export class Api<
      * @request POST:/v1/user/{id}/follow
      * @secure
      */
-    createFollow: (id?: string | number, params: RequestParams = {}) =>
+    createFollow: (id: string | number, params: RequestParams = {}) =>
       this.request<
         {
           /** User model */
@@ -4400,7 +4388,7 @@ export class Api<
      * @request DELETE:/v1/user/{id}/follow
      * @secure
      */
-    destroyFollow: (id?: string | number, params: RequestParams = {}) =>
+    destroyFollow: (id: string | number, params: RequestParams = {}) =>
       this.request<
         {
           /** User model */
@@ -4535,7 +4523,7 @@ export class Api<
      * @request DELETE:/v1/user/self/followers/{userId}
      * @secure
      */
-    removeFollower: (userId?: string | number, params: RequestParams = {}) =>
+    removeFollower: (userId: string | number, params: RequestParams = {}) =>
       this.request<void, void>({
         path: `/v1/user/self/followers/${userId}`,
         method: "DELETE",
@@ -4553,7 +4541,7 @@ export class Api<
      * @secure
      */
     acceptFollowRequest: (
-      userId?: string | number,
+      userId: string | number,
       params: RequestParams = {},
     ) =>
       this.request<void, void>({
@@ -4573,7 +4561,7 @@ export class Api<
      * @secure
      */
     rejectFollowRequest: (
-      userId?: string | number,
+      userId: string | number,
       params: RequestParams = {},
     ) =>
       this.request<void, void>({
@@ -4709,7 +4697,7 @@ export class Api<
      * @secure
      */
     getStatusesForUser: (
-      username?: any,
+      username: any,
       query?: {
         /** Page of pagination */
         page?: number;
@@ -4744,7 +4732,7 @@ export class Api<
      * @secure
      */
     showUser: (
-      username?: any,
+      username: any,
       query?: {
         /** Page of pagination */
         page?: number;
@@ -4781,7 +4769,7 @@ export class Api<
      * @request POST:/v1/user/{id}/block
      * @secure
      */
-    createBlock: (id?: string | number, params: RequestParams = {}) =>
+    createBlock: (id: string | number, params: RequestParams = {}) =>
       this.request<
         {
           /** User model */
@@ -4805,7 +4793,7 @@ export class Api<
      * @request DELETE:/v1/user/{id}/block
      * @secure
      */
-    destroyBlock: (id?: string | number, params: RequestParams = {}) =>
+    destroyBlock: (id: string | number, params: RequestParams = {}) =>
       this.request<
         {
           /** User model */
@@ -4829,7 +4817,7 @@ export class Api<
      * @request POST:/v1/user/{id}/mute
      * @secure
      */
-    createMute: (id?: string | number, params: RequestParams = {}) =>
+    createMute: (id: string | number, params: RequestParams = {}) =>
       this.request<
         {
           /** User model */
@@ -4853,7 +4841,7 @@ export class Api<
      * @request DELETE:/v1/user/{id}/mute
      * @secure
      */
-    destroyMute: (id?: string | number, params: RequestParams = {}) =>
+    destroyMute: (id: string | number, params: RequestParams = {}) =>
       this.request<
         {
           /** User model */
@@ -4878,7 +4866,7 @@ export class Api<
      * @secure
      */
     searchUsers: (
-      query?: any,
+      query: any,
       queryParams?: {
         /** Page of pagination */
         page?: number;
@@ -5084,30 +5072,6 @@ export class Api<
   };
   icsTokens = {
     /**
-     * @description Get all ICS tokens of the authenticated user
-     *
-     * @tags ICS Tokens
-     * @name GetIcsTokens
-     * @summary Get ICS tokens
-     * @request GET:/v1/ics-tokens
-     * @secure
-     */
-    getIcsTokens: (params: RequestParams = {}) =>
-      this.request<
-        {
-          /** The list of ICS tokens belonging to the authenticated user */
-          data: IcsEntryResource[];
-        },
-        any
-      >({
-        path: `/v1/ics-tokens`,
-        method: "GET",
-        secure: true,
-        format: "json",
-        ...params,
-      }),
-
-    /**
      * @description Create a new ICS token for the authenticated user
      *
      * @tags ICS Tokens
@@ -5150,6 +5114,30 @@ export class Api<
       }),
 
     /**
+     * @description Get all ICS tokens of the authenticated user
+     *
+     * @tags ICS Tokens
+     * @name GetIcsTokens
+     * @summary Get ICS tokens
+     * @request GET:/v1/ics-tokens
+     * @secure
+     */
+    getIcsTokens: (params: RequestParams = {}) =>
+      this.request<
+        {
+          /** The list of ICS tokens belonging to the authenticated user */
+          data: IcsEntryResource[];
+        },
+        any
+      >({
+        path: `/v1/ics-tokens`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description Revoke an ICS token of the authenticated user
      *
      * @tags ICS Tokens
@@ -5176,7 +5164,7 @@ export class Api<
      * @request GET:/v1/status/{id}/likes
      * @secure
      */
-    getLikesForStatus: (id?: number, params: RequestParams = {}) =>
+    getLikesForStatus: (id: number, params: RequestParams = {}) =>
       this.request<
         {
           data: UserResource[];
@@ -5199,7 +5187,7 @@ export class Api<
      * @request POST:/v1/status/{id}/like
      * @secure
      */
-    addLikeToStatus: (id?: number, params: RequestParams = {}) =>
+    addLikeToStatus: (id: number, params: RequestParams = {}) =>
       this.request<
         {
           data: LikeResponse;
@@ -5222,7 +5210,7 @@ export class Api<
      * @request DELETE:/v1/status/{id}/like
      * @secure
      */
-    removeLikeFromStatus: (id?: number, params: RequestParams = {}) =>
+    removeLikeFromStatus: (id: number, params: RequestParams = {}) =>
       this.request<
         {
           data: LikeResponse;
@@ -5314,7 +5302,7 @@ export class Api<
      * @secure
      */
     getSingleStatus: (
-      id?: string,
+      id: string,
       query?: {
         /**
          * Include station identifiers in origin and destination stopovers
@@ -5339,6 +5327,23 @@ export class Api<
       }),
 
     /**
+     * @description Deletes a single status Object, if user is authorized to
+     *
+     * @tags Status
+     * @name DestroySingleStatus
+     * @summary Destroy a status
+     * @request DELETE:/v1/status/{id}
+     * @secure
+     */
+    destroySingleStatus: (id: number, params: RequestParams = {}) =>
+      this.request<void, void>({
+        path: `/v1/status/${id}`,
+        method: "DELETE",
+        secure: true,
+        ...params,
+      }),
+
+    /**
      * @description Updates a single status Object, if user is authorized to
      *
      * @tags Status
@@ -5348,8 +5353,8 @@ export class Api<
      * @secure
      */
     updateSingleStatus: (
+      id: number,
       data: StatusUpdateBody,
-      id?: number,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -5368,23 +5373,6 @@ export class Api<
       }),
 
     /**
-     * @description Deletes a single status Object, if user is authorized to
-     *
-     * @tags Status
-     * @name DestroySingleStatus
-     * @summary Destroy a status
-     * @request DELETE:/v1/status/{id}
-     * @secure
-     */
-    destroySingleStatus: (id?: number, params: RequestParams = {}) =>
-      this.request<void, void>({
-        path: `/v1/status/${id}`,
-        method: "DELETE",
-        secure: true,
-        ...params,
-      }),
-
-    /**
      * @description Returns a collection of all visible tags for the given status, if user is authorized
      *
      * @tags Status
@@ -5393,7 +5381,7 @@ export class Api<
      * @request GET:/v1/status/{statusId}/tags
      * @secure
      */
-    getTagsForStatus: (statusId?: number, params: RequestParams = {}) =>
+    getTagsForStatus: (statusId: number, params: RequestParams = {}) =>
       this.request<
         {
           data: StatusTagResource[];
@@ -5417,8 +5405,8 @@ export class Api<
      * @secure
      */
     createSingleStatusTag: (
+      statusId: number,
       data: StatusTagResource,
-      statusId?: number,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -5446,9 +5434,9 @@ export class Api<
      * @secure
      */
     updateSingleStatusTag: (
+      statusId: number,
+      tagKey: string,
       data: StatusTagResource,
-      statusId?: number,
-      tagKey?: string,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -5476,8 +5464,8 @@ export class Api<
      * @secure
      */
     destroySingleStatusTag: (
-      statusId?: number,
-      tagKey?: string,
+      statusId: number,
+      tagKey: string,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -5594,7 +5582,7 @@ export class Api<
      * @request PUT:/v1/notifications/read/{id}
      * @secure
      */
-    markAsRead: (id?: string, params: RequestParams = {}) =>
+    markAsRead: (id: string, params: RequestParams = {}) =>
       this.request<
         {
           /** Notification model */
@@ -5618,7 +5606,7 @@ export class Api<
      * @request PUT:/v1/notifications/unread/{id}
      * @secure
      */
-    markAsUnread: (id?: string, params: RequestParams = {}) =>
+    markAsUnread: (id: string, params: RequestParams = {}) =>
       this.request<
         {
           /** Notification model */
@@ -6501,6 +6489,30 @@ export class Api<
       }),
 
     /**
+     * @description Delete the profile picture of the current user.
+     *
+     * @tags Settings
+     * @name DeleteOwnProfilePicture
+     * @summary Delete the own profile picture
+     * @request DELETE:/v1/settings/profile-picture
+     * @secure
+     */
+    deleteOwnProfilePicture: (params: RequestParams = {}) =>
+      this.request<
+        {
+          /** @example "Profile picture deleted successfully." */
+          message: string;
+        },
+        void
+      >({
+        path: `/v1/settings/profile-picture`,
+        method: "DELETE",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description Upload a new profile picture for the current user
      *
      * @tags Settings
@@ -6531,30 +6543,6 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Delete the profile picture of the current user.
-     *
-     * @tags Settings
-     * @name DeleteOwnProfilePicture
-     * @summary Delete the own profile picture
-     * @request DELETE:/v1/settings/profile-picture
-     * @secure
-     */
-    deleteOwnProfilePicture: (params: RequestParams = {}) =>
-      this.request<
-        {
-          /** @example "Profile picture deleted successfully." */
-          message: string;
-        },
-        void
-      >({
-        path: `/v1/settings/profile-picture`,
-        method: "DELETE",
-        secure: true,
         format: "json",
         ...params,
       }),
@@ -6630,6 +6618,49 @@ export class Api<
       }),
   };
   stations = {
+    /**
+     * @description Admin only. Create a station from a name and coordinates.
+     *
+     * @tags Stations
+     * @name CreateStation
+     * @summary Create a station
+     * @request POST:/v1/stations
+     * @secure
+     */
+    createStation: (
+      data: {
+        /** @maxLength 255 */
+        name: string;
+        /**
+         * @format float
+         * @min -90
+         * @max 90
+         */
+        latitude: number;
+        /**
+         * @format float
+         * @min -180
+         * @max 180
+         */
+        longitude: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StationResource;
+        },
+        void
+      >({
+        path: `/v1/stations`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
     /**
      * @description UNSTABLE: Returns stations by fuzzy text, exact identifier, or within a bounding box (BBOX). **CAUTION:** Slashes in {query} must be replaced (e.g. with %20).
      *
@@ -6709,49 +6740,6 @@ export class Api<
       }),
 
     /**
-     * @description Admin only. Create a station from a name and coordinates.
-     *
-     * @tags Stations
-     * @name CreateStation
-     * @summary Create a station
-     * @request POST:/v1/stations
-     * @secure
-     */
-    createStation: (
-      data: {
-        /** @maxLength 255 */
-        name: string;
-        /**
-         * @format float
-         * @min -90
-         * @max 90
-         */
-        latitude: number;
-        /**
-         * @format float
-         * @min -180
-         * @max 180
-         */
-        longitude: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        {
-          data: StationResource;
-        },
-        void
-      >({
-        path: `/v1/stations`,
-        method: "POST",
-        body: data,
-        secure: true,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
      * @description Admin only. Returns the number of records referencing this station. The station can only be deleted when all counts are zero.
      *
      * @tags Stations
@@ -6811,37 +6799,6 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description This request returns a single station object
-     *
-     * @tags Checkin
-     * @name ShowStation
-     * @summary Show station
-     * @request GET:/v1/stations/{id}
-     * @secure
-     */
-    showStation: (
-      id?: any,
-      query?: {
-        /** Include station identifiers in the response. */
-        withIdentifiers?: boolean;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        {
-          data: StationResource;
-        },
-        void
-      >({
-        path: `/v1/stations/${id}`,
-        method: "GET",
-        query: query,
-        secure: true,
         format: "json",
         ...params,
       }),
@@ -6911,6 +6868,37 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description This request returns a single station object
+     *
+     * @tags Checkin
+     * @name ShowStation
+     * @summary Show station
+     * @request GET:/v1/stations/{id}
+     * @secure
+     */
+    showStation: (
+      id: any,
+      query?: {
+        /** Include station identifiers in the response. */
+        withIdentifiers?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StationResource;
+        },
+        void
+      >({
+        path: `/v1/stations/${id}`,
+        method: "GET",
+        query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -7130,7 +7118,7 @@ export class Api<
      * @request GET:/v1/leaderboard/{month}
      * @secure
      */
-    getMonthlyLeaderboard: (month?: string, params: RequestParams = {}) =>
+    getMonthlyLeaderboard: (month: string, params: RequestParams = {}) =>
       this.request<
         {
           data: LeaderboardUserResource[];
@@ -7755,8 +7743,8 @@ export class Api<
      * @secure
      */
     assignTicketToStatus: (
+      id: number,
       data: StatusAssignTicketBody,
-      id?: number,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -7784,7 +7772,7 @@ export class Api<
      * @secure
      */
     getTagsForMultipleStatuses: (
-      statusIds?: string,
+      statusIds: string,
       params: RequestParams = {},
     ) =>
       this.request<
@@ -7836,7 +7824,7 @@ export class Api<
      * @request GET:/v1/positions/{ids}
      * @secure
      */
-    getLivePositionsForStatuses: (ids?: string, params: RequestParams = {}) =>
+    getLivePositionsForStatuses: (ids: string, params: RequestParams = {}) =>
       this.request<
         {
           data: LivePointDto[];
@@ -7860,7 +7848,7 @@ export class Api<
      * @request GET:/v1/polyline/{ids}
      * @secure
      */
-    getPolylines: (ids?: string, params: RequestParams = {}) =>
+    getPolylines: (ids: string, params: RequestParams = {}) =>
       this.request<
         {
           data: {
@@ -7888,7 +7876,7 @@ export class Api<
      * @request GET:/v1/stopovers/{ids}
      * @secure
      */
-    getStopOvers: (ids?: string, params: RequestParams = {}) =>
+    getStopOvers: (ids: string, params: RequestParams = {}) =>
       this.request<
         {
           data: {
@@ -8262,7 +8250,7 @@ export class Api<
      * @request GET:/v1/trains/station/autocomplete/{query}
      * @secure
      */
-    trainStationAutocomplete: (query?: any, params: RequestParams = {}) =>
+    trainStationAutocomplete: (query: any, params: RequestParams = {}) =>
       this.request<
         {
           data: StationResource[];
@@ -8361,35 +8349,6 @@ export class Api<
       }),
 
     /**
-     * @description Returns a list of the manual trips the authenticated user created.
-     *
-     * @tags Trips
-     * @name GetOwnTrips
-     * @summary List your own trips
-     * @request GET:/v1/trips
-     * @secure
-     */
-    getOwnTrips: (
-      query?: {
-        cursor?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<
-        {
-          data: TripResource[];
-        },
-        void
-      >({
-        path: `/v1/trips`,
-        method: "GET",
-        query: query,
-        secure: true,
-        format: "json",
-        ...params,
-      }),
-
-    /**
      * @description Creates a trip from the given data, to check into journeys no data provider knows about. The trip is created with `source = user` and belongs to you, so you can change it afterwards through the trip and stopover endpoints.
      *
      * @tags Trips
@@ -8455,6 +8414,35 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Returns a list of the manual trips the authenticated user created.
+     *
+     * @tags Trips
+     * @name GetOwnTrips
+     * @summary List your own trips
+     * @request GET:/v1/trips
+     * @secure
+     */
+    getOwnTrips: (
+      query?: {
+        cursor?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: TripResource[];
+        },
+        void
+      >({
+        path: `/v1/trips`,
+        method: "GET",
+        query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -8795,7 +8783,7 @@ export class Api<
      * @request GET:/v1/webhooks/{id}
      * @secure
      */
-    getSingleWebhook: (id?: number, params: RequestParams = {}) =>
+    getSingleWebhook: (id: number, params: RequestParams = {}) =>
       this.request<
         {
           /** Webhook model */
@@ -8819,7 +8807,7 @@ export class Api<
      * @request DELETE:/v1/webhooks/{id}
      * @secure
      */
-    deleteWebhook: (id?: number, params: RequestParams = {}) =>
+    deleteWebhook: (id: number, params: RequestParams = {}) =>
       this.request<void, void>({
         path: `/v1/webhooks/${id}`,
         method: "DELETE",

@@ -11,13 +11,7 @@ use OpenApi\Attributes as OA;
     description: 'Represents a configuration feature and its status.',
     required: ['name', 'enabled'],
     properties: [
-        new OA\Property(
-            property: 'name',
-            schema: '#/components/schemas/ConfigurationFeatureEnum',
-            description: 'The name of the feature.',
-            type: 'string',
-            example: ConfigurationFeatureEnum::USER_REGISTRATION,
-        ),
+        new OA\Property(property: 'name', ref: ConfigurationFeatureEnum::class),
         new OA\Property(
             property: 'enabled',
             description: 'Indicates whether the feature is enabled.',

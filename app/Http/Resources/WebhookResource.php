@@ -17,16 +17,8 @@ use OpenApi\Attributes as OA;
             format: 'int',
             example: 12345
         ),
-        new OA\Property(
-            property: 'client',
-            ref: '#/components/schemas/ClientResource',
-            description: 'Client which created this webhook'
-        ),
-        new OA\Property(
-            property: 'user',
-            ref: '#/components/schemas/LightUserResource',
-            description: 'User who created this webhook'
-        ),
+        new OA\Property(property: 'client', ref: '#/components/schemas/ClientResource'),
+        new OA\Property(property: 'user', ref: '#/components/schemas/LightUserResource'),
         new OA\Property(
             property: 'url',
             description: 'URL where the webhook gets sent to',

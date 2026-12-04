@@ -94,10 +94,11 @@ async function addTag() {
     if (!actualKey || !newValue.value) return;
     saving.value = true;
     try {
-        const res = await api.status.createSingleStatusTag(
-            { key: actualKey, value: newValue.value, visibility: newVisibility.value } as StatusTagResource,
-            props.statusId,
-        );
+        const res = await api.status.createSingleStatusTag(props.statusId, {
+            key: actualKey,
+            value: newValue.value,
+            visibility: newVisibility.value,
+        } as StatusTagResource);
         localTags.value.push(res.data.data as StatusTagResource);
         showAddModal.value = false;
     } catch (e: unknown) {
@@ -113,11 +114,11 @@ async function saveEditTag() {
     if (!editTag.value || !editValue.value) return;
     editSaving.value = true;
     try {
-        const res = await api.status.updateSingleStatusTag(
-            { key: editTag.value.key, value: editValue.value, visibility: editVisibility.value } as StatusTagResource,
-            props.statusId,
-            editTag.value.key,
-        );
+        const res = await api.status.updateSingleStatusTag(props.statusId, editTag.value.key, {
+            key: editTag.value.key,
+            value: editValue.value,
+            visibility: editVisibility.value,
+        } as StatusTagResource);
         const updated = res.data.data as StatusTagResource;
         localTags.value = localTags.value.map((t) => (t.key === updated.key ? updated : t));
         showEditModal.value = false;
