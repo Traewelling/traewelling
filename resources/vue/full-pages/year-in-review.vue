@@ -2,6 +2,7 @@
 import { ChevronDown, Minus, TrendingDown, TrendingUp } from '@lucide/vue';
 import { trans, transChoice } from 'laravel-vue-i18n';
 import { useYearInReview } from '../../js/year-in-review/useYearInReview';
+import YearInReviewRouteMap from '../components/Map/YearInReviewRouteMap.vue';
 
 const {
     contributeLinks,
@@ -47,6 +48,7 @@ const {
     mostDelayedTrip,
     mostLikedStatuses,
     operatorsWithoutWikidata,
+    routeMapEntries,
 } = useYearInReview();
 </script>
 
@@ -327,6 +329,13 @@ const {
                             </li>
                         </ol>
                     </template>
+                </div>
+            </section>
+
+            <section v-if="routeMapEntries.length">
+                <h1 class="mb-8 text-3xl font-bold md:text-5xl">{{ trans('year-review.route-map') }}</h1>
+                <div class="h-[60dvh] w-full max-w-4xl overflow-hidden rounded-2xl">
+                    <YearInReviewRouteMap :entries="routeMapEntries" />
                 </div>
             </section>
 
