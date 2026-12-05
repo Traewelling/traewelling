@@ -173,7 +173,9 @@ export function useYearInReview() {
                 key: 'trips',
                 value: current?.total_checkins,
                 previous: previous?.total_checkins,
-                label: transChoice('stats.trips', current?.total_checkins ?? 0, { count: '' }).trim(),
+                label: transChoice('stats.trips', current?.total_checkins ?? 0, { count: '' })
+                    .replace(/^\d+\s*/, '')
+                    .trim(),
             },
             {
                 key: 'km',
