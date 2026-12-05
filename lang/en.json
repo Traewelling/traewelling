@@ -1453,6 +1453,7 @@
   "year-review.lines": "Again and again ...",
   "year-review.lines-subtitle": "Your most used lines this year were:",
   "year-review.stations-top": "You boarded or got off here most often:",
+  "year-review.route-map": "Your network",
   "year-review.records": "Your records",
   "year-review.punctual": ":percent % of your arrivals were on time*.",
   "year-review.punctual-note": "* Arrival no more than 5 minutes behind schedule. Only journeys with real-time data or a manually entered arrival time are counted.",

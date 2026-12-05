@@ -2,7 +2,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getActiveLanguage, trans, transChoice } from 'laravel-vue-i18n';
 import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue';
-import { Api, type OperatorResource, type StatusResource, type TransportResource } from '../../types/Api.gen';
+import {
+    Api,
+    HafasTravelType,
+    type OperatorResource,
+    type RouteMapEntryResource,
+    type StatusResource,
+    type TransportResource,
+} from '../../types/Api.gen';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,6 +65,7 @@ export function useYearInReview() {
     const favoritesByCount = ref<Favorites | null>(null);
     const favoritesByDuration = ref<Favorites | null>(null);
     const records = ref<Records | null>(null);
+    const routeMapEntries = ref<RouteMapEntryResource[]>([]);
 
     const formatNumber = (value?: number | null, digits = 0): string =>
         (value ?? 0).toLocaleString(locale, {
@@ -424,6 +432,7 @@ export function useYearInReview() {
                 recordsResponse,
                 previousOverviewResponse,
                 globalResponse,
+                routeMapResponse,
             ] = await Promise.all([
                 api.auth.getAuthenticatedUser(),
                 api.statistics.getStatistics(range),
@@ -433,6 +442,16 @@ export function useYearInReview() {
                 api.statistics.getStatisticsRecords(range),
                 api.statistics.getStatisticsOverview({ from: period.previousFrom, until: period.previousUntil }),
                 api.statistics.getGlobalStatistics(range),
+                api.routeMap
+                    .getRouteMap({
+                        from: period.from,
+                        until: `${period.until}T23:59:59`,
+                        'travelTypes[]': Object.values(HafasTravelType).filter(
+                            (type) => type !== HafasTravelType.Plane,
+                        ),
+                        includeApproximated: false,
+                    })
+                    .catch(() => null),
             ]);
 
             userName.value = userResponse.data.data.displayName;
@@ -443,6 +462,7 @@ export function useYearInReview() {
             records.value = recordsResponse.data.data;
             previousSummary.value = previousOverviewResponse.data.data.summary ?? null;
             activeUsers.value = globalResponse.data.data.activeUsers;
+            routeMapEntries.value = routeMapResponse?.data.data ?? [];
             loading.value = false;
 
             setTimeout(() => {
@@ -507,5 +527,6 @@ export function useYearInReview() {
         mostDelayedTrip,
         mostLikedStatuses,
         operatorsWithoutWikidata,
+        routeMapEntries,
     };
 }

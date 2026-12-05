@@ -1462,6 +1462,7 @@
     "year-review.lines": "Encore et encore ...",
     "year-review.lines-subtitle": "Tes lignes les plus utilisées cette année :",
     "year-review.stations-top": "C’est ici que tu es monté·e ou descendu·e le plus souvent :",
+    "year-review.route-map": "Ton réseau",
     "year-review.records": "Tes records",
     "year-review.punctual": ":percent % de tes arrivées étaient à l’heure*.",
     "year-review.punctual-note": "* Arrivée avec au plus 5 minutes de retard. Seuls les trajets avec des données en temps réel ou une heure d’arrivée saisie manuellement sont comptés.",
