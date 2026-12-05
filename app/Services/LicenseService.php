@@ -47,7 +47,8 @@ class LicenseService
 
     private function getDefaultLicenseData(MotisSourceLicense $license, ?string $spdxIdentifier = null): LicenseDto
     {
-        $spdx = $spdxIdentifier ? MotisSourceLicense::SPDX[$spdxIdentifier] : MotisSourceLicense::SPDX[$license->spdx];
+        $spdxIdentifier ??= $license->spdx;
+        $spdx = MotisSourceLicense::SPDX[$spdxIdentifier] ?? ['name' => $spdxIdentifier, 'url' => $license->license_url];
         $dataOrigin = $license->human_name ?? $license->name;
         $provider = $license->provider;
         $attribution = __('license.provided', ['provider' => $provider, 'source' => $dataOrigin, 'license' => $spdx['name']]);
