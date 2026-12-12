@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import {
+    MglCircleLayer,
     MglGeoJsonSource,
     MglGeolocateControl,
     MglLineLayer,
     MglMap,
     MglMarker,
     MglNavigationControl,
+    MglPopup,
     MglRasterLayer,
     MglRasterSource,
 } from '@indoorequal/vue-maplibre-gl';
+import type { FeatureCollection, Point } from 'geojson';
 import { trans } from 'laravel-vue-i18n';
-import { GeoJSONFeature, LngLat, LngLatBounds } from 'maplibre-gl';
+import { GeoJSONFeature, LngLat, LngLatBounds, MapLayerMouseEvent } from 'maplibre-gl';
 import { computed, PropType, ref } from 'vue';
 import { LivePointDto, MapProvider } from '../../../types/Api.gen';
 import { useMapConsentStore } from '../../stores/mapConsent';
@@ -76,6 +79,10 @@ const props = defineProps({
         type: Array as PropType<{ id: string; lat: number; lng: number; color: string; title?: string }[]>,
         default: () => [],
     },
+    stopMarkers: {
+        type: Array as PropType<{ id: string; lat: number; lng: number; title: string }[]>,
+        default: () => [],
+    },
     cooperativeGestures: {
         type: Boolean,
         default: true,
@@ -116,6 +123,22 @@ const effectiveBounds = computed(
 );
 
 const mapStyle = buildTransitBasemapStyle(isDarkMode ? 'dark' : 'light');
+
+const stopsGeoJson = computed<FeatureCollection<Point>>(() => ({
+    type: 'FeatureCollection',
+    features: props.stopMarkers.map((stop) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [stop.lng, stop.lat] },
+        properties: { id: stop.id },
+    })),
+}));
+
+const hoveredStop = ref<{ lat: number; lng: number; title: string } | null>(null);
+
+function onStopHover(event: MapLayerMouseEvent): void {
+    const id = event.features?.[0]?.properties?.id;
+    hoveredStop.value = props.stopMarkers.find((stop) => stop.id === id) ?? null;
+}
 </script>
 
 <template>
@@ -221,6 +244,32 @@ const mapStyle = buildTransitBasemapStyle(isDarkMode ? 'dark' : 'light');
                     }"
                 />
             </mgl-geo-json-source>
+
+            <mgl-geo-json-source
+                v-if="polyLines.length > 0 && stopMarkers.length > 0"
+                source-id="stops"
+                :data="stopsGeoJson"
+            >
+                <mgl-circle-layer
+                    layer-id="stops"
+                    :paint="{
+                        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 2, 14, 4],
+                        'circle-color': '#ffffff',
+                        'circle-stroke-color': '#181818',
+                        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 2],
+                    }"
+                    @mousemove="onStopHover"
+                    @mouseleave="hoveredStop = null"
+                />
+            </mgl-geo-json-source>
+            <mgl-popup
+                v-if="hoveredStop"
+                :coordinates="[hoveredStop.lng, hoveredStop.lat]"
+                :text="hoveredStop.title"
+                :close-button="false"
+                :close-on-click="false"
+                :offset="8"
+            />
 
             <mgl-marker v-for="m in previewMarkers" :key="m.id" :coordinates="[m.lng, m.lat]">
                 <template #marker>

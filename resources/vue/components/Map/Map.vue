@@ -36,6 +36,28 @@ const livePositions = ref<LivePointDto[]>([]);
 const events = ref<EventResource[]>([]);
 const mapProvider = computed<MapProvider>(() => userStore.user?.mapProvider ?? MapProvider.OpenFreeMap);
 
+const stopMarkers = computed(() => {
+    const checkin = props.statuses[0]?.checkin;
+    if (!checkin) {
+        return [];
+    }
+    const originIndex = props.stopovers.findIndex((stopover) => stopover.id === checkin.origin.id);
+    const destinationIndex = props.stopovers.findIndex((stopover) => stopover.id === checkin.destination.id);
+    if (originIndex < 0 || destinationIndex <= originIndex) {
+        return [];
+    }
+
+    return props.stopovers
+        .slice(originIndex + 1, destinationIndex)
+        .filter((stopover) => !stopover.cancelled)
+        .map((stopover) => ({
+            id: `stopover-${stopover.id}`,
+            lat: stopover.latitude ?? stopover.station.latitude,
+            lng: stopover.longitude ?? stopover.station.longitude,
+            title: stopover.station.name,
+        }));
+});
+
 const journeyMarkers = computed(() => {
     const coordinates = polylines.value.flatMap((feature) =>
         feature.geometry.type === 'LineString' ? feature.geometry.coordinates : [],
@@ -46,21 +68,8 @@ const journeyMarkers = computed(() => {
     const [originLng, originLat] = coordinates[0];
     const [destinationLng, destinationLat] = coordinates[coordinates.length - 1];
     const checkin = props.statuses[0].checkin;
-    const originIndex = props.stopovers.findIndex((stopover) => stopover.id === checkin.origin.id);
-    const destinationIndex = props.stopovers.findIndex((stopover) => stopover.id === checkin.destination.id);
-    const intermediateStops =
-        originIndex >= 0 && destinationIndex > originIndex
-            ? props.stopovers.slice(originIndex + 1, destinationIndex).filter((stopover) => !stopover.cancelled)
-            : [];
 
     return [
-        ...intermediateStops.map((stopover) => ({
-            id: `stopover-${stopover.id}`,
-            lat: stopover.latitude ?? stopover.station.latitude,
-            lng: stopover.longitude ?? stopover.station.longitude,
-            color: '#6b7280',
-            title: stopover.station.name,
-        })),
         { id: 'origin', lat: originLat, lng: originLng, color: '#16a34a', title: checkin.origin.station.name },
         {
             id: 'destination',
@@ -146,6 +155,7 @@ onMounted(() => {
         :line-color="lineColor"
         :live-positions="livePositions"
         :preview-markers="journeyMarkers"
+        :stop-markers="stopMarkers"
         :map-provider="mapProvider"
         :cooperative-gestures="false"
     >
