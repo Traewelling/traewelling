@@ -17,13 +17,6 @@ use Illuminate\Support\Facades\DB;
 
 class StatisticsRepository
 {
-    private static function diffSeconds(string $from, string $to): string
-    {
-        return DB::getDriverName() === 'sqlite'
-            ? "CAST((julianday($to) - julianday($from)) * 86400 AS INTEGER)"
-            : "TIMESTAMPDIFF(SECOND, $from, $to)";
-    }
-
     private static function diffMinutes(string $from, string $to): string
     {
         return DB::getDriverName() === 'sqlite'
@@ -68,7 +61,7 @@ class StatisticsRepository
 
         $query->selectRaw('SUM(train_checkins.distance) AS distance')
             ->selectRaw('COUNT(DISTINCT train_checkins.user_id) AS userCount')
-            ->selectRaw('SUM(' . self::diffSeconds('train_checkins.departure', 'train_checkins.arrival') . ') AS duration');
+            ->selectRaw('SUM(train_checkins.duration) * 60 AS duration');
 
         $result = $query->first();
 
@@ -89,7 +82,7 @@ class StatisticsRepository
             ->select([
                 DB::raw('statuses.business AS reason'),
                 DB::raw('COUNT(*) AS count'),
-                DB::raw('SUM(' . self::diffMinutes('departure', 'arrival') . ') AS duration'),
+                DB::raw('SUM(train_checkins.duration) AS duration'),
             ])
             ->orderByDesc('duration')
             ->get()
@@ -112,7 +105,7 @@ class StatisticsRepository
             ->select([
                 'hafas_trips.category AS name',
                 DB::raw('COUNT(*) AS count'),
-                DB::raw('SUM(' . self::diffMinutes('train_checkins.departure', 'train_checkins.arrival') . ') AS duration'),
+                DB::raw('SUM(train_checkins.duration) AS duration'),
             ])
             ->orderByDesc(DB::raw('COUNT(*)'))
             ->limit($limit)
@@ -137,7 +130,7 @@ class StatisticsRepository
             ->select([
                 'operators.name',
                 DB::raw('COUNT(*) AS count'),
-                DB::raw('SUM(' . self::diffMinutes('train_checkins.departure', 'train_checkins.arrival') . ') AS duration'),
+                DB::raw('SUM(train_checkins.duration) AS duration'),
             ])
             ->orderByDesc(DB::raw('COUNT(*)'))
             ->limit($limit)
@@ -160,7 +153,7 @@ class StatisticsRepository
             ->select([
                 DB::raw('DATE(train_checkins.departure) AS date'),
                 DB::raw('COUNT(*) AS count'),
-                DB::raw('SUM(' . self::diffMinutes('departure', 'arrival') . ') AS duration'),
+                DB::raw('SUM(train_checkins.duration) AS duration'),
             ])
             ->orderBy(DB::raw('date'))
             ->get();
@@ -264,7 +257,8 @@ class StatisticsRepository
     public function longestRideByDurationStatusId(User $user, Carbon $from, Carbon $until): ?int
     {
         return $this->checkinBase($user, $from, $until)
-            ->orderByDesc(DB::raw(self::diffSeconds('train_checkins.departure', 'train_checkins.arrival')))
+            ->whereNotNull('train_checkins.duration')
+            ->orderByDesc('train_checkins.duration')
             ->orderByDesc('train_checkins.id')
             ->value('train_checkins.status_id');
     }
@@ -272,7 +266,8 @@ class StatisticsRepository
     public function shortestRideByDurationStatusId(User $user, Carbon $from, Carbon $until): ?int
     {
         return $this->checkinBase($user, $from, $until)
-            ->orderBy(DB::raw(self::diffSeconds('train_checkins.departure', 'train_checkins.arrival')))
+            ->whereNotNull('train_checkins.duration')
+            ->orderBy('train_checkins.duration')
             ->orderBy('train_checkins.id')
             ->value('train_checkins.status_id');
     }
