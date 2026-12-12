@@ -254,7 +254,7 @@ class TripController extends Controller
             return response()->json(['message' => $e->getMessage()], 400);
         }
 
-        $trip->load('stopovers.station');
+        $trip->load(['stopovers.station', 'stopovers.stationIdentifier']);
 
         return new TripResource($trip);
     }
@@ -285,7 +285,7 @@ class TripController extends Controller
     )]
     public function index(): AnonymousResourceCollection
     {
-        $trips = Trip::with(['originStation', 'destinationStation', 'operator', 'stopovers.station'])
+        $trips = Trip::with(['originStation', 'destinationStation', 'operator', 'stopovers.station', 'stopovers.stationIdentifier'])
             ->withCount('checkins')
             ->where('user_id', auth()->id())
             ->where('source', TripSource::USER)
@@ -325,7 +325,7 @@ class TripController extends Controller
         $this->authorize('copy', $trip);
 
         $copy = $tripCopyService->copy($trip, auth()->user());
-        $copy->load(['originStation', 'destinationStation', 'operator', 'stopovers.station']);
+        $copy->load(['originStation', 'destinationStation', 'operator', 'stopovers.station', 'stopovers.stationIdentifier']);
 
         return new TripResource($copy)->response()->setStatusCode(201);
     }
@@ -358,7 +358,7 @@ class TripController extends Controller
         $trip = Trip::where('uuid', $tripUuid)->firstOrFail();
         $this->authorize('view', $trip);
 
-        $trip->load(['originStation', 'destinationStation', 'operator', 'stopovers.station']);
+        $trip->load(['originStation', 'destinationStation', 'operator', 'stopovers.station', 'stopovers.stationIdentifier']);
         $trip->loadCount('checkins');
 
         return new TripResource($trip);

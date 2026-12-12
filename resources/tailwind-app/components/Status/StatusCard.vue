@@ -291,7 +291,7 @@ function openStatus(event: MouseEvent): void {
                 v-if="showMap"
                 class="[&_canvas]:[border-top-left-radius:var(--rounded-box)] [&_canvas]:[border-top-right-radius:var(--rounded-box)]"
             >
-                <TrwMap :statuses="[statusObject]" />
+                <TrwMap :statuses="[statusObject]" :stopovers="stopovers" />
             </div>
 
             <div class="card-body p-4 pb-2">

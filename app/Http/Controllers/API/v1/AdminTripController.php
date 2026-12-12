@@ -87,6 +87,8 @@ class AdminTripController extends Controller
             'checkins.status.user',
             'checkins.status.checkin.originStopover.station',
             'checkins.status.checkin.destinationStopover.station',
+            'checkins.status.checkin.trip.stopovers.station',
+            'checkins.status.checkin.trip.stopovers.stationIdentifier',
         ])->withCount('checkins')->findOrFail($id);
 
         return new AdminTripResource($trip);

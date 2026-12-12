@@ -287,7 +287,7 @@ class TransportController extends Controller
                     tripID: $validated['hafasTripId'],
                     lineName: $validated['lineName']
                 )
-                ->loadMissing(['stopovers.station', 'originStation', 'destinationStation']);
+                ->loadMissing(['stopovers.station', 'stopovers.stationIdentifier', 'originStation', 'destinationStation']);
 
             return $this->sendResponse(data: new TripResource($trip));
         } catch (DataProviderException $exception) {
