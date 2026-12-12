@@ -196,6 +196,7 @@ import { computed, FunctionalComponent, onMounted, onUnmounted, ref, watch } fro
 import { RouteLocationRaw } from 'vue-router';
 import { ConfigurationFeatureEnum } from '../../../types/Api.gen';
 import { PrideService } from '../../../vue/services/PrideService';
+import { useActiveCheckin } from '../../../vue/stores/activeCheckin';
 import { useConfigurationStore } from '../../../vue/stores/configuration';
 import { useNotificationsStore } from '../../../vue/stores/notifications';
 import { useUserStore } from '../../../vue/stores/user';
@@ -204,6 +205,7 @@ import DarkModeSelector from './DarkModeSelector.vue';
 import LanguageSelector from './LanguageSelector.vue';
 
 const user = useUserStore();
+const activeCheckin = useActiveCheckin();
 user.fetchSettings();
 
 const config = useConfigurationStore();
@@ -267,6 +269,7 @@ function logout() {
     }
 
     user.invalidateUser();
+    activeCheckin.reset();
     fetch('/logout', {
         method: 'POST',
         headers: {

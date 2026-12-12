@@ -70,8 +70,15 @@ function goToStatus() {
     }
 }
 
+function refreshWhenVisible() {
+    if (document.visibilityState === 'visible') {
+        state.fetchActiveStatus(true);
+    }
+}
+
 onMounted(() => {
     state.fetchActiveStatus();
+    document.addEventListener('visibilitychange', refreshWhenVisible);
     setTimeout(getNextStation, 500);
     fetchInterval = setInterval(() => state.fetchActiveStatus(), 30000);
     nextStationInterval = setInterval(getNextStation, 10000);
@@ -80,6 +87,7 @@ onMounted(() => {
 onUnmounted(() => {
     if (fetchInterval) clearInterval(fetchInterval);
     if (nextStationInterval) clearInterval(nextStationInterval);
+    document.removeEventListener('visibilitychange', refreshWhenVisible);
 });
 </script>
 
