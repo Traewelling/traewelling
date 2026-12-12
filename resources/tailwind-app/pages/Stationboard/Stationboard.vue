@@ -27,9 +27,13 @@ type DepartureMeta = {
     availableTravelTypes?: TravelType[];
 };
 
+function departuresNow(): DateTime {
+    return DateTime.now().setZone('UTC').minus({ minutes: 3 });
+}
+
 const departures = ref<DepartureResource[]>([]);
 const meta = ref<DepartureMeta>({});
-const fetchTime = ref<DateTime>(DateTime.now().setZone('UTC'));
+const fetchTime = ref<DateTime>(departuresNow());
 const loading = ref(false);
 const travelType = ref('');
 
@@ -145,7 +149,7 @@ let nowTimer: ReturnType<typeof setInterval> | null = null;
 const isTimeOffNow = computed(() => Math.abs(fetchTime.value.diff(now.value, 'minutes').minutes) > 10);
 
 function resetToNow(): void {
-    fetchDepartures(DateTime.now().toISO() ?? undefined);
+    fetchDepartures(departuresNow().toISO() ?? undefined);
 }
 
 onBeforeUnmount(() => {
