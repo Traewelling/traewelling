@@ -5,6 +5,8 @@ import { Api } from '../../types/Api.gen';
 
 const api = new Api({ baseUrl: window.location.origin + '/api' });
 
+let fetchedSincePageLoad = false;
+
 export const useActiveCheckin = defineStore(
     'activeStatus',
     () => {
@@ -23,6 +25,8 @@ export const useActiveCheckin = defineStore(
         function updateStatus(updated: StatusResource): void {
             if (status.value?.id === updated.id) {
                 status.value = updated;
+            } else if (status.value === null) {
+                fetchActiveStatus(true);
             }
         }
 
@@ -34,7 +38,7 @@ export const useActiveCheckin = defineStore(
             }
         }
 
-        async function fetchActiveStatus(): Promise<void> {
+        async function fetchActiveStatus(force = false): Promise<void> {
             // remove status if it arrived more than 2 Minutes ago
             const time =
                 status.value?.checkin.manualArrival ??
@@ -47,9 +51,13 @@ export const useActiveCheckin = defineStore(
                 status.value = null;
             }
 
-            // Fetch Data every 2 Minutes
-            // ToDo: invalidate when logging out
-            if (refreshed.value && new Date().getTime() - new Date(refreshed.value).getTime() < 60 * 5 * 1000) {
+            // Fetch Data every 5 Minutes
+            if (
+                !force &&
+                fetchedSincePageLoad &&
+                refreshed.value &&
+                new Date().getTime() - new Date(refreshed.value).getTime() < 60 * 5 * 1000
+            ) {
                 return;
             }
             loading.value = true;
@@ -62,6 +70,7 @@ export const useActiveCheckin = defineStore(
                     await fetchStopovers(status.value.checkin.trip);
                 }
                 refreshed.value = new Date().toString();
+                fetchedSincePageLoad = true;
             } catch (err) {
                 error.value = err;
             } finally {
