@@ -14,6 +14,7 @@ use App\Exceptions\DataProviderException;
 use App\Models\Checkin;
 use App\Models\Stopover;
 use App\Models\Trip;
+use App\Services\Checkin\CheckinService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -45,7 +46,7 @@ class RefreshTrip implements ShouldBeUnique, ShouldQueue
         return new DataProviderBuilder()->build();
     }
 
-    public function handle(MotisHydrator $motisHydrator): void
+    public function handle(MotisHydrator $motisHydrator, CheckinService $checkinService): void
     {
         $dataProvider = $this->getDataProvider();
 
@@ -86,7 +87,10 @@ class RefreshTrip implements ShouldBeUnique, ShouldQueue
                 'updated_stopovers' => $stopovers->count(),
             ]);
 
-            Checkin::where('trip_id', $this->trip->trip_id)->update(['duration' => null]);
+            Checkin::with(['originStopover', 'destinationStopover'])
+                ->where('trip_id', $this->trip->trip_id)
+                ->get()
+                ->each(fn (Checkin $checkin) => $checkinService->calculateCheckinDuration($checkin));
         } catch (PDOException $exception) {
             if ($exception->getCode() === '23000') {
                 Log::warning('RefreshTrip Job skipped: integrity constraint violation', ['trip_id' => $this->trip->trip_id]);

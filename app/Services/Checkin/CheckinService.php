@@ -352,6 +352,8 @@ class CheckinService
         // Bypass Eloquent to avoid triggering the observer (and this method) again
         if ($update) {
             DB::table('train_checkins')->where('id', $checkin->id)->update(['duration' => $duration]);
+            $checkin->setAttribute('duration', $duration);
+            $checkin->syncOriginalAttribute('duration');
         }
 
         return $duration;

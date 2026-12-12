@@ -9,10 +9,13 @@ use App\Enum\HafasTravelType;
 use App\Enum\TripSource;
 use App\Jobs\RefreshPolyline;
 use App\Jobs\RefreshTrip;
+use App\Models\Checkin;
 use App\Models\RouteSegment;
 use App\Models\Station;
 use App\Models\Stopover;
 use App\Models\Trip;
+use App\Services\Checkin\CheckinService;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
@@ -58,7 +61,7 @@ class RefreshTripTest extends UnitTestCase
         $hydrator = Mockery::mock(MotisHydrator::class);
         $hydrator->shouldNotReceive('parseLegToUpdateStopovers');
 
-        new RefreshTrip($trip)->handle($hydrator);
+        new RefreshTrip($trip)->handle($hydrator, app(CheckinService::class));
     }
 
     public function test_skips_when_journey_has_no_legs(): void
@@ -72,7 +75,7 @@ class RefreshTripTest extends UnitTestCase
         $hydrator = Mockery::mock(MotisHydrator::class);
         $hydrator->shouldNotReceive('parseLegToUpdateStopovers');
 
-        new RefreshTrip($trip)->handle($hydrator);
+        new RefreshTrip($trip)->handle($hydrator, app(CheckinService::class));
     }
 
     private function createTripWithAssignedSegment(HafasTravelType $category = HafasTravelType::REGIONAL): array
@@ -126,7 +129,7 @@ class RefreshTripTest extends UnitTestCase
         Bus::fake([RefreshPolyline::class]);
         [$trip, $stopover] = $this->createTripWithAssignedSegment();
 
-        new RefreshTrip($trip)->handle($this->mockHydratorReturningNewStopover());
+        new RefreshTrip($trip)->handle($this->mockHydratorReturningNewStopover(), app(CheckinService::class));
 
         $this->assertNull($stopover->fresh()->route_segment_id);
         Bus::assertDispatched(RefreshPolyline::class);
@@ -142,7 +145,7 @@ class RefreshTripTest extends UnitTestCase
             ->once()
             ->andReturn(new Collection([$stopover->fresh()]));
 
-        new RefreshTrip($trip)->handle($hydrator);
+        new RefreshTrip($trip)->handle($hydrator, app(CheckinService::class));
 
         $this->assertNotNull($stopover->fresh()->route_segment_id);
         Bus::assertNotDispatched(RefreshPolyline::class);
@@ -153,9 +156,32 @@ class RefreshTripTest extends UnitTestCase
         Bus::fake([RefreshPolyline::class]);
         [$trip, $stopover] = $this->createTripWithAssignedSegment(HafasTravelType::BUS);
 
-        new RefreshTrip($trip)->handle($this->mockHydratorReturningNewStopover());
+        new RefreshTrip($trip)->handle($this->mockHydratorReturningNewStopover(), app(CheckinService::class));
 
         $this->assertNotNull($stopover->fresh()->route_segment_id);
         Bus::assertNotDispatched(RefreshPolyline::class);
+    }
+
+    public function test_recalculates_duration_of_checkins_on_the_trip(): void
+    {
+        $checkin = Checkin::factory()->create();
+        $departure = Carbon::parse('2026-07-17T10:00:00Z');
+        $checkin->originStopover->update(['departure_planned' => $departure, 'departure_real' => null]);
+        $checkin->destinationStopover->update([
+            'arrival_planned' => $departure->clone()->addMinutes(60),
+            'arrival_real' => $departure->clone()->addMinutes(90),
+        ]);
+
+        Http::fake([
+            'https://api.transitous.org/api/*/trip*' => Http::response([
+                'legs' => [$this->makeLeg($checkin->trip_id, true)],
+            ], 200),
+        ]);
+        $hydrator = Mockery::mock(MotisHydrator::class);
+        $hydrator->shouldReceive('parseLegToUpdateStopovers')->once()->andReturn(new Collection());
+
+        new RefreshTrip($checkin->trip)->handle($hydrator, app(CheckinService::class));
+
+        $this->assertDatabaseHas('train_checkins', ['id' => $checkin->id, 'duration' => 90]);
     }
 }
