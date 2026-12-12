@@ -993,6 +993,7 @@
     "trip-info.stopovers": "Arrêts intermédiaires",
     "trip-info.title": ":linename le :date",
     "trip-info.user": "Utilisateur·rice",
+    "trip.plural": "trajets",
     "trip.delete.blocked": "Ce trajet ne peut pas être supprimé tant que des enregistrements y font référence.",
     "trip.delete.deleted": "Trajet supprimé.",
     "trip.delete.description": "Le trajet et tous ses arrêts seront définitivement supprimés.",
