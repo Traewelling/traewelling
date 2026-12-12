@@ -1,10 +1,22 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
-        "config:recommended",
-        "gitmoji"
+        "config:recommended"
     ],
+    "labels": ["📌 dependencies"],
+    "commitMessagePrefix": "⬆️",
+    "commitMessageAction": "Upgrade",
     "packageRules": [
+        {
+            "matchUpdateTypes": ["pin"],
+            "commitMessagePrefix": "📌",
+            "commitMessageAction": "Pin"
+        },
+        {
+            "matchUpdateTypes": ["rollback"],
+            "commitMessagePrefix": "⬇️",
+            "commitMessageAction": "Downgrade"
+        },
         {
             "matchUpdateTypes": ["minor", "patch"],
             "groupName": "all non-major dependencies",
