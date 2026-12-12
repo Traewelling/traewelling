@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { trans } from 'laravel-vue-i18n';
+import { DateTime } from 'luxon';
+import { computed } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     from: string;
     until: string;
 }>();
+
+const maxDays = 365;
+const fromMin = computed(() => DateTime.fromISO(props.until).minus({ days: maxDays }).toISODate() ?? undefined);
+const untilMax = computed(() => DateTime.fromISO(props.from).plus({ days: maxDays }).toISODate() ?? undefined);
 
 const emit = defineEmits<{
     'update:from': [value: string];
@@ -21,6 +27,8 @@ const emit = defineEmits<{
             <input
                 type="date"
                 :value="from"
+                :min="fromMin"
+                :max="until"
                 class="input input-bordered input-sm"
                 @change="emit('update:from', ($event.target as HTMLInputElement).value)"
             />
@@ -32,6 +40,8 @@ const emit = defineEmits<{
             <input
                 type="date"
                 :value="until"
+                :min="from"
+                :max="untilMax"
                 class="input input-bordered input-sm"
                 @change="emit('update:until', ($event.target as HTMLInputElement).value)"
             />
