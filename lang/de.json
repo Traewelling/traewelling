@@ -1504,6 +1504,8 @@
     "filter.period": "Zeitraum",
     "filter.travel-type": "Verkehrsmittel",
     "filter.travel-purpose": "Reisezweck",
+    "filter.radius": "Umkreis",
+    "filter.radius.station-only": "nur diese Station",
     "route-map.title": "Streckenkarte",
     "route-map.description": "Alle Strecken, die du mindestens einmal befahren hast.",
     "route-map.approximated.hint": "Abschnitte ohne hinterlegten Streckenverlauf werden als Luftlinie zwischen beiden Stationen gezeichnet.",

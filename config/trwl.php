@@ -24,7 +24,7 @@ return [
     'data_provider' => env('DATA_PROVIDER', 'transitous'),
 
     'motis' => [
-        'radius' => (int) env('MOTIS_RADIUS', 200),
+        'radius' => (int) env('MOTIS_RADIUS', 0),
         // Upper limit (in meters) for the radius a client may request for departures
         'max_radius' => (int) env('MOTIS_MAX_RADIUS', 1000),
         'nearby_radius' => (int) env('MOTIS_NEARBY_RADIUS', 200),

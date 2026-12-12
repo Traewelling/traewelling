@@ -1501,6 +1501,8 @@
     "filter.period": "Période",
     "filter.travel-type": "Moyen de transport",
     "filter.travel-purpose": "Motif du voyage",
+    "filter.radius": "Rayon",
+    "filter.radius.station-only": "cette station uniquement",
     "route-map.title": "Carte du réseau",
     "route-map.description": "Tous les tronçons que tu as parcourus au moins une fois.",
     "route-map.approximated.hint": "Les tronçons sans itinéraire enregistré sont tracés en ligne droite entre les deux gares.",
