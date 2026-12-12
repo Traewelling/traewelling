@@ -11,7 +11,7 @@ use App\Models\Status;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Response;
@@ -20,31 +20,40 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 abstract class ExportController extends Controller
 {
+    public const int MAX_STATUSES = 2000;
+
+    /**
+     * @return Builder<Status>
+     */
+    public static function getExportableStatusesQuery(User $user, Carbon $timestampFrom, Carbon $timestampTo): Builder
+    {
+        return Status::join('train_checkins', 'statuses.id', '=', 'train_checkins.status_id')
+            ->where('statuses.user_id', $user->id)
+            ->where('train_checkins.user_id', $user->id)
+            ->where('train_checkins.departure', '>=', $timestampFrom->startOfDay())
+            ->where('train_checkins.departure', '<=', $timestampTo->endOfDay())
+            ->select(['statuses.*']);
+    }
+
     /**
      * @throws DataOverflowException If too many results are given.
      */
     public static function getExportableStatuses(User $user, Carbon $timestampFrom, Carbon $timestampTo): Collection
     {
-        $statuses = Status::with([
-            'checkin.originStopover.station.stationIdentifiers',
-            'checkin.destinationStopover.station.stationIdentifiers',
-            'checkin.trip.originStation.stationIdentifiers',
-            'checkin.trip.destinationStation.stationIdentifiers',
-            'checkin.trip.stopovers.station',
-        ])
-            ->join('train_checkins', 'statuses.id', '=', 'train_checkins.status_id')
-            ->where('statuses.user_id', $user->id)
-            ->where('train_checkins.user_id', $user->id)
-            ->where('train_checkins.departure', '>=', $timestampFrom->startOfDay())
-            ->where('train_checkins.departure', '<=', $timestampTo->endOfDay())
-            ->select(['statuses.*'])
-            ->limit(2001)
+        $statuses = self::getExportableStatusesQuery($user, $timestampFrom, $timestampTo)
+            ->with([
+                'checkin.originStopover.station.stationIdentifiers',
+                'checkin.destinationStopover.station.stationIdentifiers',
+                'checkin.trip.originStation.stationIdentifiers',
+                'checkin.trip.destinationStation.stationIdentifiers',
+                'checkin.trip.stopovers.station',
+            ])
+            ->limit(self::MAX_STATUSES + 1)
             ->get();
-        // A user should only be able to export 2000 statuses at once to avoid memory
-        // overflows. Thus, if the database returns 2001 entries (which is the limit),
-        // there are `>2000` statuses in this time frame and the user must choose a
-        // smaller time frame.
-        if ($statuses->count() === 2001) {
+        // A user should only be able to export MAX_STATUSES statuses at once to avoid memory
+        // overflows. Thus, if the database returns one more entry than the limit,
+        // the user must choose a smaller time frame.
+        if ($statuses->count() > self::MAX_STATUSES) {
             throw new DataOverflowException();
         }
 
@@ -210,7 +219,7 @@ abstract class ExportController extends Controller
     /**
      * @throws DataOverflowException
      */
-    public static function exportJson(Carbon $begin, Carbon $end): JsonResponse
+    public static function exportJson(Carbon $begin, Carbon $end): StreamedResponse
     {
         $headers = [
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
@@ -223,9 +232,11 @@ abstract class ExportController extends Controller
             'Expires' => '0',
             'Pragma' => 'public',
         ];
-        $exportData = JsonExportController::generateExport(auth()->user(), $begin, $end);
 
-        return Response::json(data: $exportData, headers: $headers);
+        return Response::stream(
+            callback: JsonExportController::generateExport(auth()->user(), $begin, $end),
+            headers: $headers,
+        );
     }
 
     private static function exportPdf(Carbon $from, Carbon $until, array $columns, array $data): HttpResponse

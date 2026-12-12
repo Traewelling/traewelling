@@ -11,30 +11,57 @@ use App\Http\Resources\Export\ExportStatusResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use JetBrains\PhpStorm\ArrayShape;
+use Closure;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 abstract class JsonExportController extends Controller
 {
+    private const int CHUNK_SIZE = 100;
+
     /**
+     * Returns a callback that writes the export as JSON to the output, loading the statuses in chunks.
+     *
      * @throws DataOverflowException
      */
-    #[ArrayShape([
-        'meta' => 'array',
-        'data' => AnonymousResourceCollection::class,
-    ])]
-    public static function generateExport(User $user, Carbon $timestampFrom, Carbon $timestampTo): array
+    public static function generateExport(User $user, Carbon $timestampFrom, Carbon $timestampTo): Closure
     {
-        $preparedData = ExportController::getExportableStatuses($user, $timestampFrom, $timestampTo);
+        $query = ExportController::getExportableStatusesQuery($user, $timestampFrom, $timestampTo);
+        if ($query->clone()->count() > ExportController::MAX_STATUSES) {
+            throw new DataOverflowException();
+        }
 
-        return [
-            'meta' => [
-                'user' => new UserResource($user),
-                'from' => $timestampFrom->toIso8601String(),
-                'to' => $timestampTo->toIso8601String(),
-                'exportedAt' => Carbon::now()->toIso8601String(),
-            ],
-            'data' => ExportStatusResource::collection($preparedData),
+        $meta = [
+            'user' => new UserResource($user),
+            'from' => $timestampFrom->toIso8601String(),
+            'to' => $timestampTo->toIso8601String(),
+            'exportedAt' => Carbon::now()->toIso8601String(),
         ];
+
+        $statuses = $query->with([
+            'user',
+            'createdByUser',
+            'client',
+            'event',
+            'mentions.mentioned',
+            'tags' => fn (HasMany $tags) => $tags->chaperone(),
+            'checkin.statusTags',
+            'checkin.originStopover.station.stationIdentifiers',
+            'checkin.destinationStopover.station.stationIdentifiers',
+            'checkin.trip.originStation.stationIdentifiers',
+            'checkin.trip.destinationStation.stationIdentifiers',
+            'checkin.trip.stopovers.station',
+            'checkin.trip.operator',
+            'checkin.trip.motisSourceLicense',
+        ]);
+
+        return static function () use ($meta, $statuses): void {
+            echo '{"meta":' . json_encode($meta, JSON_THROW_ON_ERROR) . ',"data":[';
+            $separator = '';
+            foreach ($statuses->lazyById(self::CHUNK_SIZE, 'statuses.id', 'id') as $status) {
+                echo $separator . json_encode(new ExportStatusResource($status), JSON_THROW_ON_ERROR);
+                $separator = ',';
+            }
+            echo ']}';
+        };
     }
 }
