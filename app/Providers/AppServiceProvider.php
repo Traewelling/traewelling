@@ -8,6 +8,7 @@ use App\Helpers\Lang;
 use App\Http\Controllers\Backend\Auth\AuthorizationController;
 use App\Http\Controllers\Backend\VersionController;
 use App\Notifications\LangMailMessage;
+use App\Services\Mastodon\SecureMastodonClient;
 use Carbon\CarbonInterval;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 use Laravel\Socialite\Contracts\Factory;
+use Revolution\Mastodon\Contracts\Factory as MastodonFactory;
 use Revolution\Socialite\Mastodon\MastodonProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -41,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
 
         $dataProvider = new DataProviderBuilder()->build();
         $this->app->instance(DataProviderInterface::class, $dataProvider);
+
+        $this->app->extend(MastodonFactory::class, fn () => new SecureMastodonClient());
     }
 
     /**

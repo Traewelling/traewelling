@@ -15,6 +15,7 @@ use Error;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\RequestOptions;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Revolution\Mastodon\Facades\Mastodon;
@@ -95,7 +96,7 @@ abstract class MastodonController extends Controller
                 'client_secret' => $info['client_secret'],
                 'scopes' => $scopes,
             ]);
-        } catch (GuzzleException $exception) {
+        } catch (GuzzleException|ConnectionException $exception) {
             report($exception);
             throw new InvalidMastodonException();
         }

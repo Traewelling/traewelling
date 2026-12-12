@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend\Social;
 use App\Exceptions\SocialAuth\InvalidMastodonException;
 use App\Http\Controllers\Backend\Social\MastodonController as MastodonBackend;
 use App\Http\Controllers\Controller;
+use App\Services\Mastodon\MastodonRequestOptions;
 use App\Services\MastodonDomainExtractionService;
 use Carbon\Carbon;
 use Exception;
@@ -73,6 +74,12 @@ class MastodonController extends Controller
 
         if (request()->has('error')) {
             return redirect()->route('login')->with('error', \request('error_description'));
+        }
+
+        try {
+            config(['services.mastodon.guzzle' => MastodonRequestOptions::for($domain)]);
+        } catch (InvalidMastodonException) {
+            return redirect()->route('login')->with('error', __('user.invalid-mastodon', ['domain' => $domain]));
         }
 
         $socialiteUser = Socialite::driver(driver: 'mastodon')->user();

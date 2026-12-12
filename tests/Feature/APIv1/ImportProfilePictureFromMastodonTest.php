@@ -43,7 +43,7 @@ class ImportProfilePictureFromMastodonTest extends ApiTestCase
 
     public function test_import_profile_picture_from_mastodon(): void
     {
-        $fakeAvatarUrl = 'https://mastodon.example/avatars/original/avatar.png';
+        $fakeAvatarUrl = 'https://example.com/avatars/original/avatar.png';
         $fakeImageContent = file_get_contents(public_path('/img/user.png'));
 
         Mastodon::shouldReceive('domain')
@@ -97,5 +97,18 @@ class ImportProfilePictureFromMastodonTest extends ApiTestCase
         $response = $this->postJson('/api/v1/settings/profile-picture/mastodon');
 
         $response->assertStatus(400);
+    }
+
+    public function test_import_fails_for_avatar_on_private_host(): void
+    {
+        Http::fake();
+        Mastodon::shouldReceive('domain')->andReturnSelf();
+        Mastodon::shouldReceive('token')->andReturnSelf();
+        Mastodon::shouldReceive('call')->andReturn(['avatar' => 'https://10.0.0.5/avatar.png']);
+
+        $response = $this->postJson('/api/v1/settings/profile-picture/mastodon');
+
+        $response->assertStatus(400);
+        Http::assertNothingSent();
     }
 }

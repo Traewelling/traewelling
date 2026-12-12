@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\v1;
 use App\Exceptions\Mastodon\NoAvatarException;
 use App\Exceptions\NotConnectedException;
 use App\Exceptions\RateLimitExceededException;
+use App\Exceptions\SocialAuth\InvalidMastodonException;
 use App\Http\Controllers\Backend\SettingsController as BackendSettingsController;
 use App\Http\Requests\UpdateProfileInformationRequest;
 use App\Http\Resources\UserProfileSettingsResource;
@@ -432,7 +433,7 @@ class SettingsController extends Controller
             return $this->sendError(__('controller.social.delete-never-connected'), 404);
         } catch (NoAvatarException) {
             return $this->sendError(__('settings.mastodon.no-profile-picture'), 400);
-        } catch (GuzzleException $e) {
+        } catch (GuzzleException|InvalidMastodonException $e) {
             report($e);
 
             return $this->sendError(__('messages.exception.general'), 400);

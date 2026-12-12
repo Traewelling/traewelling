@@ -6,6 +6,7 @@ namespace App\Services\Mastodon;
 
 use App\Exceptions\Mastodon\NoAvatarException;
 use App\Exceptions\NotConnectedException;
+use App\Exceptions\SocialAuth\InvalidMastodonException;
 use App\Http\Controllers\Backend\Social\MastodonController as MastodonBackend;
 use App\Models\MastodonServer;
 use App\Models\User;
@@ -22,6 +23,7 @@ readonly class AvatarImportService
      * @throws NotConnectedException
      * @throws NoAvatarException
      * @throws GuzzleException
+     * @throws InvalidMastodonException
      */
     public function importFromMastodon(User $user): void
     {
@@ -43,7 +45,7 @@ readonly class AvatarImportService
             throw new NoAvatarException();
         }
 
-        $response = Http::timeout(10)->get($avatarUrl);
+        $response = Http::timeout(10)->withOptions(MastodonRequestOptions::for($avatarUrl))->get($avatarUrl);
 
         if (!$response->successful()) {
             throw new \RuntimeException('Failed to download avatar from Mastodon.');

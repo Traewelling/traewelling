@@ -72,7 +72,7 @@ class AvatarImportServiceTest extends UnitTestCase
     public function test_imports_avatar_successfully(): void
     {
         $fakeImageContent = 'fake-image-bytes';
-        $avatarUrl = 'https://mastodon.example/avatars/avatar.png';
+        $avatarUrl = 'https://example.com/avatars/avatar.png';
 
         $user = User::factory()->create();
         $user->socialProfile->update([
