@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\APIv1;
 
+use App\Enum\StatusVisibility;
+use App\Http\Controllers\Backend\UserController;
 use App\Models\Checkin;
 use App\Models\Status;
 use App\Models\User;
@@ -113,6 +115,24 @@ class LikesTest extends ApiTestCase
 
         $bob = User::factory(['likes_enabled' => false])->create();
         $this->assertSeeNumberOfLikes($checkin->status, $bob, 0);
+    }
+
+    public function test_cannot_like_or_see_likes_of_invisible_status(): void
+    {
+        $privateStatus = Status::factory()->create(['visibility' => StatusVisibility::PRIVATE]);
+        $privateStatus->likes()->create(['user_id' => $privateStatus->user_id]);
+
+        $statusOfBlockingUser = Status::factory()->create();
+        $statusOfBlockingUser->likes()->create(['user_id' => $statusOfBlockingUser->user_id]);
+
+        $bob = User::factory()->create();
+        UserController::blockUser($statusOfBlockingUser->user, $bob);
+
+        foreach ([$privateStatus, $statusOfBlockingUser] as $status) {
+            $this->assertSeeNumberOfLikes($status, $bob, 0);
+            $this->postJson('/api/v1/status/' . $status->id . '/like')->assertForbidden();
+        }
+        $this->assertDatabaseMissing('likes', ['user_id' => $bob->id]);
     }
 
     private function assertSeeNumberOfLikes(Status $status, User $user, int $expectedLikeCount): void
