@@ -9,6 +9,7 @@ use App\Enum\Business;
 use App\Enum\StationIdentifierType;
 use App\Enum\StatusVisibility;
 use App\Exceptions\DataProviderException;
+use App\Exceptions\StationNotOnTripException;
 use App\Http\Requests\CheckinRequest;
 use App\Models\Station;
 use App\Repositories\EventRepository;
@@ -52,6 +53,7 @@ class CheckinRequestHydrator
     /**
      * @throws DataProviderException
      * @throws JsonException
+     * @throws StationNotOnTripException
      */
     public function hydrateFromApi(): CheckInRequestDto
     {
@@ -63,6 +65,7 @@ class CheckinRequestHydrator
     /**
      * @throws DataProviderException
      * @throws JsonException
+     * @throws StationNotOnTripException
      */
     private function parseApiFields(): void
     {
@@ -72,11 +75,17 @@ class CheckinRequestHydrator
         $visibility = StatusVisibility::tryFrom($this->request->visibility ?? StatusVisibility::PUBLIC->value);
         $event = isset($this->request->eventId) ? $this->eventRepository->getById($this->request->eventId) : null;
         $trip = $this->tripRepository->getByIdentifier($this->request->tripId, $this->request->lineName);
+        $origin = $this->getOriginStation();
+        $destination = $this->getDestinationStation();
+
+        if ($origin === null || $destination === null) {
+            throw new StationNotOnTripException($origin, $destination, $departure, $arrival, $trip);
+        }
 
         $this->dto->setUser($this->user)
             ->setTrip($trip)
-            ->setOrigin($this->getOriginStation())
-            ->setDestination($this->getDestinationStation())
+            ->setOrigin($origin)
+            ->setDestination($destination)
             ->setArrival($arrival)
             ->setDeparture($departure)
             ->setTravelReason($travelReason)
