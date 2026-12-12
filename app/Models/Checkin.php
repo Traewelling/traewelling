@@ -131,12 +131,12 @@ class Checkin extends Model
 
     public function originStopover(): BelongsTo
     {
-        return $this->belongsTo(Stopover::class, 'origin_stopover_id', 'id');
+        return $this->belongsTo(Stopover::class, 'origin_stopover_id', 'id')->with('stationIdentifier');
     }
 
     public function destinationStopover(): BelongsTo
     {
-        return $this->belongsTo(Stopover::class, 'destination_stopover_id', 'id');
+        return $this->belongsTo(Stopover::class, 'destination_stopover_id', 'id')->with('stationIdentifier');
     }
 
     /**

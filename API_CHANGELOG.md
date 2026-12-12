@@ -19,6 +19,13 @@ Check back here regularly to stay ahead of removals.
 
 ---
 
+# 2026-12-12
+
+`StopoverResource` now contains `latitude` and `longitude`: the position of the stop point (e.g. platform) served by
+the trip, `null` if unknown.
+
+---
+
 # 2026-12-04
 
 Removed the following deprecated fields, announced in 2026-07:

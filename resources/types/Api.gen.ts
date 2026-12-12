@@ -2147,6 +2147,16 @@ export interface StopoverResource {
   uuid: string | null;
   station: StationResource;
   /**
+   * latitude of the stop point (e.g. platform) served by the trip
+   * @example 48.993115
+   */
+  latitude: number | null;
+  /**
+   * longitude of the stop point (e.g. platform) served by the trip
+   * @example 8.400761
+   */
+  longitude: number | null;
+  /**
    * planned arrival according to timetable records
    * @format date-time
    * @example "2022-07-17T13:37:00+02:00"

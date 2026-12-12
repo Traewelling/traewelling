@@ -884,7 +884,7 @@ class StatusController extends Controller
     public function getStopovers(string $parameters): JsonResponse
     {
         $tripIds = array_unique(explode(',', $parameters, 50));
-        $trips = Trip::with('stopovers.station')->whereIn('id', $tripIds)->get()->mapWithKeys(function ($trip) {
+        $trips = Trip::with(['stopovers.station', 'stopovers.stationIdentifier'])->whereIn('id', $tripIds)->get()->mapWithKeys(function ($trip) {
             return [$trip->id => StopoverResource::collection($trip->stopovers)];
         });
 

@@ -59,6 +59,7 @@ class AdminStatusController extends Controller
             'checkin.originStopover.station',
             'checkin.destinationStopover.station',
             'checkin.trip.stopovers.station',
+            'checkin.trip.stopovers.stationIdentifier',
             'user',
         ])->orderBy('created_at', 'desc');
 
@@ -104,6 +105,7 @@ class AdminStatusController extends Controller
             'checkin.originStopover.station',
             'checkin.destinationStopover.station',
             'checkin.trip.stopovers.station',
+            'checkin.trip.stopovers.stationIdentifier',
             'user',
             'createdByUser',
             'tags',
@@ -239,6 +241,7 @@ class AdminStatusController extends Controller
             'checkin.originStopover.station',
             'checkin.destinationStopover.station',
             'checkin.trip.stopovers.station',
+            'checkin.trip.stopovers.stationIdentifier',
             'user',
             'createdByUser',
             'tags',

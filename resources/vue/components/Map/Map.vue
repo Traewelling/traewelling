@@ -2,7 +2,14 @@
 import { DateTime } from 'luxon';
 import { GeoJSONFeature } from 'maplibre-gl';
 import { computed, onMounted, PropType, ref } from 'vue';
-import { Api, EventResource, LivePointDto, MapProvider, StatusResource } from '../../../types/Api.gen';
+import {
+    Api,
+    EventResource,
+    LivePointDto,
+    MapProvider,
+    StatusResource,
+    StopoverResource,
+} from '../../../types/Api.gen';
 import { useUserStore } from '../../stores/user';
 import EventMarker from './EventMarker.vue';
 import GenericMap from './GenericMap.vue';
@@ -10,6 +17,11 @@ import GenericMap from './GenericMap.vue';
 const props = defineProps({
     statuses: {
         type: Array as PropType<StatusResource[]>,
+        required: false,
+        default: () => [],
+    },
+    stopovers: {
+        type: Array as PropType<StopoverResource[]>,
         required: false,
         default: () => [],
     },
@@ -23,6 +35,42 @@ const polylines = ref<GeoJSONFeature[]>([]);
 const livePositions = ref<LivePointDto[]>([]);
 const events = ref<EventResource[]>([]);
 const mapProvider = computed<MapProvider>(() => userStore.user?.mapProvider ?? MapProvider.OpenFreeMap);
+
+const journeyMarkers = computed(() => {
+    const coordinates = polylines.value.flatMap((feature) =>
+        feature.geometry.type === 'LineString' ? feature.geometry.coordinates : [],
+    );
+    if (coordinates.length < 2) {
+        return [];
+    }
+    const [originLng, originLat] = coordinates[0];
+    const [destinationLng, destinationLat] = coordinates[coordinates.length - 1];
+    const checkin = props.statuses[0].checkin;
+    const originIndex = props.stopovers.findIndex((stopover) => stopover.id === checkin.origin.id);
+    const destinationIndex = props.stopovers.findIndex((stopover) => stopover.id === checkin.destination.id);
+    const intermediateStops =
+        originIndex >= 0 && destinationIndex > originIndex
+            ? props.stopovers.slice(originIndex + 1, destinationIndex).filter((stopover) => !stopover.cancelled)
+            : [];
+
+    return [
+        ...intermediateStops.map((stopover) => ({
+            id: `stopover-${stopover.id}`,
+            lat: stopover.latitude ?? stopover.station.latitude,
+            lng: stopover.longitude ?? stopover.station.longitude,
+            color: '#6b7280',
+            title: stopover.station.name,
+        })),
+        { id: 'origin', lat: originLat, lng: originLng, color: '#16a34a', title: checkin.origin.station.name },
+        {
+            id: 'destination',
+            lat: destinationLat,
+            lng: destinationLng,
+            color: '#dc2626',
+            title: checkin.destination.station.name,
+        },
+    ];
+});
 
 if (props.statuses.length === 1) {
     lineColor.value = props.statuses[0].checkin.routeColor ? '#' + props.statuses[0].checkin.routeColor : '#c72730';
@@ -97,6 +145,7 @@ onMounted(() => {
         :poly-lines="polylines"
         :line-color="lineColor"
         :live-positions="livePositions"
+        :preview-markers="journeyMarkers"
         :map-provider="mapProvider"
         :cooperative-gestures="false"
     >

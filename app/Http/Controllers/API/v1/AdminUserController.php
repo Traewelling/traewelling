@@ -115,6 +115,7 @@ class AdminUserController extends Controller
             ->with([
                 'user',
                 'checkin.trip.stopovers.station',
+                'checkin.trip.stopovers.stationIdentifier',
                 'checkin.originStopover.station',
                 'checkin.destinationStopover.station',
             ])

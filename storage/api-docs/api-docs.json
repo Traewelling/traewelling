@@ -16260,6 +16260,18 @@
                     "station": {
                         "$ref": "#/components/schemas/StationResource"
                     },
+                    "latitude": {
+                        "type": "number",
+                        "description": "latitude of the stop point (e.g. platform) served by the trip",
+                        "nullable": true,
+                        "example": 48.993115
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "description": "longitude of the stop point (e.g. platform) served by the trip",
+                        "nullable": true,
+                        "example": 8.400761
+                    },
                     "arrivalPlanned": {
                         "type": "string",
                         "format": "date-time",
@@ -16339,6 +16351,8 @@
                     "id",
                     "uuid",
                     "station",
+                    "latitude",
+                    "longitude",
                     "arrivalPlanned",
                     "arrivalReal",
                     "arrivalPlatformPlanned",
