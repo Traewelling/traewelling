@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\TelegramException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class TelegramService
@@ -50,11 +51,15 @@ class TelegramService
      */
     public function sendMessage(string $text, string $parseMode = 'HTML'): int
     {
-        $response = Http::post(self::TELEGRAM_API_URL . $this->token . '/sendMessage', [
-            'chat_id' => $this->chatId,
-            'text' => $text,
-            'parse_mode' => $parseMode,
-        ]);
+        try {
+            $response = Http::post(self::TELEGRAM_API_URL . $this->token . '/sendMessage', [
+                'chat_id' => $this->chatId,
+                'text' => $text,
+                'parse_mode' => $parseMode,
+            ]);
+        } catch (ConnectionException $e) {
+            throw new TelegramException('Telegram connection error: ' . $e->getMessage(), 0, $e);
+        }
         if (!$response->ok()) {
             throw new TelegramException('Telegram API error: ' . $response->body());
         }
@@ -64,10 +69,16 @@ class TelegramService
 
     public function deleteMessage(int $messageId): bool
     {
-        $response = Http::post(self::TELEGRAM_API_URL . $this->token . '/deleteMessage', [
-            'chat_id' => $this->chatId,
-            'message_id' => $messageId,
-        ]);
+        try {
+            $response = Http::post(self::TELEGRAM_API_URL . $this->token . '/deleteMessage', [
+                'chat_id' => $this->chatId,
+                'message_id' => $messageId,
+            ]);
+        } catch (ConnectionException $e) {
+            report($e);
+
+            return false;
+        }
 
         return $response->ok();
     }
