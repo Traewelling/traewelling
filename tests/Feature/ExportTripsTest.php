@@ -47,6 +47,11 @@ class ExportTripsTest extends ApiTestCase
         );
         $response->assertSuccessful();
         $response->assertHeader('Content-Type', 'text/json; charset=utf-8');
+
+        $export = json_decode($response->streamedContent(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($user->id, $export['meta']['user']['id']);
+        $this->assertCount(2, $export['data']);
+        $this->assertSame($user->id, $export['data'][0]['user']['id']);
     }
 
     public function test_csv_export(): void
