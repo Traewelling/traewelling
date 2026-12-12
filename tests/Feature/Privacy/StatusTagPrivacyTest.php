@@ -97,6 +97,25 @@ class StatusTagPrivacyTest extends ApiTestCase
         $this->assertFalse($randomUser->can('view', $statusTag));
     }
 
+    public function test_public_tag_of_invisible_status_is_hidden(): void
+    {
+        $privateStatus = Status::factory(['visibility' => StatusVisibility::PRIVATE])->create();
+        $statusOfPrivateProfile = Status::factory(['user_id' => User::factory(['private_profile' => true])])->create();
+        foreach ([$privateStatus, $statusOfPrivateProfile] as $status) {
+            StatusTag::factory(['status_id' => $status->id, 'visibility' => StatusVisibility::PUBLIC])->create();
+        }
+
+        $this->getJson('/api/v1/status/' . $privateStatus->id . '/tags')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/statuses/' . $privateStatus->id . ',' . $statusOfPrivateProfile->id . '/tags')
+            ->assertOk()
+            ->assertJsonCount(0, 'data.' . $privateStatus->id)
+            ->assertJsonCount(0, 'data.' . $statusOfPrivateProfile->id);
+
+        $this->assertFalse(User::factory()->create()->can('view', $privateStatus->tags->first()));
+    }
+
     public function test_private_journey_number_tag_hidden_from_other_user_in_status_api(): void
     {
         $owner = User::factory()->create();

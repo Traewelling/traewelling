@@ -20,14 +20,14 @@ class StatusTagPolicy
             return Response::allow('User is owner of this status');
         }
 
-        // Case 2: StatusTag is public
-        if ($statusTag->visibility === StatusVisibility::PUBLIC) {
-            return Response::allow('StatusTag is public');
-        }
-
-        // Case 3: Status is NOT visible for user
+        // Case 2: Status is NOT visible for user
         if (Gate::forUser($user)->denies('view', $statusTag->status)) {
             return Response::deny('Status is not visible for user');
+        }
+
+        // Case 3: StatusTag is public
+        if ($statusTag->visibility === StatusVisibility::PUBLIC) {
+            return Response::allow('StatusTag is public');
         }
 
         // Case 4: StatusTag is private (and the StatusTag doesn't belong to the user)
