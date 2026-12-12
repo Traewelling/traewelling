@@ -89,7 +89,7 @@ class StationIdentifier extends Model
     {
         $params = [
             'stopId' => $this->identifier,
-            'radius' => config('trwl.motis.radius'),
+            'radius' => config('trwl.motis.radius') ?: null,
             'n' => config('trwl.motis.results'),
         ];
 

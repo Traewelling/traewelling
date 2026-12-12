@@ -1501,6 +1501,8 @@
   "filter.period": "Period",
   "filter.travel-type": "Mode of transport",
   "filter.travel-purpose": "Purpose of travel",
+  "filter.radius": "Radius",
+  "filter.radius.station-only": "this station only",
   "route-map.title": "Route map",
   "route-map.description": "Every stretch you have travelled at least once.",
   "route-map.approximated.hint": "Stretches without a stored route are drawn as a straight line between both stations.",

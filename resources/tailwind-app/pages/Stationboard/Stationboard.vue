@@ -36,6 +36,8 @@ const meta = ref<DepartureMeta>({});
 const fetchTime = ref<DateTime>(departuresNow());
 const loading = ref(false);
 const travelType = ref('');
+const radius = ref(0);
+const radiusOptions = [0, 200, 500, 1000];
 
 const stationId = computed(() => route.query.stationId as string | undefined);
 const stationName = computed(() => (meta.value.station?.name ?? route.query.stationName) as string | undefined);
@@ -53,7 +55,8 @@ function syncQuery(): void {
     const whenIso = fetchTime.value.toISO() ?? '';
     const currentWhen = (route.query.when as string) ?? '';
     const currentTravelType = (route.query.travelType as string) ?? '';
-    if (whenIso === currentWhen && travelType.value === currentTravelType) return;
+    const currentRadius = Number(route.query.radius ?? 0);
+    if (whenIso === currentWhen && travelType.value === currentTravelType && radius.value === currentRadius) return;
 
     const query: Record<string, string> = {
         stationId: stationId.value,
@@ -61,6 +64,7 @@ function syncQuery(): void {
     };
     if (stationName.value) query.stationName = stationName.value;
     if (travelType.value) query.travelType = travelType.value;
+    if (radius.value) query.radius = radius.value.toString();
 
     isSyncingQuery = true;
     router.replace({ query }).catch(() => {});
@@ -81,6 +85,7 @@ async function fetchDepartures(time?: string): Promise<void> {
         const res = await api.station.getDepartures(stationId.value, {
             when,
             travelType: travelType.value ? (travelType.value as TravelType) : undefined,
+            radius: radius.value || undefined,
         });
         departures.value = res.data?.data ?? [];
         meta.value = (res.data?.meta as DepartureMeta) ?? {};
@@ -218,6 +223,7 @@ onMounted(() => {
     if (route.query.travelType) {
         travelType.value = route.query.travelType as string;
     }
+    radius.value = Number(route.query.radius ?? 0) || 0;
 
     if (!stationId.value) {
         router.replace({ name: 'dashboard' });
@@ -245,6 +251,7 @@ watch(router.currentRoute, (to) => {
     if (to.query.travelType) {
         travelType.value = to.query.travelType as string;
     }
+    radius.value = Number(to.query.radius ?? 0) || 0;
     fetchDepartures();
 });
 </script>
@@ -422,6 +429,20 @@ watch(router.currentRoute, (to) => {
                     {{ trans('time.later') }}
                     <ChevronDown class="w-4 h-4" />
                 </button>
+            </div>
+
+            <div v-if="!loading" class="flex justify-center items-center gap-2 mt-4 text-sm text-base-content/70">
+                <label for="stationboard-radius">{{ trans('filter.radius') }}</label>
+                <select
+                    id="stationboard-radius"
+                    v-model.number="radius"
+                    class="select select-ghost select-xs w-auto"
+                    @change="fetchDepartures()"
+                >
+                    <option v-for="option in radiusOptions" :key="option" :value="option">
+                        {{ option ? `${option} m` : trans('filter.radius.station-only') }}
+                    </option>
+                </select>
             </div>
 
             <!-- Manual trip creation -->

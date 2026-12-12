@@ -335,10 +335,14 @@ class Motis extends Controller implements DataProviderInterface
         try {
             $params = [
                 'stopId' => $transitousIdentifier->identifier,
-                'radius' => $radius ?? config('trwl.motis.radius'),
                 'time' => $when->toIso8601String(),
                 'n' => config('trwl.motis.results'),
             ];
+
+            $radius ??= config('trwl.motis.radius');
+            if ($radius > 0) {
+                $params['radius'] = $radius;
+            }
 
             // Apply travel type filter if set
             $filterCategory = MotisCategory::fromTravelType($type);
