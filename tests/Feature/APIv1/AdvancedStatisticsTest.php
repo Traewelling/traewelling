@@ -99,21 +99,11 @@ class AdvancedStatisticsTest extends ApiTestCase
         $user = User::factory()->create();
         Passport::actingAs($user, ['*']);
 
-        $short = Checkin::factory([
-            'user_id' => $user->id,
-            'distance' => 10000,
-            'departure' => now()->subHour(),
-            'arrival' => now(),
-        ])->create();
-        $short->status->update(['user_id' => $user->id]);
+        $short = $this->createCheckinForUser($user, 10000, ['departure' => now()->subHours(2), 'arrival' => now()]);
+        $short->update(['manual_departure' => now()->subMinutes(10)]);
 
-        $long = Checkin::factory([
-            'user_id' => $user->id,
-            'distance' => 20000,
-            'departure' => now()->subHours(5),
-            'arrival' => now(),
-        ])->create();
-        $long->status->update(['user_id' => $user->id]);
+        $long = $this->createCheckinForUser($user, 20000, ['departure' => now()->subHour(), 'arrival' => now()]);
+        $long->update(['manual_departure' => now()->subMinutes(30)]);
 
         $response = $this->getJson('/api/v1/statistics/overview');
 
