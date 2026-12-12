@@ -31,7 +31,7 @@ class StationService
     {
         // Local codes have no common format, so they are always looked up. RIL100 codes only for short uppercase input.
         $shortCodeTypes = [StationIdentifierType::LOCAL_CODE];
-        if (!is_numeric($search) && strlen($search) <= 5 && ctype_upper($search)) {
+        if (!is_numeric($search) && strlen($search) <= 5 && ctype_upper(str_replace(' ', '', $search))) {
             array_unshift($shortCodeTypes, StationIdentifierType::DE_DB_RIL100);
         }
 
