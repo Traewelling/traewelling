@@ -32,6 +32,7 @@ class TransportController extends Controller
         $checkInsToCheck = Checkin::with(['Trip.stopovers', 'originStopover.station', 'destinationStopover.station'])
             ->where('train_checkins.user_id', $user->id)
             ->where('departure', '>=', $start->clone()->subDays(3))
+            ->where('departure', '<=', $end->clone()->addDays(3))
             ->get();
 
         return $checkInsToCheck->filter(function (Checkin $checkin) use ($start, $end) {
