@@ -986,6 +986,7 @@
   "trip-info.stopovers": "Stopovers",
   "trip-info.title": ":linename at :date",
   "trip-info.user": "User",
+  "trip.plural": "journeys",
   "trip.delete.blocked": "This journey cannot be deleted while check-ins reference it.",
   "trip.delete.deleted": "Journey deleted.",
   "trip.delete.description": "The journey and all of its stopovers are deleted permanently.",

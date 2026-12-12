@@ -986,6 +986,7 @@
     "trip-info.stopovers": "Zwischenhalte",
     "trip-info.title": ":linename am :date",
     "trip-info.user": "User",
+    "trip.plural": "Fahrten",
     "trip.delete.blocked": "Solange Check-ins auf dieser Fahrt liegen, kann sie nicht gelöscht werden.",
     "trip.delete.deleted": "Fahrt gelöscht.",
     "trip.delete.description": "Die Fahrt und alle ihre Halte werden dauerhaft gelöscht.",
