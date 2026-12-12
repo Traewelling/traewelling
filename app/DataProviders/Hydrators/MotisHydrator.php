@@ -348,7 +348,7 @@ class MotisHydrator
             $darker = min($bgLuminance, $textLuminance);
             $contrast = ($lighter + 0.05) / ($darker + 0.05);
 
-            if ($contrast >= 4.5) {
+            if ($contrast >= 3) {
                 return $textHex;
             }
         }
