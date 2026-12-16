@@ -15,6 +15,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Http;
@@ -76,6 +77,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Http::globalRequestMiddleware(fn ($request) => $request->withHeader('User-Agent', VersionController::getUserAgent()));
+
+        DevCommands::artisan('queue:listen --tries=1 --timeout=0 --queue=realtime,important,normal,low,background', 'queue');
 
         $this->registerMails();
     }
