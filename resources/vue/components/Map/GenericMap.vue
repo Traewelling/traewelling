@@ -105,7 +105,7 @@ function activateMap() {
     mapConsentStore.giveMapConsent(rememberConsent.value);
 }
 
-const isDarkMode = document.documentElement.dataset.bsTheme === 'dark';
+const isDarkMode = document.documentElement.classList.contains('dark');
 
 const ormAttribution = '&copy; <a href="https://openrailwaymap.org" target="_blank">OpenRailwayMap</a>';
 const brouterAttribution = '&copy; <a href="https://brouter.de" target="_blank">BRouter</a>';
@@ -265,11 +265,12 @@ function onStopHover(event: MapLayerMouseEvent): void {
             <mgl-popup
                 v-if="hoveredStop"
                 :coordinates="[hoveredStop.lng, hoveredStop.lat]"
-                :text="hoveredStop.title"
                 :close-button="false"
                 :close-on-click="false"
                 :offset="8"
-            />
+            >
+                <span class="stop-popup">{{ hoveredStop.title }}</span>
+            </mgl-popup>
 
             <mgl-marker v-for="m in previewMarkers" :key="m.id" :coordinates="[m.lng, m.lat]">
                 <template #marker>
@@ -297,6 +298,10 @@ function onStopHover(event: MapLayerMouseEvent): void {
     box-shadow:
         0 4px 6px -1px rgb(0 0 0 / 0.1),
         0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.stop-popup {
+    color: #000;
 }
 
 /* Consent gate placeholder */
