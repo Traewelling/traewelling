@@ -140,10 +140,6 @@ class ExportController extends Controller
             return response()->json(['error' => __('export.error.time')], 400);
         }
 
-        if ($validated['filetype'] === 'json') {
-            return ExportBackend::exportJson($from, $until);
-        }
-
         $columns = [];
         foreach ($validated['columns'] ?? [] as $column) {
             $columns[] = ExportableColumn::from($column);
@@ -153,6 +149,10 @@ class ExportController extends Controller
         }
 
         try {
+            if ($validated['filetype'] === 'json') {
+                return ExportBackend::exportJson($from, $until);
+            }
+
             return ExportBackend::generateExport(
                 from: $from,
                 until: $until,
