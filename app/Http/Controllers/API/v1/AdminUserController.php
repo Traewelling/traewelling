@@ -254,7 +254,7 @@ class AdminUserController extends Controller
                 properties: [
                     new OA\Property(property: 'username', type: 'string', maxLength: 25),
                     new OA\Property(property: 'displayName', type: 'string', maxLength: 50),
-                    new OA\Property(property: 'bio', type: 'string', maxLength: 500, nullable: true),
+                    new OA\Property(property: 'bio', type: 'string', maxLength: 255, nullable: true),
                     new OA\Property(
                         property: 'profileLinks',
                         type: 'array',

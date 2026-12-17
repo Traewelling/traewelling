@@ -1198,7 +1198,7 @@
                                     "bio": {
                                         "type": "string",
                                         "nullable": true,
-                                        "maxLength": 500
+                                        "maxLength": 255
                                     },
                                     "profileLinks": {
                                         "type": "array",
@@ -13600,7 +13600,7 @@
                     "bio": {
                         "type": "string",
                         "nullable": true,
-                        "maxLength": 500,
+                        "maxLength": 255,
                         "example": "Hi there! I am Gertrud!"
                     },
                     "experimental": {

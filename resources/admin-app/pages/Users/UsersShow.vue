@@ -259,7 +259,7 @@ watch(userId, fetchUser);
                                 <textarea
                                     v-model="profileForm.bio"
                                     class="textarea textarea-bordered textarea-sm w-full"
-                                    maxlength="500"
+                                    maxlength="255"
                                     rows="3"
                                 />
                             </label>
