@@ -62,6 +62,20 @@ const from = ref(new Date(new Date().setMonth(new Date().getMonth() - 3)));
 const fromStr = computed(() => toDateString(from.value));
 const untilStr = computed(() => toDateString(until.value));
 
+const maxDays = 731;
+
+function addDays(d: Date, days: number): Date {
+    const result = new Date(d);
+    result.setUTCDate(result.getUTCDate() + days);
+    return result;
+}
+
+const fromMin = computed(() => toDateString(addDays(until.value, -maxDays)));
+const untilMax = computed(() => {
+    const max = addDays(from.value, maxDays);
+    return toDateString(max < new Date() ? max : new Date());
+});
+
 const businessKeyMap: Record<string, string> = {
     '0': 'stationboard.business.private',
     '1': 'stationboard.business.business',
@@ -306,6 +320,7 @@ onMounted(() => {
                             type="date"
                             class="join-item input input-sm input-bordered w-36"
                             :value="fromStr"
+                            :min="fromMin"
                             :max="untilStr"
                             @change="from = new Date(($event.target as HTMLInputElement).value)"
                         />
@@ -317,7 +332,7 @@ onMounted(() => {
                             class="join-item input input-sm input-bordered w-36"
                             :value="untilStr"
                             :min="fromStr"
-                            :max="toDateString(new Date())"
+                            :max="untilMax"
                             @change="until = new Date(($event.target as HTMLInputElement).value)"
                         />
                     </div>

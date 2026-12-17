@@ -7191,7 +7191,7 @@ export class Api<
      *
      * @tags Statistics
      * @name GetStatistics
-     * @summary Get personal statistics
+     * @summary Get personal statistics for a date range of at most 731 days, by default the last 4 weeks
      * @request GET:/v1/statistics
      * @secure
      */

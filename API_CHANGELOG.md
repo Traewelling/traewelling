@@ -19,6 +19,12 @@ Check back here regularly to stay ahead of removals.
 
 ---
 
+# 2026-12-17
+
+`GET /api/v1/statistics` accepts at most 731 days between `from` and `until`. Longer ranges are answered with 422.
+
+---
+
 # 2026-12-12
 
 `StopoverResource` now contains `latitude` and `longitude`: the position of the stop point (e.g. platform) served by
