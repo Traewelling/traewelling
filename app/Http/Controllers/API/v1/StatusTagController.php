@@ -19,6 +19,7 @@ use function auth;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use OpenApi\Attributes as OA;
@@ -367,6 +368,11 @@ class StatusTagController extends Controller
         } catch (ModelNotFoundException) {
             return $this->sendError(
                 error: 'No status found for this id',
+            );
+        } catch (UniqueConstraintViolationException) {
+            return $this->sendError(
+                error: 'StatusTag with this key already exists',
+                code: 400,
             );
         }
     }

@@ -19,6 +19,7 @@ use App\Models\Trip;
 use App\Services\Checkin\CheckinService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class TripEditService
@@ -77,19 +78,25 @@ class TripEditService
             $arrival = $this->parseDate($data['arrivalPlanned'] ?? null);
             $departure = $this->parseDate($data['departurePlanned'] ?? null);
 
-            $stopover = Stopover::create([
-                'trip_id' => $trip->trip_id,
-                'train_station_id' => $this->resolveStation($data['stationUuid'])->id,
-                'arrival_planned' => $arrival ?? $departure,
-                'departure_planned' => $departure ?? $arrival,
-                'arrival_real' => $this->parseDate($data['arrivalReal'] ?? null),
-                'departure_real' => $this->parseDate($data['departureReal'] ?? null),
-                'arrival_platform_planned' => $data['arrivalPlatformPlanned'] ?? null,
-                'departure_platform_planned' => $data['departurePlatformPlanned'] ?? null,
-                'arrival_platform_real' => $data['arrivalPlatformReal'] ?? null,
-                'departure_platform_real' => $data['departurePlatformReal'] ?? null,
-                'cancelled' => $data['cancelled'] ?? false,
-            ]);
+            $station = $this->resolveStation($data['stationUuid']);
+
+            try {
+                $stopover = Stopover::create([
+                    'trip_id' => $trip->trip_id,
+                    'train_station_id' => $station->id,
+                    'arrival_planned' => $arrival ?? $departure,
+                    'departure_planned' => $departure ?? $arrival,
+                    'arrival_real' => $this->parseDate($data['arrivalReal'] ?? null),
+                    'departure_real' => $this->parseDate($data['departureReal'] ?? null),
+                    'arrival_platform_planned' => $data['arrivalPlatformPlanned'] ?? null,
+                    'departure_platform_planned' => $data['departurePlatformPlanned'] ?? null,
+                    'arrival_platform_real' => $data['arrivalPlatformReal'] ?? null,
+                    'departure_platform_real' => $data['departurePlatformReal'] ?? null,
+                    'cancelled' => $data['cancelled'] ?? false,
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                throw new ManualTripValidationException('Duplicate stopover for station ' . $station->name);
+            }
 
             $this->syncTrip($trip, resetRouting: true);
 
@@ -106,6 +113,7 @@ class TripEditService
     {
         return DB::transaction(function () use ($stopover, $data) {
             $trip = $stopover->trip;
+            $station = $stopover->station;
             $stationChanged = false;
 
             $attributes = [];
@@ -146,7 +154,11 @@ class TripEditService
             }
 
             if ($attributes !== []) {
-                $stopover->update($attributes);
+                try {
+                    $stopover->update($attributes);
+                } catch (UniqueConstraintViolationException) {
+                    throw new ManualTripValidationException('Duplicate stopover for station ' . $station?->name);
+                }
             }
 
             $stopover->refresh();
