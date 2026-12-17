@@ -6189,9 +6189,9 @@
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "station id",
+                        "description": "UUID of the station. The legacy Träwelling-ID is still accepted.",
                         "required": true,
-                        "example": "1337"
+                        "example": "00000000-0000-0000-0000-000000000000"
                     },
                     {
                         "name": "withIdentifiers",
@@ -6223,6 +6223,9 @@
                     },
                     "401": {
                         "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "Not Found"
                     },
                     "503": {
                         "description": "There has been an error with our data provider"
