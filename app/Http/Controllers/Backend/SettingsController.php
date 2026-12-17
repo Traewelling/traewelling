@@ -32,7 +32,7 @@ abstract class SettingsController extends Controller
         }
 
         if (array_key_exists('profileLinks', $fields)) {
-            self::updateProfileLinks($fields['profileLinks'], $user);
+            self::updateProfileLinks($fields['profileLinks'] ?? [], $user);
             unset($fields['profileLinks']);
         }
 
