@@ -134,11 +134,15 @@ class FriendCheckinTest extends ApiTestCase
     {
         $forbiddenUser = User::factory()->create(['friend_checkin' => FriendCheckinSetting::FORBIDDEN->value]);
         $allowedUser = User::factory()->create(['friend_checkin' => FriendCheckinSetting::FRIENDS->value]);
+        $restrictedUser = User::factory()->create(['friend_checkin' => FriendCheckinSetting::FRIENDS->value]);
+        $restrictedUser->givePermissionTo('disallow-status-creation');
         $user = User::factory()->create();
         $this->actAsApiUserWithAllScopes($user);
 
-        Follow::create(['user_id' => $user->id, 'follow_id' => $allowedUser->id]);
-        Follow::create(['user_id' => $allowedUser->id, 'follow_id' => $user->id]);
+        foreach ([$allowedUser, $restrictedUser] as $friend) {
+            Follow::create(['user_id' => $user->id, 'follow_id' => $friend->id]);
+            Follow::create(['user_id' => $friend->id, 'follow_id' => $user->id]);
+        }
 
         $trip = Trip::factory()->create();
 
@@ -154,12 +158,14 @@ class FriendCheckinTest extends ApiTestCase
                 'with' => [
                     $forbiddenUser->id,
                     $allowedUser->id,
+                    $restrictedUser->id,
                 ],
             ],
         );
         $response->assertStatus(403);
         $response->assertJsonStructure(['message', 'meta' => ['invalidUsers']]);
         $this->assertContains($forbiddenUser->id, $response->json('meta.invalidUsers'));
+        $this->assertContains($restrictedUser->id, $response->json('meta.invalidUsers'));
         $this->assertNotContains($allowedUser->id, $response->json('meta.invalidUsers'));
     }
 

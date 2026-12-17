@@ -6,6 +6,7 @@ use App\Enum\User\FriendCheckinSetting;
 use App\Enum\ViewUserForbiddenReason;
 use App\Http\Controllers\Backend\User\BlockController;
 use App\Http\Controllers\Backend\User\FollowController;
+use App\Models\Status;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Auth\Access\Response;
@@ -90,6 +91,9 @@ class UserPolicy
     {
         if ($user->is($userToCheckin)) {
             return true;
+        }
+        if ($userToCheckin->cannot('create', Status::class)) {
+            return false;
         }
         if ($userToCheckin->friend_checkin === FriendCheckinSetting::FORBIDDEN) {
             return false;
