@@ -7037,6 +7037,9 @@
                     },
                     "403": {
                         "description": "User not authorized to access this"
+                    },
+                    "422": {
+                        "description": "Validation error"
                     }
                 },
                 "security": [
