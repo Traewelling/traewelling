@@ -15,6 +15,7 @@ use App\Exceptions\CheckinException;
 use App\Exceptions\DataProviderException;
 use App\Exceptions\NotAllowedToCheckinOtherUserException;
 use App\Exceptions\StationNotOnTripException;
+use App\Exceptions\TripNotFoundException;
 use App\Http\Requests\CheckinRequest;
 use App\Http\Resources\CheckinSuccessResource;
 use App\Http\Resources\DepartureResource;
@@ -238,7 +239,7 @@ class TransportController extends Controller
         parameters: [
             new OA\Parameter(
                 name: 'hafasTripId',
-                description: 'HAFAS trip ID (fetched from departures)',
+                description: 'Trip ID (fetched from departures) or UUID of the trip',
                 in: 'query',
                 required: true,
                 example: '1|323306|1|80|17072022',
@@ -267,7 +268,7 @@ class TransportController extends Controller
             ),
             new OA\Response(response: 400, description: 'Bad request'),
             new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 404, description: 'No station found'),
+            new OA\Response(response: 404, description: 'Trip not found'),
             new OA\Response(
                 response: 503,
                 description: 'There has been an error with our data provider',
@@ -290,6 +291,8 @@ class TransportController extends Controller
                 ->loadMissing(['stopovers.station', 'stopovers.stationIdentifier', 'originStation', 'destinationStation']);
 
             return $this->sendResponse(data: new TripResource($trip));
+        } catch (TripNotFoundException) {
+            return $this->sendError(__('messages.exception.motis.trip-not-found', [], 'en'));
         } catch (DataProviderException $exception) {
             report($exception);
 

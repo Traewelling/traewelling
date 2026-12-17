@@ -15,6 +15,7 @@ use App\Enum\TravelType;
 use App\Exceptions\DataProviderException;
 use App\Exceptions\StaleStationIdentifierException;
 use App\Exceptions\TimetableLocationNotFoundException;
+use App\Exceptions\TripNotFoundException;
 use App\Helpers\CacheKey;
 use App\Helpers\HCK;
 use App\Http\Controllers\Backend\VersionController;
@@ -437,7 +438,7 @@ class Motis extends Controller implements DataProviderInterface
                 return $response->json();
             }
 
-            if (!$response->ok() && str_contains($response->body(), 'invalid tripId tag')) {
+            if ($response->badRequest() || $response->notFound() || str_contains($response->body(), 'invalid tripId tag')) {
                 CacheKey::increment(HCK::TRIPS_NOT_OK);
                 Log::debug('MOTIS Trip not found', ['tripId' => $tripId]);
 
@@ -470,12 +471,12 @@ class Motis extends Controller implements DataProviderInterface
     {
         $rawJourney = $this->fetchJourney($tripID);
         if ($rawJourney === null) {
-            throw new DataProviderException(__('messages.exception.motis.trip-not-found'));
+            throw new TripNotFoundException(__('messages.exception.motis.trip-not-found'));
         }
 
         $leg = $rawJourney['legs'][0] ?? null;
         if ($leg === null) {
-            throw new DataProviderException(__('messages.exception.motis.trip-not-found'));
+            throw new TripNotFoundException(__('messages.exception.motis.trip-not-found'));
         }
 
         $journey = Trip::updateOrCreate(['trip_id' => $tripID], $this->hydrator->getTripData($leg, $lineName, $this->source));

@@ -11,6 +11,7 @@ use App\Models\StationIdentifier;
 use App\Models\Stopover;
 use App\Models\Trip;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use JsonException;
 
 class TripRepository
@@ -105,6 +106,9 @@ class TripRepository
             $trip = Trip::where('id', $tripID)->where('linename', $lineName)->first();
         } else {
             $trip = Trip::where('trip_id', $tripID)->where('linename', $lineName)->first();
+            if ($trip === null && Str::isUuid($tripID)) {
+                $trip = Trip::where('uuid', $tripID)->where('linename', $lineName)->first();
+            }
         }
 
         return $trip ?? $dataProvider->fetchHafasTrip($tripID, $lineName);

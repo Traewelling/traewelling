@@ -333,7 +333,7 @@ class ProviderPolylineServiceTest extends UnitTestCase
 
         $result = $this->service->importForTrip($trip);
 
-        $this->assertSame('provider journey lookup failed', $result->abortReason);
+        $this->assertSame('provider returned no usable geometry', $result->abortReason);
     }
 
     public function test_aborts_for_trips_that_do_not_come_from_the_provider(): void

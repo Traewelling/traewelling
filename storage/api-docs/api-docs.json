@@ -9765,7 +9765,7 @@
                     {
                         "name": "hafasTripId",
                         "in": "query",
-                        "description": "HAFAS trip ID (fetched from departures)",
+                        "description": "Trip ID (fetched from departures) or UUID of the trip",
                         "required": true,
                         "example": "1|323306|1|80|17072022"
                     },
@@ -9803,7 +9803,7 @@
                         "description": "Unauthorized"
                     },
                     "404": {
-                        "description": "No station found"
+                        "description": "Trip not found"
                     },
                     "503": {
                         "description": "There has been an error with our data provider"
