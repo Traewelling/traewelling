@@ -51,6 +51,7 @@ class UpdateProfileInformationRequest extends FormRequest
         return [
             'username' => [
                 'sometimes', 'string', 'max:25', 'regex:/^[a-zA-Z0-9_]*$/',
+                Rule::unique('users', 'username')->ignore($this->user()->id),
             ],
             'displayName' => ['sometimes', 'string', 'max:50'],
             'privateProfile' => ['sometimes', 'boolean', 'nullable'],
