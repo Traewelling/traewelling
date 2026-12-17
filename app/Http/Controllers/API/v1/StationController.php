@@ -558,7 +558,13 @@ class StationController extends Controller
         security: [['passport' => ['create-statuses']], ['token' => []]],
         tags: ['Checkin'],
         parameters: [
-            new OA\Parameter(name: 'id', description: 'station id', in: 'path', example: '1337'),
+            new OA\Parameter(
+                name: 'id',
+                description: 'UUID of the station. The legacy Träwelling-ID is still accepted.',
+                in: 'path',
+                required: true,
+                example: '00000000-0000-0000-0000-000000000000',
+            ),
             new OA\Parameter(
                 name: 'withIdentifiers',
                 description: 'Include station identifiers in the response.',
@@ -582,15 +588,20 @@ class StationController extends Controller
                 ),
             ),
             new OA\Response(response: 401, description: 'Unauthorized'),
+            new OA\Response(response: 404, description: self::OA_DESC_NOT_FOUND),
             new OA\Response(
                 response: 503,
                 description: 'There has been an error with our data provider',
             ),
         ],
     )]
-    public function show(Request $request, int $id): JsonResponse
+    public function show(Request $request, string $id): JsonResponse
     {
-        $station = Station::findOrFail($id);
+        $station = $this->stationRepository->getByIdOrUuid($id);
+
+        if ($station === null) {
+            return $this->sendError('The station could not be found');
+        }
 
         if ($request->boolean('withIdentifiers')) {
             $station->loadMissing('stationIdentifiers');

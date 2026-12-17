@@ -23,6 +23,8 @@ Check back here regularly to stay ahead of removals.
 
 `GET /api/v1/statistics` accepts at most 731 days between `from` and `until`. Longer ranges are answered with 422.
 
+`GET /api/v1/stations/{id}` also accepts the UUID of the station.
+
 ---
 
 # 2026-12-12
