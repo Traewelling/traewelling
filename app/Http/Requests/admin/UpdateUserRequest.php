@@ -33,7 +33,7 @@ class UpdateUserRequest extends FormRequest
                 Rule::unique('users', 'username')->ignore($this->route('id')),
             ],
             'displayName' => ['sometimes', 'string', 'max:50'],
-            'bio' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'bio' => ['sometimes', 'nullable', 'string', 'max:255'],
             'profileLinks' => ['sometimes', 'array'],
             'profileLinks.*.name' => ['required_with:profileLinks', 'string', new Enum(ProfileLinkName::class)],
             'profileLinks.*.url' => ['required_with:profileLinks', 'string', 'url', 'max:255'],

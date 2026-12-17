@@ -924,7 +924,7 @@ export interface UpdateProfileInformationRequest {
   /** @example true */
   pointsEnabled?: boolean | null;
   /**
-   * @maxLength 500
+   * @maxLength 255
    * @example "Hi there! I am Gertrud!"
    */
   bio?: string | null;
@@ -3704,7 +3704,7 @@ export class Api<
         username?: string;
         /** @maxLength 50 */
         displayName?: string;
-        /** @maxLength 500 */
+        /** @maxLength 255 */
         bio?: string | null;
         profileLinks?: ProfileLinkResource[];
         privateProfile?: boolean;
