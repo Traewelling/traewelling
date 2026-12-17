@@ -8193,7 +8193,7 @@ export class Api<
     getTrainTrip: (
       query: {
         /**
-         * HAFAS trip ID (fetched from departures)
+         * Trip ID (fetched from departures) or UUID of the trip
          * @example "1|323306|1|80|17072022"
          */
         hafasTripId: any;
