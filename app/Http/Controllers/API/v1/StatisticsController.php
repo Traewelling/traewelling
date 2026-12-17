@@ -12,6 +12,7 @@ use App\Http\Controllers\Backend\Support\LocationController;
 use App\Http\Requests\StatisticsFavoritesRequest;
 use App\Http\Requests\StatisticsGlobalRequest;
 use App\Http\Requests\StatisticsPeriodRequest;
+use App\Http\Requests\StatisticsPersonalRequest;
 use App\Http\Resources\EventResource;
 use App\Http\Resources\LeaderboardUserResource;
 use App\Http\Resources\OperatorResource;
@@ -181,7 +182,7 @@ class StatisticsController extends Controller
     #[OA\Get(
         path: '/v1/statistics',
         operationId: 'getStatistics',
-        summary: 'Get personal statistics',
+        summary: 'Get personal statistics for a date range of at most 731 days, by default the last 4 weeks',
         security: [['passport' => ['read-statistics']], ['token' => []]],
         tags: ['Statistics'],
         parameters: [
@@ -315,12 +316,9 @@ class StatisticsController extends Controller
             new OA\Response(response: 401, description: 'Unauthorized'),
         ],
     )]
-    public function getPersonalStatistics(Request $request): JsonResponse
+    public function getPersonalStatistics(StatisticsPersonalRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'from' => ['nullable', 'date'],
-            'until' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
+        $validated = $request->validated();
 
         $from = isset($validated['from']) ? Carbon::parse($validated['from']) : Carbon::now()->subWeeks(4);
         $until = isset($validated['until']) ? Carbon::parse($validated['until']) : Carbon::now();
