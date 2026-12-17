@@ -42,6 +42,7 @@ class PermissionSeeder extends Seeder
         $permissionDisallowStatusCreation = Permission::updateOrCreate(['name' => 'disallow-status-creation']);
         $permissionDisallowStatusVisibilityChange = Permission::updateOrCreate(['name' => 'disallow-status-visibility-change']);
         $permissionDisallowSocialInteraction = Permission::updateOrCreate(['name' => 'disallow-social-interaction']);
+        $permissionDisallowProfileVisibilityChange = Permission::updateOrCreate(['name' => 'disallow-profile-visibility-change']);
         $permissionDisallowEvents = Permission::updateOrCreate(['name' => 'disallow-events']);
         $permissionUseTransitous = Permission::updateOrCreate(['name' => 'use-transitous']);
         $permissionAlertManage = Permission::updateOrCreate(['name' => 'alerts.manage']);
@@ -70,6 +71,7 @@ class PermissionSeeder extends Seeder
         $roleDeactivateAccountUsage->givePermissionTo($permissionDisallowStatusCreation);
         $roleDeactivateAccountUsage->givePermissionTo($permissionDisallowStatusVisibilityChange);
         $roleDeactivateAccountUsage->givePermissionTo($permissionDisallowSocialInteraction);
+        $roleDeactivateAccountUsage->givePermissionTo($permissionDisallowProfileVisibilityChange);
 
         // Assign permissions to disallow-events role
         $roleDisallowEvents->givePermissionTo($permissionDisallowEvents);

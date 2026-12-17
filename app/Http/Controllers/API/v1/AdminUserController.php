@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\API\v1;
 
 use App\Exceptions\RateLimitExceededException;
+use App\Http\Controllers\Backend\SettingsController as BackendSettingsController;
+use App\Http\Requests\admin\UpdateUserRequest;
 use App\Http\Resources\AdminUserListResource;
 use App\Http\Resources\AdminUserResource;
+use App\Http\Resources\ProfileLinkResource;
 use App\Models\User;
 use App\Repositories\PrivacyPolicyRepository;
 use Illuminate\Http\Request;
@@ -231,6 +234,57 @@ class AdminUserController extends Controller
         }
 
         $user->syncRoles($roles);
+
+        return response()->noContent();
+    }
+
+    #[OA\Put(
+        path: '/v1/admin/users/{id}',
+        operationId: 'updateAdminUser',
+        description: 'Admin only. Updates the given fields of a user.',
+        summary: 'Update user',
+        security: [['passport' => []], ['token' => []]],
+        tags: ['Admin'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'username', type: 'string', maxLength: 25),
+                    new OA\Property(property: 'displayName', type: 'string', maxLength: 50),
+                    new OA\Property(property: 'bio', type: 'string', maxLength: 500, nullable: true),
+                    new OA\Property(
+                        property: 'profileLinks',
+                        type: 'array',
+                        items: new OA\Items(ref: ProfileLinkResource::class),
+                    ),
+                    new OA\Property(property: 'privateProfile', type: 'boolean'),
+                    new OA\Property(property: 'preventIndex', type: 'boolean'),
+                    new OA\Property(property: 'timezone', type: 'string', example: 'Europe/Berlin'),
+                    new OA\Property(property: 'language', type: 'string', example: 'de'),
+                ],
+            ),
+        ),
+        responses: [
+            new OA\Response(response: 204, description: 'User updated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+            new OA\Response(response: 422, description: 'Validation error'),
+        ],
+    )]
+    public function update(UpdateUserRequest $request, int $id): Response
+    {
+        $user = User::findOrFail($id);
+        $validated = $request->validated();
+
+        BackendSettingsController::updateSettings($validated, $user);
+
+        activity()->causedBy(auth()->user())
+            ->performedOn($user)
+            ->withProperties($validated)
+            ->log('Updated user');
 
         return response()->noContent();
     }

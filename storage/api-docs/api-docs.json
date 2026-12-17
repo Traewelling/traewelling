@@ -1163,6 +1163,91 @@
                         "token": []
                     }
                 ]
+            },
+            "put": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Update user",
+                "description": "Admin only. Updates the given fields of a user.",
+                "operationId": "updateAdminUser",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "maxLength": 25
+                                    },
+                                    "displayName": {
+                                        "type": "string",
+                                        "maxLength": 50
+                                    },
+                                    "bio": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 500
+                                    },
+                                    "profileLinks": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/ProfileLinkResource"
+                                        }
+                                    },
+                                    "privateProfile": {
+                                        "type": "boolean"
+                                    },
+                                    "preventIndex": {
+                                        "type": "boolean"
+                                    },
+                                    "timezone": {
+                                        "type": "string",
+                                        "example": "Europe/Berlin"
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "example": "de"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "User updated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "passport": []
+                    },
+                    {
+                        "token": []
+                    }
+                ]
             }
         },
         "/v1/admin/users/{id}/email": {
@@ -14030,6 +14115,29 @@
                         "description": "URL of the uploaded profile picture. Null if the user has no uploaded picture.",
                         "nullable": true
                     },
+                    "bio": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "profileLinks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProfileLinkResource"
+                        }
+                    },
+                    "privateProfile": {
+                        "type": "boolean"
+                    },
+                    "preventIndex": {
+                        "type": "boolean"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "language": {
+                        "type": "string",
+                        "nullable": true
+                    },
                     "lastLogin": {
                         "type": "string",
                         "format": "date-time",
@@ -14135,6 +14243,12 @@
                     "hasPassword",
                     "mastodonUrl",
                     "profilePictureUrl",
+                    "bio",
+                    "profileLinks",
+                    "privateProfile",
+                    "preventIndex",
+                    "timezone",
+                    "language",
                     "lastLogin",
                     "createdAt",
                     "trainDistance",

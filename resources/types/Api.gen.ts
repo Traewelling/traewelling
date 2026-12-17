@@ -1075,6 +1075,12 @@ export interface AdminUserResource {
   mastodonUrl: string | null;
   /** URL of the uploaded profile picture. Null if the user has no uploaded picture. */
   profilePictureUrl: string | null;
+  bio: string | null;
+  profileLinks: ProfileLinkResource[];
+  privateProfile: boolean;
+  preventIndex: boolean;
+  timezone: string;
+  language: string | null;
   /** @format date-time */
   lastLogin: string | null;
   /** @format date-time */
@@ -3679,6 +3685,43 @@ export class Api<
         method: "GET",
         secure: true,
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Admin only. Updates the given fields of a user.
+     *
+     * @tags Admin
+     * @name UpdateAdminUser
+     * @summary Update user
+     * @request PUT:/v1/admin/users/{id}
+     * @secure
+     */
+    updateAdminUser: (
+      id: number,
+      data: {
+        /** @maxLength 25 */
+        username?: string;
+        /** @maxLength 50 */
+        displayName?: string;
+        /** @maxLength 500 */
+        bio?: string | null;
+        profileLinks?: ProfileLinkResource[];
+        privateProfile?: boolean;
+        preventIndex?: boolean;
+        /** @example "Europe/Berlin" */
+        timezone?: string;
+        /** @example "de" */
+        language?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, void>({
+        path: `/v1/admin/users/${id}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
         ...params,
       }),
 

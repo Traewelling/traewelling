@@ -163,8 +163,14 @@ class SettingsController extends Controller
     )]
     public function updateSettings(UpdateProfileInformationRequest $request): UserProfileSettingsResource|JsonResponse
     {
+        $validated = $request->validated();
+
+        if (auth()->user()->can('disallow-profile-visibility-change')) {
+            unset($validated['privateProfile']);
+        }
+
         try {
-            return new UserProfileSettingsResource(BackendSettingsController::updateSettings($request->validated()));
+            return new UserProfileSettingsResource(BackendSettingsController::updateSettings($validated));
         } catch (RateLimitExceededException) {
             return $this->sendError(error: __('email.verification.too-many-requests'), code: 400);
         }
