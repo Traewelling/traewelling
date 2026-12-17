@@ -271,6 +271,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
 
             Route::get('users', [AdminUserController::class, 'index']);
             Route::get('users/{id}', [AdminUserController::class, 'show'])->whereNumber('id');
+            Route::put('users/{id}', [AdminUserController::class, 'update'])->whereNumber('id');
             Route::put('users/{id}/email', [AdminUserController::class, 'updateEmail'])->whereNumber('id');
             Route::put('users/{id}/roles', [AdminUserController::class, 'updateRoles'])->whereNumber('id');
 

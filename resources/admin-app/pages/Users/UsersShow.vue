@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ArrowLeft, ExternalLink, Trash2 } from '@lucide/vue';
+import { ArrowLeft, ExternalLink, Plus, Trash2, X } from '@lucide/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { type AdminUserResource, Api } from '../../../types/Api.gen';
+import { type AdminUserResource, Api, type ProfileLinkResource } from '../../../types/Api.gen';
+import { useConfigurationStore } from '../../../vue/stores/configuration';
 import BackendLayout from '../../layouts/BackendLayout.vue';
 import ReportTable from '../Reports/ReportTable.vue';
 
@@ -10,6 +11,17 @@ const api = new Api({ baseUrl: window.location.origin + '/api' });
 const route = useRoute();
 const userId = computed(() => Number(route.params.id));
 const reportQuery = computed(() => ({ subjectUserId: userId.value }));
+const configStore = useConfigurationStore();
+const timezones = Intl.supportedValuesOf('timeZone');
+const profileLinkNames: ProfileLinkResource['name'][] = [
+    'website',
+    'instagram',
+    'bluesky',
+    'facebook',
+    'mastodon',
+    'tiktok',
+    'github',
+];
 
 const user = ref<AdminUserResource | null>(null);
 const loading = ref(true);
@@ -22,6 +34,11 @@ const emailSuccess = ref(false);
 
 const avatarDeleting = ref(false);
 const avatarError = ref<string | null>(null);
+
+const profileForm = ref<Parameters<typeof api.admin.updateAdminUser>[1]>({});
+const profileSaving = ref(false);
+const profileError = ref<string | null>(null);
+const profileSuccess = ref(false);
 
 const rolesSaving = ref(false);
 const rolesError = ref<string | null>(null);
@@ -36,6 +53,16 @@ async function fetchUser(): Promise<void> {
         user.value = res.data.data ?? null;
         if (user.value) {
             emailInput.value = user.value.email ?? '';
+            profileForm.value = {
+                username: user.value.username,
+                displayName: user.value.displayName,
+                bio: user.value.bio,
+                profileLinks: user.value.profileLinks.map((link) => ({ ...link })),
+                privateProfile: user.value.privateProfile,
+                preventIndex: user.value.preventIndex,
+                timezone: user.value.timezone,
+                language: user.value.language ?? undefined,
+            };
             selectedRoles.value = [...(user.value.roles ?? [])];
         }
     } catch (e) {
@@ -96,6 +123,23 @@ async function deleteProfilePicture(): Promise<void> {
     }
 }
 
+async function saveProfile(): Promise<void> {
+    if (!user.value) return;
+    profileSaving.value = true;
+    profileError.value = null;
+    profileSuccess.value = false;
+    try {
+        await api.admin.updateAdminUser(userId.value, profileForm.value);
+        profileSuccess.value = true;
+        await fetchUser();
+    } catch (e: unknown) {
+        const err = e as { error?: { message?: string } };
+        profileError.value = err?.error?.message ?? (e instanceof Error ? e.message : 'Failed to update profile');
+    } finally {
+        profileSaving.value = false;
+    }
+}
+
 function toggleRole(roleName: string): void {
     if (roleName === 'admin') return;
     const idx = selectedRoles.value.indexOf(roleName);
@@ -127,7 +171,10 @@ function formatDuration(minutes: number): string {
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-onMounted(fetchUser);
+onMounted(() => {
+    configStore.fetchData();
+    fetchUser();
+});
 watch(userId, fetchUser);
 </script>
 
@@ -183,6 +230,117 @@ watch(userId, fetchUser);
                                 </button>
                             </div>
                             <p v-if="avatarError" class="text-xs text-error">{{ avatarError }}</p>
+                        </div>
+                    </div>
+
+                    <div class="card bg-base-100 shadow">
+                        <div class="card-body gap-3">
+                            <h2 class="card-title text-base">Profile</h2>
+                            <label class="text-sm">
+                                <span class="text-base-content/70">Username</span>
+                                <input
+                                    v-model="profileForm.username"
+                                    type="text"
+                                    class="input input-bordered input-sm w-full"
+                                    maxlength="25"
+                                />
+                            </label>
+                            <label class="text-sm">
+                                <span class="text-base-content/70">Display Name</span>
+                                <input
+                                    v-model="profileForm.displayName"
+                                    type="text"
+                                    class="input input-bordered input-sm w-full"
+                                    maxlength="50"
+                                />
+                            </label>
+                            <label class="text-sm">
+                                <span class="text-base-content/70">Bio</span>
+                                <textarea
+                                    v-model="profileForm.bio"
+                                    class="textarea textarea-bordered textarea-sm w-full"
+                                    maxlength="500"
+                                    rows="3"
+                                />
+                            </label>
+                            <div class="text-sm">
+                                <span class="text-base-content/70">Profile Links</span>
+                                <div
+                                    v-for="(link, index) in profileForm.profileLinks"
+                                    :key="index"
+                                    class="flex gap-2 mt-1"
+                                >
+                                    <select v-model="link.name" class="select select-bordered select-sm w-32">
+                                        <option v-for="name in profileLinkNames" :key="name" :value="name">
+                                            {{ name }}
+                                        </option>
+                                    </select>
+                                    <input
+                                        v-model="link.url"
+                                        type="url"
+                                        class="input input-bordered input-sm flex-1"
+                                        maxlength="255"
+                                    />
+                                    <button
+                                        class="btn btn-ghost btn-sm btn-square"
+                                        aria-label="Remove link"
+                                        @click="profileForm.profileLinks?.splice(index, 1)"
+                                    >
+                                        <X class="w-4 h-4" />
+                                    </button>
+                                </div>
+                                <button
+                                    class="btn btn-ghost btn-sm mt-1"
+                                    @click="profileForm.profileLinks?.push({ name: 'website', url: '' })"
+                                >
+                                    <Plus class="w-4 h-4" />
+                                    Add link
+                                </button>
+                            </div>
+                            <label class="flex items-center gap-2 cursor-pointer text-sm">
+                                <input v-model="profileForm.privateProfile" type="checkbox" class="toggle toggle-sm" />
+                                Private profile
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer text-sm">
+                                <input v-model="profileForm.preventIndex" type="checkbox" class="toggle toggle-sm" />
+                                Prevent search engine indexing
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="text-sm">
+                                    <span class="text-base-content/70">Timezone</span>
+                                    <select
+                                        v-model="profileForm.timezone"
+                                        class="select select-bordered select-sm w-full"
+                                    >
+                                        <option v-for="timezone in timezones" :key="timezone" :value="timezone">
+                                            {{ timezone }}
+                                        </option>
+                                    </select>
+                                </label>
+                                <label class="text-sm">
+                                    <span class="text-base-content/70">Language</span>
+                                    <select
+                                        v-model="profileForm.language"
+                                        class="select select-bordered select-sm w-full"
+                                    >
+                                        <option
+                                            v-for="language in configStore.languages"
+                                            :key="language.code"
+                                            :value="language.code"
+                                        >
+                                            {{ language.name }}
+                                        </option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1">
+                                <button class="btn btn-sm btn-primary" :disabled="profileSaving" @click="saveProfile">
+                                    <span v-if="profileSaving" class="loading loading-spinner loading-xs" />
+                                    Save
+                                </button>
+                                <span v-if="profileSuccess" class="text-xs text-success">Saved.</span>
+                                <span v-if="profileError" class="text-xs text-error">{{ profileError }}</span>
+                            </div>
                         </div>
                     </div>
 
