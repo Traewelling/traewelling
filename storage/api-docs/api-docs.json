@@ -251,7 +251,7 @@
                 ]
             }
         },
-        "/v1/admin/events/{id}": {
+        "/v1/admin/events/{uuid}": {
             "get": {
                 "tags": [
                     "Admin"
@@ -260,12 +260,22 @@
                 "operationId": "getAdminEvent",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
+                        "description": "UUID of the event. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
-                        }
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
@@ -311,12 +321,22 @@
                 "operationId": "updateAdminEvent",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
+                        "description": "UUID of the event. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
-                        }
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "requestBody": {
@@ -375,12 +395,22 @@
                 "operationId": "deleteAdminEvent",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
+                        "description": "UUID of the event. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
-                        }
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
@@ -495,6 +525,10 @@
                                                         "properties": {
                                                             "id": {
                                                                 "type": "integer"
+                                                            },
+                                                            "uuid": {
+                                                                "type": "string",
+                                                                "format": "uuid"
                                                             },
                                                             "name": {
                                                                 "type": "string"
@@ -832,8 +866,23 @@
                                         "nullable": true
                                     },
                                     "eventId": {
-                                        "type": "integer",
-                                        "nullable": true
+                                        "description": "UUID of the event. The legacy ID is still accepted.",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "format": "uuid"
+                                            },
+                                            {
+                                                "type": "integer"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "nullable": true,
+                                                "enum": [
+                                                    null
+                                                ]
+                                            }
+                                        ]
                                     },
                                     "points": {
                                         "type": "integer",
@@ -13271,10 +13320,24 @@
                         "$ref": "#/components/schemas/StatusVisibility"
                     },
                     "eventId": {
-                        "type": "string",
-                        "description": "The ID of the event this status is related to - or null",
-                        "nullable": true,
-                        "example": "1"
+                        "description": "UUID of the event this status is related to, or null. The legacy ID is still accepted.",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ],
+                        "example": "00000000-0000-0000-0000-000000000000"
                     },
                     "manualDeparture": {
                         "type": "string",
@@ -13380,10 +13443,24 @@
                         "$ref": "#/components/schemas/StatusVisibility"
                     },
                     "eventId": {
-                        "type": "integer",
-                        "description": "Id of an event the status should be connected to",
-                        "nullable": true,
-                        "example": 1
+                        "description": "UUID of an event the status should be connected to. The legacy ID is still accepted.",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ],
+                        "example": "00000000-0000-0000-0000-000000000000"
                     },
                     "toot": {
                         "type": "boolean",
@@ -14798,6 +14875,11 @@
                         "type": "integer",
                         "example": 1
                     },
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
                     "name": {
                         "type": "string",
                         "example": "Berlin Bahnhofsfest"
@@ -14866,6 +14948,7 @@
                 },
                 "required": [
                     "id",
+                    "uuid",
                     "name",
                     "slug",
                     "hashtag",
@@ -14887,6 +14970,11 @@
                         "type": "integer",
                         "example": 39
                     },
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
                     "slug": {
                         "type": "string",
                         "example": "9_euro_ticket"
@@ -14904,6 +14992,7 @@
                 },
                 "required": [
                     "id",
+                    "uuid",
                     "slug",
                     "totalDistance",
                     "totalDuration"
@@ -14916,6 +15005,11 @@
                     "id": {
                         "type": "integer",
                         "example": 39
+                    },
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
                     },
                     "name": {
                         "type": "string",
@@ -14979,6 +15073,7 @@
                 },
                 "required": [
                     "id",
+                    "uuid",
                     "name",
                     "slug",
                     "hashtag",

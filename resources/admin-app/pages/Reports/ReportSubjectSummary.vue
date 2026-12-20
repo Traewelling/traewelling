@@ -11,7 +11,7 @@ const subjectUrl = computed((): string | null => {
         case 'User':
             return `/admin/users/${props.report.subject_id}`;
         case 'Event':
-            return `/admin/events/${props.report.subject_id}/edit`;
+            return `/admin/events/${props.report.subject?.uuid ?? props.report.subject_id}/edit`;
         case 'Trip':
             return `/admin/trips/${props.report.subject_id}`;
         default:

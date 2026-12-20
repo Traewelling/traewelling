@@ -16,6 +16,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
+ * @property string|null $uuid
  * @property int|null $station_id
  * @property string $name
  * @property string $slug
@@ -60,6 +61,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Event whereStationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Event whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Event whereUrl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Event whereUuid($value)
  *
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read int|null $activities_as_subject_count
@@ -69,6 +71,18 @@ use Spatie\Activitylog\Support\LogOptions;
 class Event extends Model
 {
     use HasFactory, LogsActivity;
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        // UUID is not yet the primary key, so we can't use the HasUuids trait here.
+        static::creating(function (self $event): void {
+            if (empty($event->uuid)) {
+                $event->uuid = Str::uuid()->toString();
+            }
+        });
+    }
 
     protected $fillable = [
         'name', 'hashtag', 'station_id', 'slug', 'host', 'url',
@@ -82,6 +96,7 @@ class Event extends Model
 
     protected $casts = [
         'id' => 'integer',
+        'uuid' => 'string',
         'station_id' => 'integer',
         'checkin_start' => 'date',
         'checkin_end' => 'date',

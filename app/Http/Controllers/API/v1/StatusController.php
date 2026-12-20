@@ -17,6 +17,8 @@ use App\Models\Stopover;
 use App\Models\Ticket;
 use App\Models\Trip;
 use App\Repositories\CheckinRepository;
+use App\Repositories\EventRepository;
+use App\Rules\ExistsByIdOrUuid;
 use App\Services\Checkin\CheckinService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -41,7 +43,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'body', description: 'Status-Text to be displayed alongside the checkin', type: 'string', example: 'Wow. This train is extremely crowded!', nullable: true, maxLength: 280),
         new OA\Property(property: 'business', ref: '#/components/schemas/Business'),
         new OA\Property(property: 'visibility', ref: '#/components/schemas/StatusVisibility'),
-        new OA\Property(property: 'eventId', description: 'The ID of the event this status is related to - or null', type: 'string', example: '1', nullable: true),
+        new OA\Property(property: 'eventId', description: 'UUID of the event this status is related to, or null. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
         new OA\Property(property: 'manualDeparture', description: 'Manual departure time set by the user', type: 'string', format: 'date', example: '2020-01-01 12:00:00', nullable: true),
         new OA\Property(property: 'manualArrival', description: 'Manual arrival time set by the user', type: 'string', format: 'date', example: '2020-01-01 13:00:00', nullable: true),
         new OA\Property(property: 'destinationId', description: 'Destination station id', type: 'string', example: '1', nullable: true),
@@ -580,7 +582,7 @@ class StatusController extends Controller
             'body' => ['nullable', 'max:280', 'nullable'],
             'business' => [new Enum(Business::class)],
             'visibility' => [new Enum(StatusVisibility::class)],
-            'eventId' => ['nullable', 'integer', 'exists:events,id'],
+            'eventId' => ['nullable', new ExistsByIdOrUuid('events')],
 
             // Changing of Checkin-Metadata
             'manualDeparture' => ['nullable', 'date'],
@@ -644,7 +646,7 @@ class StatusController extends Controller
             if (array_key_exists('eventId', $validated)) { // don't use isset here as it would return false if eventId is null
                 // Users excluded from events can still remove an event, but never assign one
                 if ($validated['eventId'] === null || $status->user->cannot('disallow-events')) {
-                    $updatePayload['event_id'] = $validated['eventId'];
+                    $updatePayload['event_id'] = $validated['eventId'] === null ? null : app(EventRepository::class)->getByIdOrUuid($validated['eventId'])?->id;
                 }
             }
 

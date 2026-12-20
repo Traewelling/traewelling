@@ -105,7 +105,7 @@ class ReportResource extends JsonResource
         };
 
         return [
-            'uuid' => $subject instanceof Status ? $subject->uuid : null,
+            'uuid' => $subject instanceof Status || $subject instanceof Event ? $subject->uuid : null,
             'user' => $user !== null ? new LightUserResource($user) : null,
             'body' => $subject instanceof Status ? $subject->body : null,
             'name' => $subject instanceof Event ? $subject->name : null,

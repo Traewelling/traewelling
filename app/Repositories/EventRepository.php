@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class EventRepository
 {
@@ -122,8 +123,16 @@ class EventRepository
         return Event::where('slug', '=', $slug)->firstOrFail();
     }
 
-    public function getById(int $id): Event
+    public function getByIdOrUuid(int|string $identifier): ?Event
     {
-        return Event::find($id);
+        if (Str::isUuid((string) $identifier)) {
+            return Event::whereUuid((string) $identifier)->first();
+        }
+
+        if (is_numeric($identifier)) {
+            return Event::find((int) $identifier);
+        }
+
+        return null;
     }
 }

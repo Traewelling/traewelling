@@ -8,9 +8,10 @@ use OpenApi\Attributes as OA;
 
 #[OA\Schema(
     title: 'Event',
-    required: ['id', 'name', 'slug', 'hashtag', 'host', 'url', 'begin', 'end', 'station', 'isPride', 'totalDuration', 'totalDistance'],
+    required: ['id', 'uuid', 'name', 'slug', 'hashtag', 'host', 'url', 'begin', 'end', 'station', 'isPride', 'totalDuration', 'totalDistance'],
     properties: [
         new OA\Property(property: 'id', type: 'integer', example: 39),
+        new OA\Property(property: 'uuid', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
         new OA\Property(property: 'name', type: 'string', example: '9-Euro-Ticket'),
         new OA\Property(property: 'slug', type: 'string', example: '9_euro_ticket'),
         new OA\Property(property: 'hashtag', type: 'string', example: 'NeunEuroTicket', nullable: true),
@@ -31,6 +32,7 @@ class EventResource extends JsonResource
         /** @var Event $this */
         return [
             'id' => $this->id,
+            'uuid' => $this->uuid,
             'name' => $this->name,
             'slug' => $this->slug,
             'hashtag' => $this->hashtag,

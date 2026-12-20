@@ -234,6 +234,18 @@ class StatusTest extends ApiTestCase
         $status->refresh();
         $this->assertNull($status->body);
         $this->assertNull($status->event_id);
+
+        $event = Event::factory()->create();
+        $this->put(
+            uri: '/api/v1/status/' . $status->id,
+            data: ['visibility' => StatusVisibility::PUBLIC->value, 'eventId' => $event->uuid],
+        )->assertOk();
+        $this->assertEquals($event->id, $status->refresh()->event_id);
+
+        $this->put(
+            uri: '/api/v1/status/' . $status->id,
+            data: ['visibility' => StatusVisibility::PUBLIC->value, 'eventId' => '00000000-0000-0000-0000-000000000000'],
+        )->assertBadRequest();
     }
 
     public function test_status_update_with_changed_destination(): void

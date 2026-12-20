@@ -12,6 +12,8 @@ use App\Http\Controllers\Backend\Transport\PointsCalculationController;
 use App\Http\Resources\AdminStatusResource;
 use App\Models\Status;
 use App\Models\User;
+use App\Repositories\EventRepository;
+use App\Rules\ExistsByIdOrUuid;
 use App\Services\Checkin\CheckinService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -131,7 +133,7 @@ class AdminStatusController extends Controller
                     new OA\Property(property: 'body', type: 'string', nullable: true, maxLength: 280),
                     new OA\Property(property: 'visibility', type: 'integer'),
                     new OA\Property(property: 'business', type: 'integer', nullable: true),
-                    new OA\Property(property: 'eventId', type: 'integer', nullable: true),
+                    new OA\Property(property: 'eventId', description: 'UUID of the event. The legacy ID is still accepted.', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
                     new OA\Property(property: 'points', type: 'integer', nullable: true),
                     new OA\Property(property: 'moderationNotes', type: 'string', nullable: true, maxLength: 255),
                     new OA\Property(property: 'lockVisibility', type: 'boolean', nullable: true),
@@ -168,7 +170,7 @@ class AdminStatusController extends Controller
             'body' => ['nullable', 'string', 'max:280'],
             'visibility' => ['required', new Enum(StatusVisibility::class)],
             'business' => ['nullable', new Enum(Business::class)],
-            'eventId' => ['nullable', 'integer', 'exists:events,id'],
+            'eventId' => ['nullable', new ExistsByIdOrUuid('events')],
             'points' => ['nullable', 'integer', 'gte:0'],
             'moderationNotes' => ['nullable', 'string', 'max:255'],
             'lockVisibility' => ['nullable', 'boolean'],
@@ -218,7 +220,7 @@ class AdminStatusController extends Controller
 
         $payload = [
             'visibility' => $validated['visibility'],
-            'event_id' => $validated['eventId'] ?? null,
+            'event_id' => isset($validated['eventId']) ? app(EventRepository::class)->getByIdOrUuid($validated['eventId'])?->id : null,
             'moderation_notes' => $validated['moderationNotes'] ?? null,
         ];
 

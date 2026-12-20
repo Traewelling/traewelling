@@ -8,8 +8,8 @@ const api = new Api({ baseUrl: window.location.origin + '/api' });
 const route = useRoute();
 const router = useRouter();
 
-const eventId = route.params.id ? Number(route.params.id) : null;
-const isEdit = eventId !== null;
+const eventUuid = route.params.uuid ? String(route.params.uuid) : null;
+const isEdit = eventUuid !== null;
 
 const loading = ref(isEdit);
 const saving = ref(false);
@@ -51,7 +51,7 @@ function fillForm(event: EventAdminResource): void {
 
 async function fetchEvent(): Promise<void> {
     try {
-        const res = await api.admin.getAdminEvent(eventId!);
+        const res = await api.admin.getAdminEvent(eventUuid!);
         if (res.data?.data) fillForm(res.data.data);
     } catch (e) {
         error.value = e instanceof Error ? e.message : 'Unknown error';
@@ -112,7 +112,7 @@ async function submit(): Promise<void> {
 
     try {
         if (isEdit) {
-            await api.admin.updateAdminEvent(eventId!, payload);
+            await api.admin.updateAdminEvent(eventUuid!, payload);
         } else {
             await api.admin.createAdminEvent(payload);
         }

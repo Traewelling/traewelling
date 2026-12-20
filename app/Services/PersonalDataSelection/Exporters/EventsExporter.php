@@ -23,6 +23,7 @@ class EventsExporter extends AbstractExporter
 
     protected array $columns = [
         'id',
+        'uuid',
         'station_id',
         'name',
         'slug',

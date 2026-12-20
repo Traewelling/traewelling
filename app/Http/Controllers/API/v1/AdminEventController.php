@@ -83,13 +83,20 @@ class AdminEventController extends Controller
     }
 
     #[OA\Get(
-        path: '/v1/admin/events/{id}',
+        path: '/v1/admin/events/{uuid}',
         operationId: 'getAdminEvent',
         summary: 'Get a single event for editing.',
         security: [['passport' => []], ['token' => []]],
         tags: ['Admin'],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(
+                name: 'uuid',
+                description: 'UUID of the event. The legacy ID is still accepted.',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
+            ),
         ],
         responses: [
             new OA\Response(
@@ -105,9 +112,9 @@ class AdminEventController extends Controller
             new OA\Response(response: 404, description: 'Not found.'),
         ],
     )]
-    public function show(int $id): EventAdminResource
+    public function show(string $id): EventAdminResource
     {
-        $event = Event::with(['station'])->findOrFail($id);
+        $event = $this->eventRepository->getByIdOrUuid($id)?->load('station') ?? abort(404);
         $this->authorize('update', $event);
 
         return new EventAdminResource($event);
@@ -159,14 +166,21 @@ class AdminEventController extends Controller
     }
 
     #[OA\Put(
-        path: '/v1/admin/events/{id}',
+        path: '/v1/admin/events/{uuid}',
         operationId: 'updateAdminEvent',
         summary: 'Update an existing event.',
         security: [['passport' => []], ['token' => []]],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/AdminEventRequest')),
         tags: ['Admin'],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(
+                name: 'uuid',
+                description: 'UUID of the event. The legacy ID is still accepted.',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
+            ),
         ],
         responses: [
             new OA\Response(
@@ -183,9 +197,9 @@ class AdminEventController extends Controller
             new OA\Response(response: 422, description: 'Validation error.'),
         ],
     )]
-    public function update(int $id, Request $request): EventAdminResource
+    public function update(string $id, Request $request): EventAdminResource
     {
-        $event = Event::with(['station'])->findOrFail($id);
+        $event = $this->eventRepository->getByIdOrUuid($id)?->load('station') ?? abort(404);
         $this->authorize('update', $event);
 
         $validated = $request->validate(self::eventValidationRules());
@@ -209,13 +223,20 @@ class AdminEventController extends Controller
     }
 
     #[OA\Delete(
-        path: '/v1/admin/events/{id}',
+        path: '/v1/admin/events/{uuid}',
         operationId: 'deleteAdminEvent',
         summary: 'Delete an event.',
         security: [['passport' => []], ['token' => []]],
         tags: ['Admin'],
         parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(
+                name: 'uuid',
+                description: 'UUID of the event. The legacy ID is still accepted.',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
+            ),
         ],
         responses: [
             new OA\Response(response: 204, description: 'Deleted.'),
@@ -223,9 +244,9 @@ class AdminEventController extends Controller
             new OA\Response(response: 404, description: 'Not found.'),
         ],
     )]
-    public function destroy(int $id): JsonResponse
+    public function destroy(string $id): JsonResponse
     {
-        $event = Event::findOrFail($id);
+        $event = $this->eventRepository->getByIdOrUuid($id) ?? abort(404);
         $this->authorize('delete', $event);
         $event->delete();
 
