@@ -10,6 +10,8 @@ use App\Models\Station;
 use App\Models\StationIdentifier;
 use App\Models\Stopover;
 use App\Models\Trip;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use JsonException;
@@ -91,6 +93,31 @@ class TripRepository
     public function getByUuid(string $uuid): ?Trip
     {
         return Trip::whereUuid($uuid)->first();
+    }
+
+    /**
+     * @param  string[]  $identifiers  IDs or UUIDs
+     * @return Collection<int, Trip>
+     */
+    public function getManyByIdOrUuidWithStopovers(array $identifiers): Collection
+    {
+        $identifiers = collect($identifiers);
+        $uuids = $identifiers->filter(fn (string $identifier) => Str::isUuid($identifier));
+        $ids = $identifiers->filter(fn (string $identifier) => ctype_digit($identifier));
+
+        return Trip::with(['stopovers.station', 'stopovers.stationIdentifier'])
+            ->where(fn (Builder $query) => $query->whereIn('id', $ids)->orWhereIn('uuid', $uuids))
+            ->get();
+    }
+
+    public function getByIdOrUuid(int|string $identifier): ?Trip
+    {
+        $identifier = (string) $identifier;
+        if (Str::isUuid($identifier)) {
+            return $this->getByUuid($identifier);
+        }
+
+        return ctype_digit($identifier) ? Trip::find((int) $identifier) : null;
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Http\Resources\StatusTagResource;
 use App\Http\Resources\StatusTagSuggestionResource;
 use App\Models\Status;
 use App\Models\StatusTag;
+use App\Repositories\StatusRepository;
 use App\Repositories\TripRepository;
 use App\Services\Checkin\TagSuggestionService;
 
@@ -84,7 +85,7 @@ class StatusTagController extends Controller
     }
 
     #[OA\Get(
-        path: '/v1/status/{statusId}/tags',
+        path: '/v1/status/{uuid}/tags',
         operationId: 'getTagsForStatus',
         description: 'Returns a collection of all visible tags for the given status, if user is authorized',
         summary: 'Show all tags for a status which are visible for the current user',
@@ -92,11 +93,12 @@ class StatusTagController extends Controller
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
-                name: 'statusId',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -120,10 +122,10 @@ class StatusTagController extends Controller
             new OA\Response(response: 403, description: 'User not authorized to access this status'),
         ],
     )]
-    public function index(int $statusId): JsonResponse
+    public function index(string $statusId, StatusRepository $statusRepository): JsonResponse
     {
         try {
-            $status = Status::findOrFail($statusId);
+            $status = $statusRepository->getByIdOrUuid($statusId);
 
             return $this->sendResponse(
                 data: StatusTagResource::collection(StatusTagBackend::getVisibleTagsForUser($status, auth()->user())),
@@ -211,7 +213,7 @@ class StatusTagController extends Controller
      * @throws ValidationException
      */
     #[OA\Put(
-        path: '/v1/status/{statusId}/tags/{tagKey}',
+        path: '/v1/status/{uuid}/tags/{tagKey}',
         operationId: 'updateSingleStatusTag',
         description: 'Updates a single StatusTag Object, if user is authorized to. Triggers a `checkin_update` webhook event.',
         summary: 'Update a StatusTag',
@@ -225,11 +227,12 @@ class StatusTagController extends Controller
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
-                name: 'statusId',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
             new OA\Parameter(
                 name: 'tagKey',
@@ -263,11 +266,11 @@ class StatusTagController extends Controller
             ),
         ],
     )]
-    public function update(UpdateStatusTagRequest $request, int $statusId, string $tagKey): JsonResponse
+    public function update(UpdateStatusTagRequest $request, string $statusId, string $tagKey, StatusRepository $statusRepository): JsonResponse
     {
         $validated = $request->validated();
         try {
-            $status = Status::findOrFail($statusId);
+            $status = $statusRepository->getByIdOrUuid($statusId);
             $statusTag = $status->tags->where('key', $tagKey)->first();
             if ($statusTag === null) {
                 throw new ModelNotFoundException();
@@ -296,7 +299,7 @@ class StatusTagController extends Controller
      * @throws ValidationException
      */
     #[OA\Post(
-        path: '/v1/status/{statusId}/tags',
+        path: '/v1/status/{uuid}/tags',
         operationId: 'createSingleStatusTag',
         description: 'Creates a single StatusTag Object, if user is authorized to. Triggers a `checkin_update` webhook event. <br><br>The key of a tag is free text. You can choose it as you need it. However, <b>please use a namespace for tags</b> (<i>namespace:xxx</i>) that only affect your own application.<br><br>For tags related to standard actions we recommend the following tags in the trwl namespace:<br> <ul> <li>trwl:seat (i.e. 61)</li> <li>trwl:wagon (i.e. 25)</li> <li>trwl:ticket (i.e. BahnCard 100 first))</li> <li>trwl:price (420,69 €)</li> <li>trwl:travel_class (i.e. 1, 2, business, economy, ...)</li> <li>trwl:locomotive_class (BR424, BR450)</li> <li>trwl:journey_number (i.e. 1234. Used as a work-around for missing journey numbers)</li> <li>trwl:wagon_class (i.e. Bpmz)</li> <li>trwl:role (i.e. Tf, Zf, Gf, Lokführer, conducteur de train, ...)</li> <li>trwl:vehicle_number (i.e. 425 001, Tz9001, 123, ...)</li> <li>trwl:passenger_rights (i.e. yes / no / ID of claim)</li> <li>trwl:social_status – social availability indicator. Allowed values: <code>open</code> (open to chatting), <code>open_find_me</code> (open, but staying at seat), <code>open_lets_hang</code> (open and willing to move around), <code>do_not_disturb</code> (prefer not to be disturbed).</li> </ul>',
         summary: 'Create a StatusTag',
@@ -310,11 +313,12 @@ class StatusTagController extends Controller
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
-                name: 'statusId',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -341,11 +345,11 @@ class StatusTagController extends Controller
             ),
         ],
     )]
-    public function store(StoreStatusTagRequest $request, int $statusId): JsonResponse
+    public function store(StoreStatusTagRequest $request, string $statusId, StatusRepository $statusRepository): JsonResponse
     {
         $validated = $request->validated();
         try {
-            $status = Status::findOrFail($statusId);
+            $status = $statusRepository->getByIdOrUuid($statusId);
 
             if ($status->tags->where('key', $validated['key'])->count() > 0) {
                 return $this->sendError(
@@ -378,7 +382,7 @@ class StatusTagController extends Controller
     }
 
     #[OA\Delete(
-        path: '/v1/status/{statusId}/tags/{tagKey}',
+        path: '/v1/status/{uuid}/tags/{tagKey}',
         operationId: 'destroySingleStatusTag',
         description: 'Deletes a single StatusTag Object, if user is authorized to. Triggers a `checkin_update` webhook event.',
         summary: 'Destroy a StatusTag',
@@ -386,11 +390,12 @@ class StatusTagController extends Controller
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
-                name: 'statusId',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
             new OA\Parameter(
                 name: 'tagKey',
@@ -418,10 +423,10 @@ class StatusTagController extends Controller
             ),
         ],
     )]
-    public function destroy(int $statusId, string $tagKey): JsonResponse
+    public function destroy(string $statusId, string $tagKey, StatusRepository $statusRepository): JsonResponse
     {
         try {
-            $status = Status::findOrFail($statusId);
+            $status = $statusRepository->getByIdOrUuid($statusId);
             $statusTag = $status->tags->where('key', $tagKey)->first();
             if ($statusTag === null) {
                 throw new ModelNotFoundException();

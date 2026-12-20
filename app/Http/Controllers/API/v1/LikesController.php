@@ -7,7 +7,7 @@ use App\Exceptions\StatusAlreadyLikedException;
 use App\Http\Controllers\StatusController as StatusBackend;
 use App\Http\Resources\UserResource;
 use App\Models\Like;
-use App\Models\Status;
+use App\Repositories\StatusRepository;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +31,7 @@ class LikesController extends Controller
      * @todo maybe put this in separate controller?
      */
     #[OA\Get(
-        path: '/v1/status/{id}/likes',
+        path: '/v1/status/{uuid}/likes',
         operationId: 'getLikesForStatus',
         description: 'Returns array of users that liked the status. Can return an empty dataset when the status author or the requesting user has deactivated likes',
         summary: '[Auth optional] Get likes for status',
@@ -39,11 +39,12 @@ class LikesController extends Controller
         tags: ['Likes'],
         parameters: [
             new OA\Parameter(
-                name: 'id',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -66,9 +67,9 @@ class LikesController extends Controller
             new OA\Response(response: 403, description: 'User not authorized to access this status'),
         ],
     )]
-    public function show(int $statusId): AnonymousResourceCollection
+    public function show(string $statusId, StatusRepository $statusRepository): AnonymousResourceCollection
     {
-        $status = Status::with('likes.user')->findOrFail($statusId);
+        $status = $statusRepository->getByIdOrUuid($statusId)->load('likes.user');
 
         if (!Gate::allows('like', $status)) {
             // Return empty array if current user or status owner disabled likes
@@ -79,7 +80,7 @@ class LikesController extends Controller
     }
 
     #[OA\Post(
-        path: '/v1/status/{id}/like',
+        path: '/v1/status/{uuid}/like',
         operationId: 'addLikeToStatus',
         description: 'Add like to status',
         summary: 'Add like to status',
@@ -87,11 +88,12 @@ class LikesController extends Controller
         tags: ['Likes'],
         parameters: [
             new OA\Parameter(
-                name: 'id',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -116,11 +118,11 @@ class LikesController extends Controller
             new OA\Response(response: 429, description: 'Rate limit exceeded'),
         ],
     )]
-    public function create(int $statusId): JsonResponse
+    public function create(string $statusId, StatusRepository $statusRepository): JsonResponse
     {
         try {
             $this->authorize('create', Like::class);
-            $status = Status::findOrFail($statusId);
+            $status = $statusRepository->getByIdOrUuid($statusId);
             StatusBackend::createLike(Auth::user(), $status);
 
             return $this->sendResponse(
@@ -146,7 +148,7 @@ class LikesController extends Controller
     }
 
     #[OA\Delete(
-        path: '/v1/status/{id}/like',
+        path: '/v1/status/{uuid}/like',
         operationId: 'removeLikeFromStatus',
         description: 'Removes like from status',
         summary: 'Remove like from status',
@@ -154,11 +156,12 @@ class LikesController extends Controller
         tags: ['Likes'],
         parameters: [
             new OA\Parameter(
-                name: 'id',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -180,11 +183,11 @@ class LikesController extends Controller
             new OA\Response(response: 404, description: 'No status found for this id'),
         ],
     )]
-    public function destroy(int $statusId): JsonResponse
+    public function destroy(string $statusId, StatusRepository $statusRepository): JsonResponse
     {
         try {
-            $status = Status::findOrFail($statusId);
-            StatusBackend::destroyLike(Auth::user(), $statusId);
+            $status = $statusRepository->getByIdOrUuid($statusId);
+            StatusBackend::destroyLike(Auth::user(), $status->id);
             $status->refresh();
 
             return $this->sendResponse(

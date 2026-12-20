@@ -12,6 +12,8 @@ use App\Services\Report\ReportService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use OpenApi\Attributes as OA;
 
@@ -123,7 +125,7 @@ class ReportController extends Controller
                         example: 'Status',
                         enum: ['Event', 'Status', 'Trip', 'User'],
                     ),
-                    new OA\Property(property: 'subjectId', type: 'integer', example: 1),
+                    new OA\Property(property: 'subjectId', description: 'UUID of the subject. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
                     new OA\Property(
                         property: 'reason',
                         type: 'string',
@@ -142,21 +144,22 @@ class ReportController extends Controller
         responses: [
             new OA\Response(response: 201, description: 'The report was successfully created.'),
             new OA\Response(response: 401, description: 'The user is not authenticated.'),
+            new OA\Response(response: 404, description: 'No subject with this UUID.'),
             new OA\Response(response: 422, description: 'The given data was invalid.'),
         ],
     )]
     public function store(Request $request): Response
     {
         $validated = $request->validate([
-            'subjectType' => ['required_without:subject_type', new Enum(ReportableSubject::class)],
-            'subjectId' => ['required_without:subject_id', 'integer', 'min:1'],
+            'subjectType' => ['required', new Enum(ReportableSubject::class)],
+            'subjectId' => ['required', Rule::when(Str::isUuid((string) $request->input('subjectId')), ['uuid'], ['integer', 'min:1'])],
             'reason' => ['required', new Enum(ReportReason::class)],
             'description' => ['required', 'string', 'min:10'],
         ]);
 
         new ReportService()->report(
             subjectType: ReportableSubject::from($validated['subjectType']),
-            subjectId: (int) $validated['subjectId'],
+            subjectId: $validated['subjectId'],
             reason: ReportReason::from($validated['reason']),
             description: $validated['description'],
             reporter: auth()->user(),

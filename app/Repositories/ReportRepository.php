@@ -14,8 +14,10 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Support\Str;
 
 class ReportRepository
 {
@@ -35,6 +37,20 @@ class ReportRepository
             'description' => $description ?? null,
             'reporter_id' => $reporter?->id,
         ]);
+    }
+
+    /**
+     * @throws ModelNotFoundException
+     */
+    public function getSubjectId(ReportableSubject $subjectType, int|string $subjectId): int
+    {
+        if (!Str::isUuid((string) $subjectId)) {
+            return (int) $subjectId;
+        }
+
+        $subjectClass = $this->subjectClass($subjectType);
+
+        return $subjectClass::where('uuid', $subjectId)->firstOrFail()->id;
     }
 
     public function findUnresolvedReportBy(ReportableSubject $subjectType, int $subjectId, User $reporter): ?Report

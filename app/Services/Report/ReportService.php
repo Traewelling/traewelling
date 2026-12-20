@@ -10,6 +10,7 @@ use App\Enum\Report\ReportStatus;
 use App\Models\Report;
 use App\Models\User;
 use App\Repositories\ReportRepository;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class ReportService
 {
@@ -18,13 +19,17 @@ class ReportService
     /**
      * Repeated reports on the same subject end up in the reporter's open report.
      */
+    /**
+     * @throws ModelNotFoundException
+     */
     public function report(
         ReportableSubject $subjectType,
-        int $subjectId,
+        int|string $subjectId,
         ReportReason $reason,
         string $description,
         User $reporter,
     ): Report {
+        $subjectId = $this->reportRepository->getSubjectId($subjectType, $subjectId);
         $existing = $this->reportRepository->findUnresolvedReportBy($subjectType, $subjectId, $reporter);
         if ($existing === null) {
             return $this->reportRepository->createReport($subjectType, $subjectId, $reason, $description, $reporter);
