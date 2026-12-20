@@ -54,6 +54,7 @@ use App\Http\Controllers\API\v1\UserController;
 use App\Http\Controllers\API\v1\WebhookController;
 use App\Http\Controllers\API\v2\NotificationsController as NotificationsV2Controller;
 use App\Http\Controllers\API\v2\OperatorController as OperatorV2Controller;
+use App\Http\Controllers\API\v2\StatusController as StatusV2Controller;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static function () {
@@ -344,4 +345,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
 Route::group(['prefix' => 'v2', 'middleware' => ['return-json', 'auth:api', 'privacy-policy']], static function () {
     Route::get('notifications', [NotificationsV2Controller::class, 'index'])->middleware('scope:read-notifications');
     Route::get('operators', [OperatorV2Controller::class, 'index']);
+    Route::get('statuses/{uuid}', [StatusV2Controller::class, 'show'])
+        ->withoutMiddleware('auth:api')
+        ->middleware('semiscope:read-statuses');
+    Route::put('statuses/{status:uuid}', [StatusV2Controller::class, 'update'])->middleware('scope:write-statuses');
 });

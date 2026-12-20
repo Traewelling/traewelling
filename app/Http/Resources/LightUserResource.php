@@ -11,6 +11,8 @@ use OpenApi\Attributes as OA;
 
 /**
  * @mixin User
+ *
+ * @deprecated use v2\LightUserResource instead
  */
 #[OA\Schema(
     title: 'LightUser',
@@ -33,6 +35,7 @@ use OpenApi\Attributes as OA;
         ),
         new OA\Property(property: 'preventIndex', type: 'boolean', example: false),
     ],
+    deprecated: false,
 )]
 class LightUserResource extends JsonResource
 {

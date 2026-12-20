@@ -12413,6 +12413,144 @@
                     }
                 ]
             }
+        },
+        "/v2/statuses/{uuid}": {
+            "get": {
+                "tags": [
+                    "Status"
+                ],
+                "summary": "Get a status",
+                "operationId": "getStatusV2",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "description": "UUID of the status",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "withIdentifiers",
+                        "in": "query",
+                        "description": "Include the identifiers of the stations of origin and destination",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The status",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StatusResourceV2"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The status is not visible to you"
+                    },
+                    "404": {
+                        "description": "No status with this UUID"
+                    }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "read-statuses"
+                        ]
+                    },
+                    {
+                        "token": []
+                    },
+                    {}
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Status"
+                ],
+                "summary": "Update a status",
+                "operationId": "updateStatusV2",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "description": "UUID of the status",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StatusUpdateBodyV2"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "The updated status",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StatusResourceV2"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated"
+                    },
+                    "403": {
+                        "description": "The status belongs to another user"
+                    },
+                    "404": {
+                        "description": "No status with this UUID"
+                    },
+                    "422": {
+                        "description": "Invalid or incomplete request body"
+                    }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "write-statuses"
+                        ]
+                    },
+                    {
+                        "token": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -13525,6 +13663,67 @@
                     "type",
                     "geometry",
                     "properties"
+                ]
+            },
+            "StatusUpdateBodyV2": {
+                "type": "object",
+                "properties": {
+                    "body": {
+                        "type": "string",
+                        "description": "Status text",
+                        "nullable": true,
+                        "maxLength": 280,
+                        "example": "Wow. This train is extremely crowded!"
+                    },
+                    "business": {
+                        "$ref": "#/components/schemas/Business"
+                    },
+                    "visibility": {
+                        "$ref": "#/components/schemas/StatusVisibility"
+                    },
+                    "eventId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "UUID of the event, or null",
+                        "nullable": true,
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "originStopoverId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "UUID of the origin stopover on the trip of the status",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "destinationStopoverId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "UUID of the destination stopover on the trip of the status",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "manualDeparture": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Manual departure time set by the user",
+                        "nullable": true,
+                        "example": "2020-01-01T12:00:00+01:00"
+                    },
+                    "manualArrival": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Manual arrival time set by the user",
+                        "nullable": true,
+                        "example": "2020-01-01T13:00:00+01:00"
+                    }
+                },
+                "required": [
+                    "body",
+                    "business",
+                    "visibility",
+                    "eventId",
+                    "originStopoverId",
+                    "destinationStopoverId",
+                    "manualDeparture",
+                    "manualArrival"
                 ]
             },
             "CheckinRequestBody": {
@@ -15187,7 +15386,8 @@
                     "isPride",
                     "totalDuration",
                     "totalDistance"
-                ]
+                ],
+                "deprecated": false
             },
             "EventSuggestionResource": {
                 "type": "object",
@@ -15387,7 +15587,8 @@
                     "profilePicture",
                     "mastodon",
                     "preventIndex"
-                ]
+                ],
+                "deprecated": false
             },
             "Links": {
                 "type": "object",
@@ -15625,7 +15826,8 @@
                     "uuid",
                     "name",
                     "identifiers"
-                ]
+                ],
+                "deprecated": false
             },
             "PaginationMeta": {
                 "type": "object",
@@ -16302,7 +16504,8 @@
                     "identifiers",
                     "time_offset",
                     "created_at"
-                ]
+                ],
+                "deprecated": false
             },
             "StatisticsGlobalData": {
                 "type": "object",
@@ -16489,7 +16692,8 @@
                     "moderation_notes",
                     "lock_visibility",
                     "hide_body"
-                ]
+                ],
+                "deprecated": false
             },
             "StatusTagResource": {
                 "type": "object",
@@ -16682,7 +16886,8 @@
                     "isArrivalDelayed",
                     "isDepartureDelayed",
                     "cancelled"
-                ]
+                ],
+                "deprecated": false
             },
             "TicketResource": {
                 "type": "object",
@@ -16960,7 +17165,7 @@
             "TransportResource": {
                 "type": "object",
                 "title": "TransportResource",
-                "description": "TODO: This resource is deprecated. It mixes a checkin with the data of its trip and therefore\n      represents no model at all. Future API versions should return proper model resources\n      (CheckinResource, TripResource, ...) instead of this wild mix.",
+                "description": "TODO: This resource is deprecated. It mixes a checkin with the data of its trip and therefore\n      represents no model at all. Future API versions should return proper model resources\n      (CheckinResource, TripResource, ...) instead of this wild mix.\n      -> finally fixed with v2 after thousand years, haha",
                 "properties": {
                     "trip": {
                         "type": "integer",
@@ -17120,7 +17325,8 @@
                     "mode",
                     "operator",
                     "dataSource"
-                ]
+                ],
+                "deprecated": false
             },
             "TripResource": {
                 "type": "object",
@@ -17232,7 +17438,8 @@
                     "stopovers",
                     "checkinCount",
                     "dataSource"
-                ]
+                ],
+                "deprecated": false
             },
             "TrustedUserResource": {
                 "type": "object",
@@ -17814,6 +18021,140 @@
                     "byResponseCode"
                 ]
             },
+            "EventResourceV2": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "InnoTrans 2026"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "innotrans_2026"
+                    },
+                    "hashtag": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "InnoTrans2026"
+                    },
+                    "host": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Messe Berlin GmbH"
+                    },
+                    "url": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "https://www.innotrans.com"
+                    },
+                    "begin": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-09-22T00:00:00+02:00"
+                    },
+                    "end": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-09-25T23:59:59+02:00"
+                    },
+                    "isPride": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "station": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/StationResourceV2"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "totalDistance": {
+                        "type": "integer",
+                        "example": 12345
+                    },
+                    "totalDuration": {
+                        "type": "integer",
+                        "example": 12345
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "hashtag",
+                    "host",
+                    "url",
+                    "begin",
+                    "end",
+                    "station",
+                    "isPride",
+                    "totalDuration",
+                    "totalDistance"
+                ]
+            },
+            "LightUserResourceV2": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "example": "Gertrud"
+                    },
+                    "username": {
+                        "type": "string",
+                        "example": "Gertrud123"
+                    },
+                    "profilePicture": {
+                        "type": "string",
+                        "example": "https://traewelling.de/@Gertrud123/picture"
+                    }
+                },
+                "required": [
+                    "id",
+                    "displayName",
+                    "username",
+                    "profilePicture"
+                ]
+            },
+            "MentionResourceV2": {
+                "type": "object",
+                "properties": {
+                    "user": {
+                        "$ref": "#/components/schemas/LightUserResourceV2"
+                    },
+                    "offset": {
+                        "type": "integer",
+                        "description": "Position of the mention in the text, in Unicode code points",
+                        "example": 6
+                    },
+                    "length": {
+                        "type": "integer",
+                        "description": "Length of the mention in the text, in Unicode code points",
+                        "example": 11
+                    }
+                },
+                "required": [
+                    "user",
+                    "offset",
+                    "length"
+                ]
+            },
             "OperatorResourceV2": {
                 "type": "object",
                 "properties": {
@@ -17842,6 +18183,497 @@
                     "id",
                     "name",
                     "identifiers"
+                ]
+            },
+            "StationResourceV2": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Karlsruhe Hbf"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "example": 48.993207
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "example": 8.400977
+                    },
+                    "timeOffset": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 60
+                    },
+                    "areas": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "$ref": "#/components/schemas/AreaResource"
+                        }
+                    },
+                    "identifiers": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "$ref": "#/components/schemas/StationIdentifierResource"
+                        }
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "latitude",
+                    "longitude",
+                    "timeOffset",
+                    "areas",
+                    "identifiers",
+                    "createdAt"
+                ]
+            },
+            "StatusResourceV2": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "body": {
+                        "type": "object",
+                        "description": "Null if the text is empty or hidden by the moderation team.",
+                        "nullable": true,
+                        "properties": {
+                            "text": {
+                                "type": "string",
+                                "description": "User defined status text",
+                                "example": "Hello @Gertrud123!"
+                            },
+                            "mentions": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/MentionResourceV2"
+                                }
+                            }
+                        },
+                        "required": [
+                            "text",
+                            "mentions"
+                        ]
+                    },
+                    "business": {
+                        "$ref": "#/components/schemas/Business"
+                    },
+                    "visibility": {
+                        "$ref": "#/components/schemas/StatusVisibility"
+                    },
+                    "likes": {
+                        "type": "object",
+                        "properties": {
+                            "count": {
+                                "type": "integer",
+                                "description": "How many people have liked this status",
+                                "example": 12
+                            },
+                            "liked": {
+                                "type": "boolean",
+                                "description": "Did the currently authenticated user like this status?",
+                                "example": true
+                            },
+                            "likable": {
+                                "type": "boolean",
+                                "description": "Do the author of this status and the currently authenticated user allow liking of statuses? Only show the like UI if set to true",
+                                "example": true
+                            }
+                        },
+                        "required": [
+                            "count",
+                            "liked",
+                            "likable"
+                        ]
+                    },
+                    "trip": {
+                        "$ref": "#/components/schemas/TripResourceV2"
+                    },
+                    "origin": {
+                        "$ref": "#/components/schemas/StopoverResourceV2"
+                    },
+                    "destination": {
+                        "$ref": "#/components/schemas/StopoverResourceV2"
+                    },
+                    "distance": {
+                        "type": "integer",
+                        "description": "Distance in meters",
+                        "example": 10000
+                    },
+                    "duration": {
+                        "type": "integer",
+                        "description": "Duration in minutes",
+                        "example": 30
+                    },
+                    "points": {
+                        "type": "integer",
+                        "example": 37
+                    },
+                    "manualDeparture": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "example": "2022-07-17T13:37:00+02:00"
+                    },
+                    "manualArrival": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "example": "2022-07-17T13:37:00+02:00"
+                    },
+                    "client": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ClientResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "event": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/EventResourceV2"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/LightUserResourceV2"
+                    },
+                    "createdBy": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/LightUserResourceV2"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "tags": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StatusTagResource"
+                        }
+                    },
+                    "ticket": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TicketResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "moderation": {
+                        "type": "object",
+                        "description": "Moderation of this status. Only set for the status owner.",
+                        "nullable": true,
+                        "properties": {
+                            "notes": {
+                                "type": "string",
+                                "description": "A note left by the moderation team, e.g. a warning or hint explaining why this status was moderated.",
+                                "nullable": true
+                            },
+                            "lockVisibility": {
+                                "type": "boolean",
+                                "description": "Whether the visibility is locked by an admin and cannot be changed by the owner."
+                            },
+                            "hideBody": {
+                                "type": "boolean",
+                                "description": "Whether the status body is hidden from other users by an admin."
+                            }
+                        },
+                        "required": [
+                            "notes",
+                            "lockVisibility",
+                            "hideBody"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "creation date of this status",
+                        "example": "2022-07-17T13:37:00+02:00"
+                    }
+                },
+                "required": [
+                    "id",
+                    "body",
+                    "business",
+                    "visibility",
+                    "likes",
+                    "trip",
+                    "origin",
+                    "destination",
+                    "distance",
+                    "duration",
+                    "points",
+                    "manualDeparture",
+                    "manualArrival",
+                    "client",
+                    "event",
+                    "user",
+                    "createdBy",
+                    "tags",
+                    "ticket",
+                    "moderation",
+                    "createdAt"
+                ]
+            },
+            "StopoverEventV2": {
+                "type": "object",
+                "properties": {
+                    "time": {
+                        "type": "object",
+                        "properties": {
+                            "planned": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "according to timetable records",
+                                "nullable": true,
+                                "example": "2022-07-17T13:37:00+02:00"
+                            },
+                            "real": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "according to live data",
+                                "nullable": true,
+                                "example": "2022-07-17T13:39:00+02:00"
+                            }
+                        },
+                        "required": [
+                            "planned",
+                            "real"
+                        ]
+                    },
+                    "platform": {
+                        "type": "object",
+                        "properties": {
+                            "planned": {
+                                "type": "string",
+                                "description": "according to timetable records",
+                                "nullable": true,
+                                "example": "5"
+                            },
+                            "real": {
+                                "type": "string",
+                                "description": "according to live data",
+                                "nullable": true,
+                                "example": "5 A-F"
+                            }
+                        },
+                        "required": [
+                            "planned",
+                            "real"
+                        ]
+                    }
+                },
+                "required": [
+                    "time",
+                    "platform"
+                ]
+            },
+            "StopoverResourceV2": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "station": {
+                        "$ref": "#/components/schemas/StationResourceV2"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "description": "latitude of the stop point (e.g. platform) served by the trip",
+                        "nullable": true,
+                        "example": 48.993115
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "description": "longitude of the stop point (e.g. platform) served by the trip",
+                        "nullable": true,
+                        "example": 8.400761
+                    },
+                    "arrival": {
+                        "$ref": "#/components/schemas/StopoverEventV2"
+                    },
+                    "departure": {
+                        "$ref": "#/components/schemas/StopoverEventV2"
+                    },
+                    "cancelled": {
+                        "type": "boolean",
+                        "description": "is this stopover cancelled?",
+                        "example": false
+                    }
+                },
+                "required": [
+                    "id",
+                    "station",
+                    "latitude",
+                    "longitude",
+                    "arrival",
+                    "departure",
+                    "cancelled"
+                ]
+            },
+            "TripResourceV2": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "sourceTripId": {
+                        "type": "string",
+                        "description": "Identifier of the trip at its source",
+                        "example": "20260101_12:00_de-DELFI_12345"
+                    },
+                    "feed": {
+                        "type": "string",
+                        "description": "Transitous feed of the trip, if available",
+                        "nullable": true,
+                        "example": "de-DELFI"
+                    },
+                    "routeId": {
+                        "type": "string",
+                        "description": "GTFS route_id of the trip within its feed, if available",
+                        "nullable": true,
+                        "example": "de:nvbw:90T44_:_100"
+                    },
+                    "category": {
+                        "$ref": "#/components/schemas/HafasTravelType"
+                    },
+                    "mode": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MotisCategory"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "number": {
+                        "type": "string",
+                        "example": "4-a6s8-8"
+                    },
+                    "lineName": {
+                        "type": "string",
+                        "example": "S 1"
+                    },
+                    "routeColor": {
+                        "type": "string",
+                        "description": "Hex color code of the route, if available",
+                        "nullable": true,
+                        "example": "FFEE00"
+                    },
+                    "routeTextColor": {
+                        "type": "string",
+                        "description": "Hex color code of the route text, if available",
+                        "nullable": true,
+                        "example": "FFFFFF"
+                    },
+                    "journeyNumber": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 85639
+                    },
+                    "origin": {
+                        "$ref": "#/components/schemas/StationResourceV2"
+                    },
+                    "destination": {
+                        "$ref": "#/components/schemas/StationResourceV2"
+                    },
+                    "operator": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/OperatorResourceV2"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "dataSource": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/DataSourceResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "sourceTripId",
+                    "feed",
+                    "routeId",
+                    "category",
+                    "mode",
+                    "number",
+                    "lineName",
+                    "routeColor",
+                    "routeTextColor",
+                    "journeyNumber",
+                    "origin",
+                    "destination",
+                    "operator",
+                    "dataSource"
                 ]
             }
         },

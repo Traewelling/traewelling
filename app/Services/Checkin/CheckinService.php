@@ -259,37 +259,57 @@ class CheckinService
         }
     }
 
+    /**
+     * @deprecated use changeStopovers() instead
+     */
     public function changeDestination(
         Checkin $checkin,
         Stopover $newDestinationStopover
     ): PointReason {
-        if ($newDestinationStopover->arrival_planned->isBefore($checkin->originStopover->arrival_planned)
-            || $newDestinationStopover->is($checkin->originStopover)
-            || !$checkin->trip->stopovers->contains('id', $newDestinationStopover->id)
+        $pointReason = $this->changeStopovers($checkin, $checkin->originStopover, $newDestinationStopover);
+
+        StatusUpdateEvent::dispatch($checkin->status);
+
+        return $pointReason;
+    }
+
+    /**
+     * @throws InvalidArgumentException
+     */
+    public function changeStopovers(Checkin $checkin, Stopover $origin, Stopover $destination): PointReason
+    {
+        $departurePlanned = $origin->departure_planned ?? $origin->arrival_planned;
+        $arrivalPlanned = $destination->arrival_planned ?? $destination->departure_planned;
+
+        if ($origin->is($destination)
+            || $departurePlanned === null
+            || $arrivalPlanned === null
+            || $arrivalPlanned->isBefore($departurePlanned)
+            || !$checkin->trip->stopovers->contains('id', $origin->id)
+            || !$checkin->trip->stopovers->contains('id', $destination->id)
         ) {
             throw new InvalidArgumentException();
         }
 
-        $newDistance = new LocationController($checkin->trip, $checkin->originStopover, $newDestinationStopover)
-            ->calculateDistance();
+        $distance = new LocationController($checkin->trip, $origin, $destination)->calculateDistance();
 
         $pointsResource = PointsCalculationController::calculatePoints(
-            distanceInMeter: $newDistance,
+            distanceInMeter: $distance,
             hafasTravelType: $checkin->trip->category,
-            departure: $checkin->originStopover->departure,
-            arrival: $newDestinationStopover->arrival,
+            departure: $origin->departure ?? $departurePlanned,
+            arrival: $destination->arrival ?? $arrivalPlanned,
             tripSource: $checkin->trip->source
         );
 
         $checkin->update([
-            'arrival' => $newDestinationStopover->arrival_planned,
-            'destination_stopover_id' => $newDestinationStopover->id,
-            'distance' => $newDistance,
+            'departure' => $departurePlanned,
+            'arrival' => $arrivalPlanned,
+            'origin_stopover_id' => $origin->id,
+            'destination_stopover_id' => $destination->id,
+            'distance' => $distance,
             'points' => $pointsResource->points,
         ]);
         $checkin->refresh();
-
-        StatusUpdateEvent::dispatch($checkin->status);
 
         return $pointsResource->reason;
     }

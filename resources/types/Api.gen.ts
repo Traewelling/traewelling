@@ -772,6 +772,49 @@ export interface Polyline {
   };
 }
 
+export interface StatusUpdateBodyV2 {
+  /**
+   * Status text
+   * @maxLength 280
+   * @example "Wow. This train is extremely crowded!"
+   */
+  body: string | null;
+  /** What type of travel (0=private, 1=business, 2=commute) did the user specify? */
+  business: Business;
+  /** What type of visibility (0=public, 1=unlisted, 2=followers, 3=private, 4=authenticated, 5=trusted) did the user specify? */
+  visibility: StatusVisibility;
+  /**
+   * UUID of the event, or null
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  eventId: string | null;
+  /**
+   * UUID of the origin stopover on the trip of the status
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  originStopoverId: string;
+  /**
+   * UUID of the destination stopover on the trip of the status
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  destinationStopoverId: string;
+  /**
+   * Manual departure time set by the user
+   * @format date-time
+   * @example "2020-01-01T12:00:00+01:00"
+   */
+  manualDeparture: string | null;
+  /**
+   * Manual arrival time set by the user
+   * @format date-time
+   * @example "2020-01-01T13:00:00+01:00"
+   */
+  manualArrival: string | null;
+}
+
 /**
  * CheckinRequestBody
  * Fields for creating a transit checkin
@@ -2109,6 +2152,7 @@ export interface StatusResource {
    * TODO: This resource is deprecated. It mixes a checkin with the data of its trip and therefore
    *       represents no model at all. Future API versions should return proper model resources
    *       (CheckinResource, TripResource, ...) instead of this wild mix.
+   *       -> finally fixed with v2 after thousand years, haha
    */
   checkin: TransportResource;
   event: EventResource | null;
@@ -2442,6 +2486,7 @@ export interface TokenResource {
  * TODO: This resource is deprecated. It mixes a checkin with the data of its trip and therefore
  *       represents no model at all. Future API versions should return proper model resources
  *       (CheckinResource, TripResource, ...) instead of this wild mix.
+ *       -> finally fixed with v2 after thousand years, haha
  */
 export interface TransportResource {
   /** @example "4711" */
@@ -2877,6 +2922,69 @@ export interface WebhookStatsResource {
   byResponseCode: WebhookResponseCodeStatsDto[];
 }
 
+export interface EventResourceV2 {
+  /**
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  id: string;
+  /** @example "InnoTrans 2026" */
+  name: string;
+  /** @example "innotrans_2026" */
+  slug: string;
+  /** @example "InnoTrans2026" */
+  hashtag: string | null;
+  /** @example "Messe Berlin GmbH" */
+  host: string | null;
+  /** @example "https://www.innotrans.com" */
+  url: string | null;
+  /**
+   * @format date-time
+   * @example "2026-09-22T00:00:00+02:00"
+   */
+  begin: string;
+  /**
+   * @format date-time
+   * @example "2026-09-25T23:59:59+02:00"
+   */
+  end: string;
+  /** @example false */
+  isPride: boolean;
+  station: StationResourceV2 | null;
+  /** @example 12345 */
+  totalDistance: number;
+  /** @example 12345 */
+  totalDuration: number;
+}
+
+export interface LightUserResourceV2 {
+  /**
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  id: string;
+  /** @example "Gertrud" */
+  displayName: string;
+  /** @example "Gertrud123" */
+  username: string;
+  /** @example "https://traewelling.de/@Gertrud123/picture" */
+  profilePicture: string;
+}
+
+export interface MentionResourceV2 {
+  user: LightUserResourceV2;
+  /**
+   * Position of the mention in the text, in Unicode code points
+   * @example 6
+   */
+  offset: number;
+  /**
+   * Length of the mention in the text, in Unicode code points
+   * @example 11
+   */
+  length: number;
+}
+
 export interface OperatorResourceV2 {
   /** @example "operator" */
   type: string;
@@ -2888,6 +2996,211 @@ export interface OperatorResourceV2 {
   /** @example "DB Regio AG Nord" */
   name: string;
   identifiers: OperatorIdentifierResource[];
+}
+
+export interface StationResourceV2 {
+  /**
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  id: string;
+  /** @example "Karlsruhe Hbf" */
+  name: string;
+  /** @example 48.993207 */
+  latitude: number;
+  /** @example 8.400977 */
+  longitude: number;
+  /** @example 60 */
+  timeOffset: number | null;
+  areas: AreaResource[] | null;
+  identifiers: StationIdentifierResource[] | null;
+  /** @format date-time */
+  createdAt: string | null;
+}
+
+export interface StatusResourceV2 {
+  /**
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  id: string;
+  /** Null if the text is empty or hidden by the moderation team. */
+  body: {
+    /**
+     * User defined status text
+     * @example "Hello @Gertrud123!"
+     */
+    text: string;
+    mentions: MentionResourceV2[];
+  } | null;
+  /** What type of travel (0=private, 1=business, 2=commute) did the user specify? */
+  business: Business;
+  /** What type of visibility (0=public, 1=unlisted, 2=followers, 3=private, 4=authenticated, 5=trusted) did the user specify? */
+  visibility: StatusVisibility;
+  likes: {
+    /**
+     * How many people have liked this status
+     * @example 12
+     */
+    count: number;
+    /**
+     * Did the currently authenticated user like this status?
+     * @example true
+     */
+    liked: boolean;
+    /**
+     * Do the author of this status and the currently authenticated user allow liking of statuses? Only show the like UI if set to true
+     * @example true
+     */
+    likable: boolean;
+  };
+  trip: TripResourceV2;
+  origin: StopoverResourceV2;
+  destination: StopoverResourceV2;
+  /**
+   * Distance in meters
+   * @example 10000
+   */
+  distance: number;
+  /**
+   * Duration in minutes
+   * @example 30
+   */
+  duration: number;
+  /** @example 37 */
+  points: number;
+  /**
+   * @format date-time
+   * @example "2022-07-17T13:37:00+02:00"
+   */
+  manualDeparture: string | null;
+  /**
+   * @format date-time
+   * @example "2022-07-17T13:37:00+02:00"
+   */
+  manualArrival: string | null;
+  client: ClientResource | null;
+  event: EventResourceV2 | null;
+  user: LightUserResourceV2;
+  createdBy: LightUserResourceV2 | null;
+  tags: StatusTagResource[];
+  ticket: TicketResource | null;
+  /** Moderation of this status. Only set for the status owner. */
+  moderation: {
+    /** A note left by the moderation team, e.g. a warning or hint explaining why this status was moderated. */
+    notes: string | null;
+    /** Whether the visibility is locked by an admin and cannot be changed by the owner. */
+    lockVisibility: boolean;
+    /** Whether the status body is hidden from other users by an admin. */
+    hideBody: boolean;
+  } | null;
+  /**
+   * creation date of this status
+   * @format date-time
+   * @example "2022-07-17T13:37:00+02:00"
+   */
+  createdAt: string;
+}
+
+export interface StopoverEventV2 {
+  time: {
+    /**
+     * according to timetable records
+     * @format date-time
+     * @example "2022-07-17T13:37:00+02:00"
+     */
+    planned: string | null;
+    /**
+     * according to live data
+     * @format date-time
+     * @example "2022-07-17T13:39:00+02:00"
+     */
+    real: string | null;
+  };
+  platform: {
+    /**
+     * according to timetable records
+     * @example "5"
+     */
+    planned: string | null;
+    /**
+     * according to live data
+     * @example "5 A-F"
+     */
+    real: string | null;
+  };
+}
+
+export interface StopoverResourceV2 {
+  /**
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  id: string;
+  station: StationResourceV2;
+  /**
+   * latitude of the stop point (e.g. platform) served by the trip
+   * @example 48.993115
+   */
+  latitude: number | null;
+  /**
+   * longitude of the stop point (e.g. platform) served by the trip
+   * @example 8.400761
+   */
+  longitude: number | null;
+  arrival: StopoverEventV2;
+  departure: StopoverEventV2;
+  /**
+   * is this stopover cancelled?
+   * @example false
+   */
+  cancelled: boolean;
+}
+
+export interface TripResourceV2 {
+  /**
+   * @format uuid
+   * @example "00000000-0000-0000-0000-000000000000"
+   */
+  id: string;
+  /**
+   * Identifier of the trip at its source
+   * @example "20260101_12:00_de-DELFI_12345"
+   */
+  sourceTripId: string;
+  /**
+   * Transitous feed of the trip, if available
+   * @example "de-DELFI"
+   */
+  feed: string | null;
+  /**
+   * GTFS route_id of the trip within its feed, if available
+   * @example "de:nvbw:90T44_:_100"
+   */
+  routeId: string | null;
+  /** Category of transport. */
+  category: HafasTravelType;
+  mode: MotisCategory | null;
+  /** @example "4-a6s8-8" */
+  number: string;
+  /** @example "S 1" */
+  lineName: string;
+  /**
+   * Hex color code of the route, if available
+   * @example "FFEE00"
+   */
+  routeColor: string | null;
+  /**
+   * Hex color code of the route text, if available
+   * @example "FFFFFF"
+   */
+  routeTextColor: string | null;
+  /** @example 85639 */
+  journeyNumber: number | null;
+  origin: StationResourceV2;
+  destination: StationResourceV2;
+  operator: OperatorResourceV2 | null;
+  dataSource: DataSourceResource | null;
 }
 
 export type QueryParamsType = Record<string | number, any>;
@@ -7861,6 +8174,66 @@ export class Api<
         path: `/v1/statuses/${statusIds}/tags`,
         method: "GET",
         secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Status
+     * @name GetStatusV2
+     * @summary Get a status
+     * @request GET:/v2/statuses/{uuid}
+     * @secure
+     */
+    getStatusV2: (
+      uuid: string,
+      query?: {
+        /** Include the identifiers of the stations of origin and destination */
+        withIdentifiers?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StatusResourceV2;
+        },
+        void
+      >({
+        path: `/v2/statuses/${uuid}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Status
+     * @name UpdateStatusV2
+     * @summary Update a status
+     * @request PUT:/v2/statuses/{uuid}
+     * @secure
+     */
+    updateStatusV2: (
+      uuid: string,
+      data: StatusUpdateBodyV2,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StatusResourceV2;
+        },
+        void
+      >({
+        path: `/v2/statuses/${uuid}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

@@ -6,6 +6,9 @@ use App\Models\Event;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
+/**
+ * @deprecated use v2\EventResource instead
+ */
 #[OA\Schema(
     title: 'Event',
     required: ['id', 'uuid', 'name', 'slug', 'hashtag', 'host', 'url', 'begin', 'end', 'station', 'isPride', 'totalDuration', 'totalDistance'],
@@ -24,6 +27,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'totalDistance', type: 'integer', example: 12345),
         new OA\Property(property: 'totalDuration', type: 'integer', example: 12345),
     ],
+    deprecated: false,
 )]
 class EventResource extends JsonResource
 {

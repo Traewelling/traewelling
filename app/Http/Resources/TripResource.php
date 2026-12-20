@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
+/**
+ * @deprecated use v2\TripResource instead
+ */
 #[OA\Schema(
     title: 'TripResource',
     required: ['id', 'uuid', 'tripId', 'category', 'mode', 'number', 'lineName', 'journeyNumber', 'origin', 'destination', 'operator', 'stopovers', 'checkinCount', 'dataSource'],
@@ -39,6 +42,7 @@ use OpenApi\Attributes as OA;
             nullable: true,
         ),
     ],
+    deprecated: false,
 )]
 class TripResource extends JsonResource
 {

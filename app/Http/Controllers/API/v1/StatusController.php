@@ -397,7 +397,8 @@ class StatusController extends Controller
             ->orderByDesc('train_checkins.departure');
 
         if (isset($validated['body'])) {
-            $query->where('body', 'like', '%' . $validated['body'] . '%');
+            $query->where('body', 'like', '%' . $validated['body'] . '%')
+                ->where(fn ($q) => $q->where('statuses.hide_body', false)->orWhere('statuses.user_id', $user->id));
         }
 
         $hasOriginFilter = isset($validated['origin_text']) || isset($validated['origin_id']);

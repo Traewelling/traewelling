@@ -44,6 +44,11 @@ These endpoints also accept UUIDs in the request body:
 - `PUT /api/v1/status/{id}`: `eventId`
 - `POST /api/v1/reports`: `subjectId`
 
+New endpoints `GET /api/v2/statuses/{uuid}` and `PUT /api/v2/statuses/{uuid}`.
+`GET /api/v1/status/{id}` and `PUT /api/v1/status/{id}` are not deprecated yet, because not all other endpoints and
+dependencies fully support UUIDs.
+We still recommend switching to v2.
+
 ---
 
 # 2026-12-17

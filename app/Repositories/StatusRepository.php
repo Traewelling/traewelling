@@ -13,6 +13,37 @@ class StatusRepository
     /**
      * @throws ModelNotFoundException
      */
+    public function getByUuid(string $uuid, bool $withStationIdentifiers = false): Status
+    {
+        return Status::where('uuid', $uuid)
+            ->with([
+                'event.station',
+                'mentions.mentioned',
+                'client',
+                'user',
+                'createdByUser',
+                'tags',
+                'ticket',
+                'checkin.originStopover.station',
+                'checkin.originStopover.stationIdentifier',
+                'checkin.destinationStopover.station',
+                'checkin.destinationStopover.stationIdentifier',
+                'checkin.trip.originStation',
+                'checkin.trip.destinationStation',
+                'checkin.trip.operator',
+                'checkin.trip.motisSourceLicense',
+            ])
+            ->when($withStationIdentifiers, fn ($query) => $query->with([
+                'checkin.originStopover.station.stationIdentifiers',
+                'checkin.destinationStopover.station.stationIdentifiers',
+            ]))
+            ->withCount('likes')
+            ->firstOrFail();
+    }
+
+    /**
+     * @throws ModelNotFoundException
+     */
     public function getByIdOrUuid(int|string $identifier): Status
     {
         $identifier = (string) $identifier;

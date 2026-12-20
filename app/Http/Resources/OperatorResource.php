@@ -8,6 +8,9 @@ use App\Models\Operator;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
+/**
+ * @deprecated use v2\OperatorResource instead
+ */
 #[OA\Schema(
     schema: 'OperatorResource',
     required: ['type', 'id', 'uuid', 'name', 'identifiers'],
@@ -28,6 +31,7 @@ use OpenApi\Attributes as OA;
             items: new OA\Items(ref: OperatorIdentifierResource::class),
         ),
     ],
+    deprecated: false,
 )]
 class OperatorResource extends JsonResource
 {
