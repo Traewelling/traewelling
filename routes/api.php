@@ -89,9 +89,9 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
             Route::get('dashboard/future', [StatusController::class, 'getFutureCheckins']);
         });
         Route::group(['middleware' => ['scope:write-statuses']], static function () {
-            Route::delete('status/{id}', [StatusController::class, 'destroy'])->whereNumber('id');
+            Route::delete('status/{id}', [StatusController::class, 'destroy']);
             Route::put('status/{id}', [StatusController::class, 'update']);
-            Route::put('statuses/{id}/tickets', [StatusController::class, 'assignTicket'])->whereNumber('id');
+            Route::put('statuses/{id}/tickets', [StatusController::class, 'assignTicket']);
             Route::post('status/{statusId}/tags', [StatusTagController::class, 'store']);
             Route::put('status/{statusId}/tags/{tagKey}', [StatusTagController::class, 'update']);
             Route::delete('status/{statusId}/tags/{tagKey}', [StatusTagController::class, 'destroy']);
@@ -304,7 +304,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
             Route::get('status/{id}/likes', [LikesController::class, 'show']);
             Route::post('trips', [TripController::class, 'createTrip'])->middleware('scope:write-statuses');
             Route::post('trips/route-preview', [TripController::class, 'routePreview'])->middleware('scope:write-statuses');
-            Route::get('trips/{id}/statuses', [TripController::class, 'statuses'])->whereNumber('id');
+            Route::get('trips/{id}/statuses', [TripController::class, 'statuses']);
             Route::get('trips', [TripController::class, 'index'])->middleware('scope:read-statuses');
             Route::get('trips/{tripUuid}', [TripController::class, 'show'])
                 ->whereUuid('tripUuid')->middleware('scope:write-statuses');

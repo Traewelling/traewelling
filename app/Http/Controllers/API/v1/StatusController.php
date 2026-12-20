@@ -18,6 +18,8 @@ use App\Models\Ticket;
 use App\Models\Trip;
 use App\Repositories\CheckinRepository;
 use App\Repositories\EventRepository;
+use App\Repositories\StatusRepository;
+use App\Repositories\TripRepository;
 use App\Rules\ExistsByIdOrUuid;
 use App\Services\Checkin\CheckinService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -497,7 +499,7 @@ class StatusController extends Controller
     }
 
     #[OA\Delete(
-        path: '/v1/status/{id}',
+        path: '/v1/status/{uuid}',
         operationId: 'destroySingleStatus',
         description: 'Deletes a single status Object, if user is authorized to',
         summary: 'Destroy a status',
@@ -505,11 +507,12 @@ class StatusController extends Controller
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
-                name: 'id',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -522,10 +525,10 @@ class StatusController extends Controller
             ),
         ],
     )]
-    public function destroy(int $statusId): JsonResponse
+    public function destroy(string $statusId, StatusRepository $statusRepository): JsonResponse
     {
         try {
-            StatusBackend::DeleteStatus(Auth::user(), $statusId);
+            StatusBackend::DeleteStatus(Auth::user(), $statusRepository->getByIdOrUuid($statusId)->id);
 
             return response()->json(null, 204);
         } catch (AuthorizationException) {
@@ -539,7 +542,7 @@ class StatusController extends Controller
      * @throws ValidationException
      */
     #[OA\Put(
-        path: '/v1/status/{id}',
+        path: '/v1/status/{uuid}',
         operationId: 'updateSingleStatus',
         description: 'Updates a single status Object, if user is authorized to',
         summary: 'Update a status',
@@ -551,11 +554,12 @@ class StatusController extends Controller
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
-                name: 'id',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -575,7 +579,7 @@ class StatusController extends Controller
             ),
         ],
     )]
-    public function update(Request $request, int $statusId): JsonResponse
+    public function update(Request $request, string $statusId, StatusRepository $statusRepository): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             // Just changing of metadata
@@ -599,7 +603,7 @@ class StatusController extends Controller
         $validated = $validator->validate();
 
         try {
-            $status = Status::findOrFail($statusId);
+            $status = $statusRepository->getByIdOrUuid($statusId);
             $this->authorize('update', $status);
 
             // Check for disallowed status visibility changes
@@ -703,7 +707,7 @@ class StatusController extends Controller
     }
 
     #[OA\Put(
-        path: '/v1/statuses/{id}/tickets',
+        path: '/v1/statuses/{uuid}/tickets',
         operationId: 'assignTicketToStatus',
         description: 'Assign or remove a ticket from a status. Only the status owner can perform this action.',
         summary: 'Assign or remove a ticket from a status',
@@ -715,11 +719,12 @@ class StatusController extends Controller
         tags: ['Tickets'],
         parameters: [
             new OA\Parameter(
-                name: 'id',
-                description: 'Status-ID',
+                name: 'uuid',
+                description: 'UUID of the status. The legacy ID is still accepted.',
                 in: 'path',
-                schema: new OA\Schema(type: 'integer'),
-                example: 1337,
+                required: true,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -734,9 +739,13 @@ class StatusController extends Controller
             new OA\Response(response: 404, description: 'Status or ticket not found'),
         ],
     )]
-    public function assignTicket(Request $request, int $id): JsonResponse
+    public function assignTicket(Request $request, string $id, StatusRepository $statusRepository): JsonResponse
     {
-        $status = Status::find($id);
+        try {
+            $status = $statusRepository->getByIdOrUuid($id);
+        } catch (ModelNotFoundException) {
+            $status = null;
+        }
         if ($status === null || $status->user_id !== auth()->id()) {
             return $this->sendError('Status not found.', 404);
         }
@@ -841,7 +850,7 @@ class StatusController extends Controller
     }
 
     #[OA\Get(
-        path: '/v1/stopovers/{ids}',
+        path: '/v1/stopovers/{uuids}',
         operationId: 'getStopOvers',
         description: 'Returns all underway-stops for stations',
         summary: '[Auth optional] Get stopovers for statuses',
@@ -849,11 +858,12 @@ class StatusController extends Controller
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
-                name: 'ids',
-                description: 'comma seperated trip IDs',
+                name: 'uuids',
+                description: 'Comma separated UUIDs of trips. Legacy IDs are still accepted.',
                 in: 'path',
+                required: true,
                 schema: new OA\Schema(type: 'string'),
-                example: '1,2',
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -868,7 +878,7 @@ class StatusController extends Controller
                             properties: [
                                 new OA\Property(
                                     property: '1',
-                                    description: 'Array of stopovers. Key describes trip id',
+                                    description: 'Array of stopovers. The key is the UUID or ID of the trip as requested.',
                                     type: 'array',
                                     items: new OA\Items(ref: '#/components/schemas/StopoverResource'),
                                 ),
@@ -883,12 +893,12 @@ class StatusController extends Controller
             new OA\Response(response: 403, description: 'User not authorized to access this status'),
         ],
     )]
-    public function getStopovers(string $parameters): JsonResponse
+    public function getStopovers(string $parameters, TripRepository $tripRepository): JsonResponse
     {
-        $tripIds = array_unique(explode(',', $parameters, 50));
-        $trips = Trip::with(['stopovers.station', 'stopovers.stationIdentifier'])->whereIn('id', $tripIds)->get()->mapWithKeys(function ($trip) {
-            return [$trip->id => StopoverResource::collection($trip->stopovers)];
-        });
+        $identifiers = array_unique(explode(',', $parameters, 50));
+        $trips = $tripRepository->getManyByIdOrUuidWithStopovers($identifiers)->mapWithKeys(fn (Trip $trip) => [
+            (in_array($trip->uuid, $identifiers, true) ? $trip->uuid : $trip->id) => StopoverResource::collection($trip->stopovers),
+        ]);
 
         return $this->sendResponse($trips);
     }

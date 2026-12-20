@@ -5232,17 +5232,17 @@ export class Api<
      * @tags Likes
      * @name GetLikesForStatus
      * @summary [Auth optional] Get likes for status
-     * @request GET:/v1/status/{id}/likes
+     * @request GET:/v1/status/{uuid}/likes
      * @secure
      */
-    getLikesForStatus: (id: number, params: RequestParams = {}) =>
+    getLikesForStatus: (uuid: string | number, params: RequestParams = {}) =>
       this.request<
         {
           data: UserResource[];
         },
         void
       >({
-        path: `/v1/status/${id}/likes`,
+        path: `/v1/status/${uuid}/likes`,
         method: "GET",
         secure: true,
         format: "json",
@@ -5255,17 +5255,17 @@ export class Api<
      * @tags Likes
      * @name AddLikeToStatus
      * @summary Add like to status
-     * @request POST:/v1/status/{id}/like
+     * @request POST:/v1/status/{uuid}/like
      * @secure
      */
-    addLikeToStatus: (id: number, params: RequestParams = {}) =>
+    addLikeToStatus: (uuid: string | number, params: RequestParams = {}) =>
       this.request<
         {
           data: LikeResponse;
         },
         void
       >({
-        path: `/v1/status/${id}/like`,
+        path: `/v1/status/${uuid}/like`,
         method: "POST",
         secure: true,
         format: "json",
@@ -5278,17 +5278,17 @@ export class Api<
      * @tags Likes
      * @name RemoveLikeFromStatus
      * @summary Remove like from status
-     * @request DELETE:/v1/status/{id}/like
+     * @request DELETE:/v1/status/{uuid}/like
      * @secure
      */
-    removeLikeFromStatus: (id: number, params: RequestParams = {}) =>
+    removeLikeFromStatus: (uuid: string | number, params: RequestParams = {}) =>
       this.request<
         {
           data: LikeResponse;
         },
         void
       >({
-        path: `/v1/status/${id}/like`,
+        path: `/v1/status/${uuid}/like`,
         method: "DELETE",
         secure: true,
         format: "json",
@@ -5403,12 +5403,12 @@ export class Api<
      * @tags Status
      * @name DestroySingleStatus
      * @summary Destroy a status
-     * @request DELETE:/v1/status/{id}
+     * @request DELETE:/v1/status/{uuid}
      * @secure
      */
-    destroySingleStatus: (id: number, params: RequestParams = {}) =>
+    destroySingleStatus: (uuid: string | number, params: RequestParams = {}) =>
       this.request<void, void>({
-        path: `/v1/status/${id}`,
+        path: `/v1/status/${uuid}`,
         method: "DELETE",
         secure: true,
         ...params,
@@ -5420,11 +5420,11 @@ export class Api<
      * @tags Status
      * @name UpdateSingleStatus
      * @summary Update a status
-     * @request PUT:/v1/status/{id}
+     * @request PUT:/v1/status/{uuid}
      * @secure
      */
     updateSingleStatus: (
-      id: number,
+      uuid: string | number,
       data: StatusUpdateBody,
       params: RequestParams = {},
     ) =>
@@ -5434,7 +5434,7 @@ export class Api<
         },
         void
       >({
-        path: `/v1/status/${id}`,
+        path: `/v1/status/${uuid}`,
         method: "PUT",
         body: data,
         secure: true,
@@ -5449,17 +5449,17 @@ export class Api<
      * @tags Status
      * @name GetTagsForStatus
      * @summary Show all tags for a status which are visible for the current user
-     * @request GET:/v1/status/{statusId}/tags
+     * @request GET:/v1/status/{uuid}/tags
      * @secure
      */
-    getTagsForStatus: (statusId: number, params: RequestParams = {}) =>
+    getTagsForStatus: (uuid: string | number, params: RequestParams = {}) =>
       this.request<
         {
           data: StatusTagResource[];
         },
         void
       >({
-        path: `/v1/status/${statusId}/tags`,
+        path: `/v1/status/${uuid}/tags`,
         method: "GET",
         secure: true,
         format: "json",
@@ -5472,11 +5472,11 @@ export class Api<
      * @tags Status
      * @name CreateSingleStatusTag
      * @summary Create a StatusTag
-     * @request POST:/v1/status/{statusId}/tags
+     * @request POST:/v1/status/{uuid}/tags
      * @secure
      */
     createSingleStatusTag: (
-      statusId: number,
+      uuid: string | number,
       data: StatusTagResource,
       params: RequestParams = {},
     ) =>
@@ -5486,7 +5486,7 @@ export class Api<
         },
         void
       >({
-        path: `/v1/status/${statusId}/tags`,
+        path: `/v1/status/${uuid}/tags`,
         method: "POST",
         body: data,
         secure: true,
@@ -5501,11 +5501,11 @@ export class Api<
      * @tags Status
      * @name UpdateSingleStatusTag
      * @summary Update a StatusTag
-     * @request PUT:/v1/status/{statusId}/tags/{tagKey}
+     * @request PUT:/v1/status/{uuid}/tags/{tagKey}
      * @secure
      */
     updateSingleStatusTag: (
-      statusId: number,
+      uuid: string | number,
       tagKey: string,
       data: StatusTagResource,
       params: RequestParams = {},
@@ -5516,7 +5516,7 @@ export class Api<
         },
         void
       >({
-        path: `/v1/status/${statusId}/tags/${tagKey}`,
+        path: `/v1/status/${uuid}/tags/${tagKey}`,
         method: "PUT",
         body: data,
         secure: true,
@@ -5531,11 +5531,11 @@ export class Api<
      * @tags Status
      * @name DestroySingleStatusTag
      * @summary Destroy a StatusTag
-     * @request DELETE:/v1/status/{statusId}/tags/{tagKey}
+     * @request DELETE:/v1/status/{uuid}/tags/{tagKey}
      * @secure
      */
     destroySingleStatusTag: (
-      statusId: number,
+      uuid: string | number,
       tagKey: string,
       params: RequestParams = {},
     ) =>
@@ -5546,7 +5546,7 @@ export class Api<
         },
         void
       >({
-        path: `/v1/status/${statusId}/tags/${tagKey}`,
+        path: `/v1/status/${uuid}/tags/${tagKey}`,
         method: "DELETE",
         secure: true,
         format: "json",
@@ -5919,8 +5919,11 @@ export class Api<
       data: {
         /** @example "Status" */
         subjectType: "Event" | "Status" | "Trip" | "User";
-        /** @example 1 */
-        subjectId: number;
+        /**
+         * UUID of the subject. The legacy ID is still accepted.
+         * @example "00000000-0000-0000-0000-000000000000"
+         */
+        subjectId: string | number;
         /** @example "inappropriate" */
         reason: "inappropriate" | "implausible" | "spam" | "illegal" | "other";
         /** @example "The status is inappropriate because..." */
@@ -7810,11 +7813,11 @@ export class Api<
      * @tags Tickets
      * @name AssignTicketToStatus
      * @summary Assign or remove a ticket from a status
-     * @request PUT:/v1/statuses/{id}/tickets
+     * @request PUT:/v1/statuses/{uuid}/tickets
      * @secure
      */
     assignTicketToStatus: (
-      id: number,
+      uuid: string | number,
       data: StatusAssignTicketBody,
       params: RequestParams = {},
     ) =>
@@ -7824,7 +7827,7 @@ export class Api<
         },
         void
       >({
-        path: `/v1/statuses/${id}/tickets`,
+        path: `/v1/statuses/${uuid}/tickets`,
         method: "PUT",
         body: data,
         secure: true,
@@ -7944,20 +7947,20 @@ export class Api<
      * @tags Status
      * @name GetStopOvers
      * @summary [Auth optional] Get stopovers for statuses
-     * @request GET:/v1/stopovers/{ids}
+     * @request GET:/v1/stopovers/{uuids}
      * @secure
      */
-    getStopOvers: (ids: string, params: RequestParams = {}) =>
+    getStopOvers: (uuids: string, params: RequestParams = {}) =>
       this.request<
         {
           data: {
-            /** Array of stopovers. Key describes trip id */
+            /** Array of stopovers. The key is the UUID or ID of the trip as requested. */
             "1"?: StopoverResource[];
           };
         },
         void
       >({
-        path: `/v1/stopovers/${ids}`,
+        path: `/v1/stopovers/${uuids}`,
         method: "GET",
         secure: true,
         format: "json",
@@ -8365,17 +8368,17 @@ export class Api<
      * @tags Trips
      * @name GetTripStatuses
      * @summary [Auth optional] Get statuses for a trip
-     * @request GET:/v1/trips/{id}/statuses
+     * @request GET:/v1/trips/{uuid}/statuses
      * @secure
      */
-    getTripStatuses: (id: number, params: RequestParams = {}) =>
+    getTripStatuses: (uuid: string | number, params: RequestParams = {}) =>
       this.request<
         {
           data: StatusResource[];
         },
         void
       >({
-        path: `/v1/trips/${id}/statuses`,
+        path: `/v1/trips/${uuid}/statuses`,
         method: "GET",
         secure: true,
         format: "json",

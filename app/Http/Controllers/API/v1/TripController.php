@@ -17,6 +17,7 @@ use App\Models\Checkin;
 use App\Models\Operator;
 use App\Models\Station;
 use App\Models\Trip;
+use App\Repositories\TripRepository;
 use App\Services\Trip\RoutePreviewService;
 use App\Services\Trip\TripCopyService;
 use App\Services\Trip\TripEditService;
@@ -33,7 +34,7 @@ use OpenApi\Attributes as OA;
 class TripController extends Controller
 {
     #[OA\Get(
-        path: '/v1/trips/{id}/statuses',
+        path: '/v1/trips/{uuid}/statuses',
         operationId: 'getTripStatuses',
         description: 'Returns all statuses visible to the (un)authenticated user for a given trip',
         summary: '[Auth optional] Get statuses for a trip',
@@ -41,12 +42,12 @@ class TripController extends Controller
         tags: ['Trips'],
         parameters: [
             new OA\Parameter(
-                name: 'id',
-                description: 'Internal trip ID (available as checkin.trip in the status response)',
+                name: 'uuid',
+                description: 'UUID of the trip (available as checkin.tripUuid in the status response). The legacy ID is still accepted.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
-                example: 4711,
+                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                example: '00000000-0000-0000-0000-000000000000',
             ),
         ],
         responses: [
@@ -67,9 +68,9 @@ class TripController extends Controller
             new OA\Response(response: 404, description: 'Trip not found'),
         ],
     )]
-    public function statuses(int $id): AnonymousResourceCollection|JsonResponse
+    public function statuses(string $id, TripRepository $tripRepository): AnonymousResourceCollection|JsonResponse
     {
-        $trip = Trip::find($id);
+        $trip = $tripRepository->getByIdOrUuid($id);
 
         if ($trip === null) {
             return response()->json(['message' => 'Trip not found'], 404);

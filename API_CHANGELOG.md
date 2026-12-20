@@ -23,7 +23,26 @@ Check back here regularly to stay ahead of removals.
 
 `EventResource` and `EventDetailsResource` now contain `uuid`.
 
-`POST /api/v1/trains/checkin` and `PUT /api/v1/status/{id}` also accept the UUID of the event in `eventId`.
+These endpoints also accept UUIDs in the path:
+
+- `PUT /api/v1/status/{id}`
+- `DELETE /api/v1/status/{id}`
+- `GET /api/v1/status/{id}/likes`
+- `POST /api/v1/status/{id}/like`
+- `DELETE /api/v1/status/{id}/like`
+- `GET /api/v1/status/{id}/tags`
+- `POST /api/v1/status/{id}/tags`
+- `PUT /api/v1/status/{id}/tags/{tagKey}`
+- `DELETE /api/v1/status/{id}/tags/{tagKey}`
+- `PUT /api/v1/statuses/{id}/tickets`
+- `GET /api/v1/trips/{id}/statuses`
+- `GET /api/v1/stopovers/{ids}`, the response uses the requested values as keys
+
+These endpoints also accept UUIDs in the request body:
+
+- `POST /api/v1/trains/checkin`: `eventId`
+- `PUT /api/v1/status/{id}`: `eventId`
+- `POST /api/v1/reports`: `subjectId`
 
 ---
 

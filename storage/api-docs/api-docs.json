@@ -3486,7 +3486,7 @@
                 ]
             }
         },
-        "/v1/status/{id}/likes": {
+        "/v1/status/{uuid}/likes": {
             "get": {
                 "tags": [
                     "Likes"
@@ -3496,14 +3496,22 @@
                 "operationId": "getLikesForStatus",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
@@ -3550,7 +3558,7 @@
                 ]
             }
         },
-        "/v1/status/{id}/like": {
+        "/v1/status/{uuid}/like": {
             "post": {
                 "tags": [
                     "Likes"
@@ -3560,14 +3568,22 @@
                 "operationId": "addLikeToStatus",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
@@ -3625,14 +3641,22 @@
                 "operationId": "removeLikeFromStatus",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
@@ -4302,8 +4326,17 @@
                                         "example": "Status"
                                     },
                                     "subjectId": {
-                                        "type": "integer",
-                                        "example": 1
+                                        "description": "UUID of the subject. The legacy ID is still accepted.",
+                                        "oneOf": [
+                                            {
+                                                "type": "string",
+                                                "format": "uuid"
+                                            },
+                                            {
+                                                "type": "integer"
+                                            }
+                                        ],
+                                        "example": "00000000-0000-0000-0000-000000000000"
                                     },
                                     "reason": {
                                         "type": "string",
@@ -4338,6 +4371,9 @@
                     },
                     "401": {
                         "description": "The user is not authenticated."
+                    },
+                    "404": {
+                        "description": "No subject with this UUID."
                     },
                     "422": {
                         "description": "The given data was invalid."
@@ -8299,7 +8335,9 @@
                         "token": []
                     }
                 ]
-            },
+            }
+        },
+        "/v1/status/{uuid}": {
             "delete": {
                 "tags": [
                     "Status"
@@ -8309,14 +8347,22 @@
                 "operationId": "destroySingleStatus",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
@@ -8353,14 +8399,22 @@
                 "operationId": "updateSingleStatus",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "requestBody": {
@@ -8414,7 +8468,7 @@
                 ]
             }
         },
-        "/v1/statuses/{id}/tickets": {
+        "/v1/statuses/{uuid}/tickets": {
             "put": {
                 "tags": [
                     "Tickets"
@@ -8424,14 +8478,22 @@
                 "operationId": "assignTicketToStatus",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "requestBody": {
@@ -8551,7 +8613,7 @@
                 ]
             }
         },
-        "/v1/stopovers/{ids}": {
+        "/v1/stopovers/{uuids}": {
             "get": {
                 "tags": [
                     "Status"
@@ -8561,14 +8623,14 @@
                 "operationId": "getStopOvers",
                 "parameters": [
                     {
-                        "name": "ids",
+                        "name": "uuids",
                         "in": "path",
-                        "description": "comma seperated trip IDs",
+                        "description": "Comma separated UUIDs of trips. Legacy IDs are still accepted.",
                         "required": true,
                         "schema": {
                             "type": "string"
                         },
-                        "example": "1,2"
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
@@ -8584,7 +8646,7 @@
                                             "properties": {
                                                 "1": {
                                                     "type": "array",
-                                                    "description": "Array of stopovers. Key describes trip id",
+                                                    "description": "Array of stopovers. The key is the UUID or ID of the trip as requested.",
                                                     "items": {
                                                         "$ref": "#/components/schemas/StopoverResource"
                                                     }
@@ -8729,7 +8791,7 @@
                 ]
             }
         },
-        "/v1/status/{statusId}/tags": {
+        "/v1/status/{uuid}/tags": {
             "get": {
                 "tags": [
                     "Status"
@@ -8739,14 +8801,22 @@
                 "operationId": "getTagsForStatus",
                 "parameters": [
                     {
-                        "name": "statusId",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
@@ -8802,14 +8872,22 @@
                 "operationId": "createSingleStatusTag",
                 "parameters": [
                     {
-                        "name": "statusId",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "requestBody": {
@@ -8938,7 +9016,7 @@
                 ]
             }
         },
-        "/v1/status/{statusId}/tags/{tagKey}": {
+        "/v1/status/{uuid}/tags/{tagKey}": {
             "put": {
                 "tags": [
                     "Status"
@@ -8948,14 +9026,22 @@
                 "operationId": "updateSingleStatusTag",
                 "parameters": [
                     {
-                        "name": "statusId",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     },
                     {
                         "name": "tagKey",
@@ -9029,14 +9115,22 @@
                 "operationId": "destroySingleStatusTag",
                 "parameters": [
                     {
-                        "name": "statusId",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Status-ID",
+                        "description": "UUID of the status. The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 1337
+                        "example": "00000000-0000-0000-0000-000000000000"
                     },
                     {
                         "name": "tagKey",
@@ -10161,7 +10255,7 @@
                 ]
             }
         },
-        "/v1/trips/{id}/statuses": {
+        "/v1/trips/{uuid}/statuses": {
             "get": {
                 "tags": [
                     "Trips"
@@ -10171,14 +10265,22 @@
                 "operationId": "getTripStatuses",
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "uuid",
                         "in": "path",
-                        "description": "Internal trip ID (available as checkin.trip in the status response)",
+                        "description": "UUID of the trip (available as checkin.tripUuid in the status response). The legacy ID is still accepted.",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
                         },
-                        "example": 4711
+                        "example": "00000000-0000-0000-0000-000000000000"
                     }
                 ],
                 "responses": {
