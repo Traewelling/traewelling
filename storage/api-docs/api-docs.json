@@ -18598,10 +18598,6 @@
                             }
                         ]
                     },
-                    "number": {
-                        "type": "string",
-                        "example": "4-a6s8-8"
-                    },
                     "lineName": {
                         "type": "string",
                         "example": "S 1"
@@ -18665,7 +18661,6 @@
                     "routeId",
                     "category",
                     "mode",
-                    "number",
                     "lineName",
                     "routeColor",
                     "routeTextColor",

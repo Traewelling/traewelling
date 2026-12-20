@@ -3181,8 +3181,6 @@ export interface TripResourceV2 {
   /** Category of transport. */
   category: HafasTravelType;
   mode: MotisCategory | null;
-  /** @example "4-a6s8-8" */
-  number: string;
   /** @example "S 1" */
   lineName: string;
   /**
