@@ -50,7 +50,7 @@ const routes: Array<RouteRecordRaw> = [
         component: EventsForm,
     },
     {
-        path: '/admin/events/:id/edit',
+        path: '/admin/events/:uuid/edit',
         component: EventsForm,
     },
     {

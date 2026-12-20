@@ -73,7 +73,7 @@ class CheckinRequestHydrator
         $arrival = Carbon::parse($this->request->arrival);
         $travelReason = Business::tryFrom($this->request->business ?? Business::PRIVATE->value);
         $visibility = StatusVisibility::tryFrom($this->request->visibility ?? StatusVisibility::PUBLIC->value);
-        $event = isset($this->request->eventId) ? $this->eventRepository->getById($this->request->eventId) : null;
+        $event = isset($this->request->eventId) ? $this->eventRepository->getByIdOrUuid($this->request->eventId) : null;
         $trip = $this->tripRepository->getByIdentifier($this->request->tripId, $this->request->lineName);
         $origin = $this->getOriginStation();
         $destination = $this->getDestinationStation();

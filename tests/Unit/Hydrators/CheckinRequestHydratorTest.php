@@ -48,7 +48,7 @@ class CheckinRequestHydratorTest extends UnitTestCase
         $stationRepository->shouldReceive('getById')->with(4321)->andReturn($destination);
         $stationRepository->shouldReceive('getById')->with(1234)->andReturn($origin);
         $tripRepository->shouldReceive('getByIdentifier')->once();
-        $eventRepository->shouldReceive('getById')->never();
+        $eventRepository->shouldReceive('getByIdOrUuid')->never();
 
         $request = new CheckinRequest([
             'body' => 'Test',
@@ -105,7 +105,7 @@ class CheckinRequestHydratorTest extends UnitTestCase
         $stationRepository->shouldReceive('getById')->with(4321)->andReturn($destination);
         $stationRepository->shouldReceive('getById')->with(1234)->andReturn($origin);
         $tripRepository->shouldReceive('getByIdentifier')->once();
-        $eventRepository->shouldReceive('getById')->never();
+        $eventRepository->shouldReceive('getByIdOrUuid')->never();
 
         $request = new CheckinRequest([
             'business' => Business::PRIVATE->value,
@@ -159,7 +159,7 @@ class CheckinRequestHydratorTest extends UnitTestCase
         $stationRepository->shouldReceive('getByIdentifier')->with(4321, StationIdentifierType::DE_DB_IBNR)->andReturn($destination);
         $stationRepository->shouldReceive('getByIdentifier')->with(1234, StationIdentifierType::DE_DB_IBNR)->andReturn($origin);
         $tripRepository->shouldReceive('getByIdentifier')->once();
-        $eventRepository->shouldReceive('getById')->once()->with(123)->andReturn($event);
+        $eventRepository->shouldReceive('getByIdOrUuid')->once()->with(123)->andReturn($event);
 
         $request = new CheckinRequest([
             'business' => Business::PRIVATE->value,

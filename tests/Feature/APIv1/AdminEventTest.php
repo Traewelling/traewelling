@@ -108,6 +108,11 @@ class AdminEventTest extends ApiTestCase
             ->assertOk()
             ->assertJsonPath('data.id', $event->id)
             ->assertJsonPath('data.name', $event->name);
+
+        $this->getJson("/api/v1/admin/events/{$event->uuid}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $event->id)
+            ->assertJsonPath('data.uuid', $event->uuid);
     }
 
     public function test_show_returns_404_for_unknown_event(): void

@@ -14,7 +14,7 @@ const api = new Api({ baseUrl: window.location.origin + '/api' });
 const events = ref<EventAdminResource[]>([]);
 const loading = ref(true);
 const error = ref<string | null>(null);
-const deletingIds = ref<Set<number>>(new Set());
+const deletingUuids = ref<Set<string>>(new Set());
 const nextCursor = ref<string | null>(null);
 const prevCursor = ref<string | null>(null);
 const activeTab = ref<'future' | 'current' | 'past'>('current');
@@ -44,17 +44,17 @@ async function fetchEvents(cursor?: string): Promise<void> {
 async function deleteEvent(event: EventAdminResource): Promise<void> {
     if (!confirm(`Delete event "${event.name}"?`)) return;
 
-    const id = event.id!;
-    deletingIds.value = new Set([...deletingIds.value, id]);
+    const uuid = event.uuid;
+    deletingUuids.value = new Set([...deletingUuids.value, uuid]);
     try {
-        await api.admin.deleteAdminEvent(id);
+        await api.admin.deleteAdminEvent(uuid);
         await fetchEvents();
     } catch (e) {
         window.alert(`Delete failed: ${e instanceof Error ? e.message : 'Unknown error'}`);
     } finally {
-        const next = new Set(deletingIds.value);
-        next.delete(id);
-        deletingIds.value = next;
+        const next = new Set(deletingUuids.value);
+        next.delete(uuid);
+        deletingUuids.value = next;
     }
 }
 
@@ -153,18 +153,21 @@ onMounted(() => fetchEvents());
                             <td class="text-xs whitespace-nowrap">{{ event.checkin_end }}</td>
                             <td class="text-right">
                                 <div v-if="canEdit" class="flex gap-1 justify-end">
-                                    <router-link :to="`/admin/events/${event.id}/edit`" class="btn btn-xs btn-primary">
+                                    <router-link
+                                        :to="`/admin/events/${event.uuid}/edit`"
+                                        class="btn btn-xs btn-primary"
+                                    >
                                         <PencilLine class="w-3 h-3" />
                                         Edit
                                     </router-link>
                                     <button
                                         v-if="isAdmin"
                                         class="btn btn-xs btn-outline btn-error"
-                                        :disabled="deletingIds.has(event.id!)"
+                                        :disabled="deletingUuids.has(event.uuid)"
                                         @click="deleteEvent(event)"
                                     >
                                         <span
-                                            v-if="deletingIds.has(event.id!)"
+                                            v-if="deletingUuids.has(event.uuid)"
                                             class="loading loading-spinner loading-xs"
                                         />
                                         <Trash2 v-else class="w-3 h-3" />

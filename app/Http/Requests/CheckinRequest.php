@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enum\Business;
 use App\Enum\StationIdentifierType;
 use App\Enum\StatusVisibility;
+use App\Rules\ExistsByIdOrUuid;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 use OpenApi\Attributes as OA;
@@ -17,7 +18,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'body', type: 'string', example: 'Meine erste Fahrt nach Knuffingen!', nullable: true, maxLength: 280),
         new OA\Property(property: 'business', ref: Business::class),
         new OA\Property(property: 'visibility', ref: StatusVisibility::class),
-        new OA\Property(property: 'eventId', description: 'Id of an event the status should be connected to', type: 'integer', example: 1, nullable: true),
+        new OA\Property(property: 'eventId', description: 'UUID of an event the status should be connected to. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
         new OA\Property(property: 'toot', description: 'Should this status be posted to mastodon?', type: 'boolean', example: false, nullable: true),
         new OA\Property(property: 'chainPost', description: 'Should this status be posted to mastodon as a chained post?', type: 'boolean', example: false, nullable: true),
         new OA\Property(property: 'ibnr', description: 'If true, `start` and `destination` can be supplied as IBNR. Otherwise Träwelling-ID. Default: false.', type: 'boolean', example: true, nullable: true, deprecated: true),
@@ -39,7 +40,7 @@ use OpenApi\Attributes as OA;
  * @property string $body
  * @property string|null $business
  * @property string|null $visibility
- * @property int|null $eventId
+ * @property int|string|null $eventId
  * @property bool|null $toot
  * @property bool|null $chainPost
  * @property bool|null $ibnr
@@ -64,7 +65,7 @@ class CheckinRequest extends FormRequest
             'body' => ['nullable', 'max:280'],
             'business' => ['nullable', new Enum(Business::class)],
             'visibility' => ['nullable', new Enum(StatusVisibility::class)],
-            'eventId' => ['nullable', 'integer', 'exists:events,id'],
+            'eventId' => ['nullable', new ExistsByIdOrUuid('events')],
             'toot' => ['nullable', 'boolean'],
             'chainPost' => ['nullable', 'boolean'],
             'ibnr' => ['nullable', 'boolean'],

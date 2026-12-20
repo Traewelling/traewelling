@@ -85,6 +85,7 @@ class AdminEventSuggestionController extends Controller
                                     type: 'array',
                                     items: new OA\Items(properties: [
                                         new OA\Property(property: 'id', type: 'integer'),
+                                        new OA\Property(property: 'uuid', type: 'string', format: 'uuid'),
                                         new OA\Property(property: 'name', type: 'string'),
                                         new OA\Property(property: 'slug', type: 'string'),
                                         new OA\Property(property: 'checkin_start', type: 'string', format: 'date'),
@@ -109,6 +110,7 @@ class AdminEventSuggestionController extends Controller
         $parallelEvents = $this->eventRepository->findParallelEventsWithSimilarity($suggestion)
             ->map(fn (Event $event): array => [
                 'id' => $event->id,
+                'uuid' => $event->uuid,
                 'name' => $event->name,
                 'slug' => $event->slug,
                 'checkin_start' => $event->checkin_start->toDateString(),
