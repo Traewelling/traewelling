@@ -72,8 +72,8 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'distance', description: 'Distance in meters', type: 'integer', example: 10000),
         new OA\Property(property: 'duration', description: 'Duration in minutes', type: 'integer', example: 30),
         new OA\Property(property: 'points', type: 'integer', example: 37),
-        new OA\Property(property: 'manualDeparture', type: 'string', format: 'date-time', example: '2022-07-17T13:37:00+02:00', nullable: true),
-        new OA\Property(property: 'manualArrival', type: 'string', format: 'date-time', example: '2022-07-17T13:37:00+02:00', nullable: true),
+        new OA\Property(property: 'manualDeparture', type: 'string', format: 'date-time', example: '2022-07-17T11:37:00Z', nullable: true),
+        new OA\Property(property: 'manualArrival', type: 'string', format: 'date-time', example: '2022-07-17T12:07:00Z', nullable: true),
         new OA\Property(property: 'client', ref: ClientResource::class, nullable: true),
         new OA\Property(property: 'event', ref: EventResource::class, nullable: true),
         new OA\Property(property: 'user', ref: LightUserResource::class),
@@ -92,7 +92,7 @@ use OpenApi\Attributes as OA;
             type: 'object',
             nullable: true,
         ),
-        new OA\Property(property: 'createdAt', description: 'creation date of this status', type: 'string', format: 'date-time', example: '2022-07-17T13:37:00+02:00'),
+        new OA\Property(property: 'createdAt', description: 'creation date of this status', type: 'string', format: 'date-time', example: '2022-07-17T11:37:00Z'),
     ],
 )]
 class StatusResource extends JsonResource
@@ -126,8 +126,8 @@ class StatusResource extends JsonResource
             'distance' => (int) $checkin->distance,
             'duration' => (int) $checkin->duration,
             'points' => ($request->user()?->points_enabled ?? true) ? (int) $checkin->points : 0,
-            'manualDeparture' => $checkin->manual_departure?->toIso8601String(),
-            'manualArrival' => $checkin->manual_arrival?->toIso8601String(),
+            'manualDeparture' => $checkin->manual_departure?->toIso8601ZuluString(),
+            'manualArrival' => $checkin->manual_arrival?->toIso8601ZuluString(),
             'client' => new ClientResource($this->client),
             'event' => $this->event ? new EventResource($this->event) : null,
             'user' => new LightUserResource($this->user),
@@ -139,7 +139,7 @@ class StatusResource extends JsonResource
                 'lockVisibility' => (bool) $this->lock_visibility,
                 'hideBody' => (bool) $this->hide_body,
             ] : null,
-            'createdAt' => $this->created_at->toIso8601String(),
+            'createdAt' => $this->created_at->toIso8601ZuluString(),
         ];
     }
 }

@@ -21,7 +21,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'timeOffset', type: 'integer', example: 60, nullable: true),
         new OA\Property(property: 'areas', type: 'array', items: new OA\Items(ref: AreaResource::class), nullable: true),
         new OA\Property(property: 'identifiers', type: 'array', items: new OA\Items(ref: StationIdentifierResource::class), nullable: true),
-        new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', nullable: true),
+        new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2022-07-17T11:37:00Z', nullable: true),
     ],
 )]
 class StationResource extends JsonResource
@@ -37,7 +37,7 @@ class StationResource extends JsonResource
             'timeOffset' => $this->time_offset, // TODO: still required? (@Levin???)
             'areas' => $this->relationLoaded('areas') ? AreaResource::collection($this->areas) : null,
             'identifiers' => $this->relationLoaded('stationIdentifiers') ? StationIdentifierResource::collection($this->stationIdentifiers) : null,
-            'createdAt' => $this->created_at?->toIso8601String(),
+            'createdAt' => $this->created_at?->toIso8601ZuluString(),
         ];
     }
 }

@@ -28,7 +28,7 @@ class StatusTest extends ApiTestCase
         $bob = User::factory(['username' => 'bob'])->create();
         $body = 'Grüße an @alice 🚆 und @bob';
 
-        $this->putJson($uri, $this->payload($checkin, [
+        $response = $this->putJson($uri, $this->payload($checkin, [
             'body' => $body,
             'business' => Business::BUSINESS->value,
             'visibility' => StatusVisibility::FOLLOWERS->value,
@@ -49,11 +49,12 @@ class StatusTest extends ApiTestCase
             ->assertJsonPath('data.business', Business::BUSINESS->value)
             ->assertJsonPath('data.visibility', StatusVisibility::FOLLOWERS->value)
             ->assertJsonPath('data.event.id', $event->uuid)
+            ->assertJsonPath('data.event.begin', ($event->event_start ?? $event->checkin_start)->toDateString())
             ->assertJsonPath('data.user.id', $user->uuid)
             ->assertJsonPath('data.likes', ['count' => 0, 'liked' => false, 'likable' => true])
             ->assertJsonPath('data.ticket', null)
             ->assertJsonPath('data.moderation', ['notes' => null, 'lockVisibility' => false, 'hideBody' => false]);
-        $this->assertNotNull($checkin->refresh()->manual_departure);
+        $response->assertJsonPath('data.manualDeparture', $checkin->refresh()->manual_departure->toIso8601ZuluString());
 
         $status->update(['lock_visibility' => true, 'hide_body' => true]);
         $this->putJson($uri, $this->payload($checkin, [
@@ -100,7 +101,7 @@ class StatusTest extends ApiTestCase
             ->assertJsonPath('data.trip.id', $checkin->trip->uuid)
             ->assertJsonPath('data.trip.sourceTripId', $checkin->trip->trip_id)
             ->assertJsonPath('data.origin.id', $stopovers[1]->uuid)
-            ->assertJsonPath('data.origin.departure.time.planned', $stopovers[1]->departure_planned->toIso8601String())
+            ->assertJsonPath('data.origin.departure.time.planned', $stopovers[1]->departure_planned->toIso8601ZuluString())
             ->assertJsonPath('data.origin.station.id', $stopovers[1]->station->uuid)
             ->assertJsonPath('data.destination.id', $stopovers[2]->uuid);
 

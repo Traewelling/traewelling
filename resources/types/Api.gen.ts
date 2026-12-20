@@ -804,13 +804,13 @@ export interface StatusUpdateBodyV2 {
   /**
    * Manual departure time set by the user
    * @format date-time
-   * @example "2020-01-01T12:00:00+01:00"
+   * @example "2020-01-01T11:00:00Z"
    */
   manualDeparture: string | null;
   /**
    * Manual arrival time set by the user
    * @format date-time
-   * @example "2020-01-01T13:00:00+01:00"
+   * @example "2020-01-01T12:00:00Z"
    */
   manualArrival: string | null;
 }
@@ -2939,13 +2939,13 @@ export interface EventResourceV2 {
   /** @example "https://www.innotrans.com" */
   url: string | null;
   /**
-   * @format date-time
-   * @example "2026-09-22T00:00:00+02:00"
+   * @format date
+   * @example "2026-09-22"
    */
   begin: string;
   /**
-   * @format date-time
-   * @example "2026-09-25T23:59:59+02:00"
+   * @format date
+   * @example "2026-09-25"
    */
   end: string;
   /** @example false */
@@ -3014,7 +3014,10 @@ export interface StationResourceV2 {
   timeOffset: number | null;
   areas: AreaResource[] | null;
   identifiers: StationIdentifierResource[] | null;
-  /** @format date-time */
+  /**
+   * @format date-time
+   * @example "2022-07-17T11:37:00Z"
+   */
   createdAt: string | null;
 }
 
@@ -3071,12 +3074,12 @@ export interface StatusResourceV2 {
   points: number;
   /**
    * @format date-time
-   * @example "2022-07-17T13:37:00+02:00"
+   * @example "2022-07-17T11:37:00Z"
    */
   manualDeparture: string | null;
   /**
    * @format date-time
-   * @example "2022-07-17T13:37:00+02:00"
+   * @example "2022-07-17T12:07:00Z"
    */
   manualArrival: string | null;
   client: ClientResource | null;
@@ -3097,7 +3100,7 @@ export interface StatusResourceV2 {
   /**
    * creation date of this status
    * @format date-time
-   * @example "2022-07-17T13:37:00+02:00"
+   * @example "2022-07-17T11:37:00Z"
    */
   createdAt: string;
 }
@@ -3107,13 +3110,13 @@ export interface StopoverEventV2 {
     /**
      * according to timetable records
      * @format date-time
-     * @example "2022-07-17T13:37:00+02:00"
+     * @example "2022-07-17T11:37:00Z"
      */
     planned: string | null;
     /**
      * according to live data
      * @format date-time
-     * @example "2022-07-17T13:39:00+02:00"
+     * @example "2022-07-17T11:39:00Z"
      */
     real: string | null;
   };

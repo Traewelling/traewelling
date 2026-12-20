@@ -28,8 +28,8 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'eventId', description: 'UUID of the event, or null', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000', nullable: true),
         new OA\Property(property: 'originStopoverId', description: 'UUID of the origin stopover on the trip of the status', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
         new OA\Property(property: 'destinationStopoverId', description: 'UUID of the destination stopover on the trip of the status', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-        new OA\Property(property: 'manualDeparture', description: 'Manual departure time set by the user', type: 'string', format: 'date-time', example: '2020-01-01T12:00:00+01:00', nullable: true),
-        new OA\Property(property: 'manualArrival', description: 'Manual arrival time set by the user', type: 'string', format: 'date-time', example: '2020-01-01T13:00:00+01:00', nullable: true),
+        new OA\Property(property: 'manualDeparture', description: 'Manual departure time set by the user', type: 'string', format: 'date-time', example: '2020-01-01T11:00:00Z', nullable: true),
+        new OA\Property(property: 'manualArrival', description: 'Manual arrival time set by the user', type: 'string', format: 'date-time', example: '2020-01-01T12:00:00Z', nullable: true),
     ],
 )]
 class UpdateStatusRequest extends FormRequest

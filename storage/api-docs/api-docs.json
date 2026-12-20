@@ -13705,14 +13705,14 @@
                         "format": "date-time",
                         "description": "Manual departure time set by the user",
                         "nullable": true,
-                        "example": "2020-01-01T12:00:00+01:00"
+                        "example": "2020-01-01T11:00:00Z"
                     },
                     "manualArrival": {
                         "type": "string",
                         "format": "date-time",
                         "description": "Manual arrival time set by the user",
                         "nullable": true,
-                        "example": "2020-01-01T13:00:00+01:00"
+                        "example": "2020-01-01T12:00:00Z"
                     }
                 },
                 "required": [
@@ -18054,13 +18054,13 @@
                     },
                     "begin": {
                         "type": "string",
-                        "format": "date-time",
-                        "example": "2026-09-22T00:00:00+02:00"
+                        "format": "date",
+                        "example": "2026-09-22"
                     },
                     "end": {
                         "type": "string",
-                        "format": "date-time",
-                        "example": "2026-09-25T23:59:59+02:00"
+                        "format": "date",
+                        "example": "2026-09-25"
                     },
                     "isPride": {
                         "type": "boolean",
@@ -18227,7 +18227,8 @@
                     "createdAt": {
                         "type": "string",
                         "format": "date-time",
-                        "nullable": true
+                        "nullable": true,
+                        "example": "2022-07-17T11:37:00Z"
                     }
                 },
                 "required": [
@@ -18329,13 +18330,13 @@
                         "type": "string",
                         "format": "date-time",
                         "nullable": true,
-                        "example": "2022-07-17T13:37:00+02:00"
+                        "example": "2022-07-17T11:37:00Z"
                     },
                     "manualArrival": {
                         "type": "string",
                         "format": "date-time",
                         "nullable": true,
-                        "example": "2022-07-17T13:37:00+02:00"
+                        "example": "2022-07-17T12:07:00Z"
                     },
                     "client": {
                         "oneOf": [
@@ -18431,7 +18432,7 @@
                         "type": "string",
                         "format": "date-time",
                         "description": "creation date of this status",
-                        "example": "2022-07-17T13:37:00+02:00"
+                        "example": "2022-07-17T11:37:00Z"
                     }
                 },
                 "required": [
@@ -18469,14 +18470,14 @@
                                 "format": "date-time",
                                 "description": "according to timetable records",
                                 "nullable": true,
-                                "example": "2022-07-17T13:37:00+02:00"
+                                "example": "2022-07-17T11:37:00Z"
                             },
                             "real": {
                                 "type": "string",
                                 "format": "date-time",
                                 "description": "according to live data",
                                 "nullable": true,
-                                "example": "2022-07-17T13:39:00+02:00"
+                                "example": "2022-07-17T11:39:00Z"
                             }
                         },
                         "required": [

@@ -17,8 +17,8 @@ use OpenApi\Attributes as OA;
             property: 'time',
             required: ['planned', 'real'],
             properties: [
-                new OA\Property(property: 'planned', description: 'according to timetable records', type: 'string', format: 'date-time', example: '2022-07-17T13:37:00+02:00', nullable: true),
-                new OA\Property(property: 'real', description: 'according to live data', type: 'string', format: 'date-time', example: '2022-07-17T13:39:00+02:00', nullable: true),
+                new OA\Property(property: 'planned', description: 'according to timetable records', type: 'string', format: 'date-time', example: '2022-07-17T11:37:00Z', nullable: true),
+                new OA\Property(property: 'real', description: 'according to live data', type: 'string', format: 'date-time', example: '2022-07-17T11:39:00Z', nullable: true),
             ],
             type: 'object',
         ),
@@ -59,8 +59,8 @@ class StopoverEventResource extends JsonResource
     {
         return [
             'time' => [
-                'planned' => $this->plannedTime?->toIso8601String(),
-                'real' => $this->realTime?->toIso8601String(),
+                'planned' => $this->plannedTime?->toIso8601ZuluString(),
+                'real' => $this->realTime?->toIso8601ZuluString(),
             ],
             'platform' => [
                 'planned' => $this->plannedPlatform,
