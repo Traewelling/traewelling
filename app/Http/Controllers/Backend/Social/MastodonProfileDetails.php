@@ -34,21 +34,26 @@ class MastodonProfileDetails
 
     public function getProfileUrl(): ?string
     {
-        // Construct URL from stored data to avoid a live API call.
-        // This also makes the profile link work for Mastodon-compatible servers
-        // (e.g. GoToSocial) that may implement the accounts API differently.
+        // Fallback to API call for users without stored username (pre-migration accounts)
+        return $this->getStoredProfileUrl() ?? $this->getData()['url'] ?? null;
+    }
+
+    /**
+     * Constructs the URL from stored data without an API call. This also makes the profile link work for
+     * Mastodon-compatible servers (e.g. GoToSocial) that may implement the accounts API differently.
+     */
+    public function getStoredProfileUrl(): ?string
+    {
         $username = $this->user->socialProfile?->mastodon_username;
         $serverId = $this->user->socialProfile?->mastodon_server;
 
-        if ($username && $serverId) {
-            $server = MastodonServer::findCached($serverId);
-            if ($server) {
-                return rtrim($server->domain, '/') . '/@' . $username;
-            }
+        if (!$username || !$serverId) {
+            return null;
         }
 
-        // Fallback to API call for users without stored username (pre-migration accounts)
-        return $this->getData()['url'] ?? null;
+        $server = MastodonServer::findCached($serverId);
+
+        return $server ? rtrim($server->domain, '/') . '/@' . $username : null;
     }
 
     public function getProfileHost(): ?string

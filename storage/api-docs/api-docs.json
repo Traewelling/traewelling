@@ -18120,16 +18120,23 @@
                         "type": "string",
                         "example": "Gertrud123"
                     },
-                    "profilePicture": {
+                    "pictureUrl": {
                         "type": "string",
                         "example": "https://traewelling.de/@Gertrud123/picture"
+                    },
+                    "links": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProfileLinkResource"
+                        }
                     }
                 },
                 "required": [
                     "id",
                     "displayName",
                     "username",
-                    "profilePicture"
+                    "pictureUrl",
+                    "links"
                 ]
             },
             "MentionResourceV2": {
