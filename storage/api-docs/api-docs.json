@@ -18223,12 +18223,6 @@
                         "items": {
                             "$ref": "#/components/schemas/StationIdentifierResource"
                         }
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true,
-                        "example": "2022-07-17T11:37:00Z"
                     }
                 },
                 "required": [
@@ -18238,8 +18232,7 @@
                     "longitude",
                     "timeOffset",
                     "areas",
-                    "identifiers",
-                    "createdAt"
+                    "identifiers"
                 ]
             },
             "StatusResourceV2": {

@@ -3014,11 +3014,6 @@ export interface StationResourceV2 {
   timeOffset: number | null;
   areas: AreaResource[] | null;
   identifiers: StationIdentifierResource[] | null;
-  /**
-   * @format date-time
-   * @example "2022-07-17T11:37:00Z"
-   */
-  createdAt: string | null;
 }
 
 export interface StatusResourceV2 {
