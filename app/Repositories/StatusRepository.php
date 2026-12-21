@@ -18,10 +18,10 @@ class StatusRepository
         return Status::where('uuid', $uuid)
             ->with([
                 'event.station',
-                'mentions.mentioned',
+                'mentions.mentioned.profileLinks',
                 'client',
-                'user',
-                'createdByUser',
+                'user.profileLinks',
+                'createdByUser.profileLinks',
                 'tags',
                 'ticket',
                 'checkin.originStopover.station',

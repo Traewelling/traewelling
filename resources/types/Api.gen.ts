@@ -2968,7 +2968,8 @@ export interface LightUserResourceV2 {
   /** @example "Gertrud123" */
   username: string;
   /** @example "https://traewelling.de/@Gertrud123/picture" */
-  profilePicture: string;
+  pictureUrl: string;
+  links: ProfileLinkResource[];
 }
 
 export interface MentionResourceV2 {
