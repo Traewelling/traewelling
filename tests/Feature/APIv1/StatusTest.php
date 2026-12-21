@@ -338,6 +338,27 @@ class StatusTest extends ApiTestCase
         $this->assertEquals($correctStopover->id, $checkin->destination_stopover_id);
     }
 
+    public function test_hidden_body_is_only_visible_to_the_owner(): void
+    {
+        $checkin = Checkin::factory()->create();
+        $checkin->status->update([
+            'body' => '#HiddenJourney',
+            'visibility' => StatusVisibility::PUBLIC->value,
+            'hide_body' => true,
+        ]);
+
+        Passport::actingAs(User::factory()->create(), ['*']);
+        $this->get('/api/v1/status/' . $checkin->status_id)
+            ->assertOk()
+            ->assertJsonPath('data.body', '')
+            ->assertJsonPath('data.bodyMentions', []);
+        $this->get('/api/v1/status?body=%23HiddenJourney')->assertOk()->assertJsonCount(0, 'data');
+
+        Passport::actingAs($checkin->user, ['*']);
+        $this->get('/api/v1/status/' . $checkin->status_id)->assertOk()->assertJsonPath('data.body', '#HiddenJourney');
+        $this->get('/api/v1/status?body=%23HiddenJourney')->assertOk()->assertJsonCount(1, 'data');
+    }
+
     public function test_status_list_endpoint(): void
     {
         $user = User::factory()->create();

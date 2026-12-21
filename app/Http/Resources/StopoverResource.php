@@ -6,6 +6,9 @@ use App\Models\Stopover;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
+/**
+ * @deprecated use v2\StopoverResource instead
+ */
 #[OA\Schema(
     title: 'StopoverResource',
     required: [
@@ -139,6 +142,7 @@ use OpenApi\Attributes as OA;
             example: false,
         ),
     ],
+    deprecated: false,
 )]
 class StopoverResource extends JsonResource
 {

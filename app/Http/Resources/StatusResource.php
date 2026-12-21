@@ -9,6 +9,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use OpenApi\Attributes as OA;
 
+/**
+ * @deprecated use v2\StatusResource instead
+ */
 #[OA\Schema(
     title: 'Status',
     required: [
@@ -119,19 +122,22 @@ use OpenApi\Attributes as OA;
             example: '2022-07-17T13:37:00+02:00',
         ),
     ],
+    deprecated: false,
 )]
 class StatusResource extends JsonResource
 {
     public function toArray($request): array
     {
         /** @var Status $this */
+        $canViewBody = Gate::allows('viewBody', $this->resource);
+
         return [
             'id' => (int) $this->id,
             'uuid' => $this->uuid,
-            'body' => (string) $this->body,
-            'bodyMentions' => $this->mentions->map(
+            'body' => $canViewBody ? (string) $this->body : '',
+            'bodyMentions' => $canViewBody ? $this->mentions->map(
                 fn ($mention) => new MentionDto($mention->mentioned, $mention->position, $mention->length)
-            ),
+            ) : [],
             'business' => (int) $this->business->value,
             'visibility' => (int) $this->visibility->value,
             'likes' => (int) $this->likes->count(),

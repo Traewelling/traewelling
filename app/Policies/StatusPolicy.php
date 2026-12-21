@@ -76,6 +76,11 @@ class StatusPolicy
         return Response::deny('Congratulations! You\'ve found an edge-case!');
     }
 
+    public function viewBody(?User $user, Status $status): bool
+    {
+        return !$status->hide_body || $user?->id === $status->user_id;
+    }
+
     public function create(User $user): bool
     {
         return $user->cannot('disallow-status-creation');

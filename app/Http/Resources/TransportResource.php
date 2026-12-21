@@ -13,6 +13,9 @@ use OpenApi\Attributes as OA;
  * TODO: This resource is deprecated. It mixes a checkin with the data of its trip and therefore
  *       represents no model at all. Future API versions should return proper model resources
  *       (CheckinResource, TripResource, ...) instead of this wild mix.
+ *       -> finally fixed with v2 after thousand years, haha
+ *
+ * @deprecated use v2\StatusResource and v2\TripResource instead
  */
 #[OA\Schema(
     title: 'TransportResource',
@@ -135,6 +138,7 @@ use OpenApi\Attributes as OA;
             nullable: true,
         ),
     ],
+    deprecated: false,
 )]
 class TransportResource extends JsonResource
 {

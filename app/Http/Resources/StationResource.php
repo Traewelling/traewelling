@@ -6,6 +6,9 @@ use App\Models\Station;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
+/**
+ * @deprecated use v2\StationResource instead
+ */
 #[OA\Schema(
     title: 'Station',
     required: ['id', 'uuid', 'name', 'latitude', 'longitude', 'areas', 'identifiers', 'time_offset', 'created_at'],
@@ -28,6 +31,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'time_offset', type: 'integer', example: '60', nullable: true),
         new OA\Property(property: 'created_at', type: 'string', format: 'date-time', nullable: true),
     ],
+    deprecated: false,
 )]
 class StationResource extends JsonResource
 {
