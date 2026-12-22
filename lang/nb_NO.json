@@ -490,5 +490,7 @@
     "user.username": "Brukernavn",
     "user.you": "Deg",
     "warning-alternative-station": "Du er i ferd med å sjekke inn for en avgang på stasjonen :newStation, som ble vist til deg fordi den er nær :searchedStation.",
-    "welcome": "Velkommen til Träwelling!"
+    "welcome": "Velkommen til Träwelling!",
+    "action.like": "Liker status",
+    "action.set-home": "Sett hjemmestasjon"
 }
