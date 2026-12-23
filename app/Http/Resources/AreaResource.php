@@ -4,15 +4,15 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'Area',
     required: ['name', 'default', 'adminLevel'],
     properties: [
-        new OA\Property(property: 'name', type: 'string', example: 'Karlsruhe'),
-        new OA\Property(property: 'default', type: 'boolean', example: true),
-        new OA\Property(property: 'adminLevel', type: 'integer', example: '1'),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Karlsruhe')),
+        new OA\Property(property: 'default', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'adminLevel', schema: new OA\Schema(type: 'integer', example: '1')),
     ],
 )]
 class AreaResource extends JsonResource

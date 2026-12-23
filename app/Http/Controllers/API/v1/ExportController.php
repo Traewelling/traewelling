@@ -12,26 +12,26 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportController extends Controller
 {
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/export/gdpr',
         operationId: 'requestGdprExport',
         description: 'Requests a full GDPR data export. The export is processed asynchronously and delivered via email. Only available when the GDPR export feature is enabled for the account. Subject to a per-user cooldown (see `gdprExportCooldown` in the configuration endpoint). The `recentGdprExport` field on the authenticated user resource reflects the last request timestamp.',
         summary: 'Request a GDPR data export',
-        security: [['passport' => ['write-exports']], ['token' => ['write-exports']]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-exports']), new OA\Security\Requirement(scheme: 'token', scopes: ['write-exports'])],
         tags: ['Export'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Export requested successfully – will be delivered by email when ready',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['message'],
                     properties: [
-                        new OA\Property(property: 'message', type: 'string', example: 'Export successfully requested.'),
+                        new OA\Property(property: 'message', schema: new OA\Schema(type: 'string', example: 'Export successfully requested.')),
                     ],
                 ),
             ),
@@ -61,38 +61,30 @@ class ExportController extends Controller
         return response()->json(['message' => __('export.requested')]);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/export/statuses',
         operationId: 'generateStatusExport',
         description: 'Generates a downloadable export of the authenticated user\'s statuses. Supported formats are `pdf`, `csv_human` (human-readable column headings), `csv_machine` (machine-readable column headings), and `json`. The `columns` parameter selects which fields to include and is required for PDF and CSV formats; it is ignored for JSON. The date range may not exceed 365 days, and the result set is capped at 2000 trips.',
         summary: 'Export statuses as PDF, CSV or JSON',
-        security: [['passport' => ['write-exports']], ['token' => ['write-exports']]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-exports']), new OA\Security\Requirement(scheme: 'token', scopes: ['write-exports'])],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['from', 'until', 'filetype'],
                 properties: [
                     new OA\Property(
                         property: 'from',
-                        description: 'Start date of the export period (inclusive)',
-                        type: 'string',
-                        format: 'date',
-                        example: '2024-01-01',
+                        schema: new OA\Schema(description: 'Start date of the export period (inclusive)', type: 'string', format: 'date', example: '2024-01-01'),
                     ),
                     new OA\Property(
                         property: 'until',
-                        description: 'End date of the export period (inclusive)',
-                        type: 'string',
-                        format: 'date',
-                        example: '2024-01-31',
+                        schema: new OA\Schema(description: 'End date of the export period (inclusive)', type: 'string', format: 'date', example: '2024-01-31'),
                     ),
                     new OA\Property(
                         property: 'columns',
-                        description: 'Columns to include. Required for pdf/csv formats, ignored for json.',
-                        type: 'array',
-                        items: new OA\Items(ref: ExportableColumn::class),
+                        schema: new OA\Schema(description: 'Columns to include. Required for pdf/csv formats, ignored for json.', type: 'array', items: new OA\Schema\Items(ref: ExportableColumn::class)),
                     ),
-                    new OA\Property(property: 'filetype', ref: ExportableFileType::class),
+                    new OA\Property(property: 'filetype', schema: new OA\Schema(ref: ExportableFileType::class)),
                 ],
             ),
         ),

@@ -10,11 +10,11 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class OperatorController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/operators',
         operationId: 'getOperators',
         summary: 'Get a list of operators, optionally filtered by name.',
@@ -32,13 +32,12 @@ class OperatorController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: OperatorResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: OperatorResource::class)),
                         ),
                     ],
                 ),
@@ -52,7 +51,7 @@ class OperatorController extends Controller
         return OperatorResource::collection($operatorRepository->search($request->string('query')->trim()->toString()));
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/operators/{oldOperatorId}/merge/{newOperatorId}',
         operationId: 'mergeOperators',
         summary: 'Merge two operators into one (admin only).',

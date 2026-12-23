@@ -7,7 +7,7 @@ use App\Models\SocialLoginProfile;
 use App\Models\User;
 use App\Services\ProfilePictureService;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 /**
  * @mixin User
@@ -19,21 +19,19 @@ use OpenApi\Attributes as OA;
     description: 'User model with just basic information',
     required: ['id', 'uuid', 'displayName', 'username', 'profilePicture', 'mastodon', 'preventIndex'],
     properties: [
-        new OA\Property(property: 'id', type: 'integer', example: 1),
-        new OA\Property(property: 'uuid', description: 'UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-        new OA\Property(property: 'displayName', type: 'string', example: 'Gertrud'),
-        new OA\Property(property: 'username', type: 'string', example: 'Gertrud123'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
+        new OA\Property(property: 'uuid', schema: new OA\Schema(description: 'UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
+        new OA\Property(property: 'displayName', schema: new OA\Schema(type: 'string', example: 'Gertrud')),
+        new OA\Property(property: 'username', schema: new OA\Schema(type: 'string', example: 'Gertrud123')),
         new OA\Property(
             property: 'profilePicture',
-            type: 'string',
-            example: 'https://traewelling.de/@Gertrud123/picture',
+            schema: new OA\Schema(type: 'string', example: 'https://traewelling.de/@Gertrud123/picture'),
         ),
         new OA\Property(
             property: 'mastodon',
-            type: 'object',
-            example: ['server' => 'mastodon.social', 'user_id' => 1234567],
+            schema: new OA\Schema(type: 'object', example: ['server' => 'mastodon.social', 'user_id' => 1234567]),
         ),
-        new OA\Property(property: 'preventIndex', type: 'boolean', example: false),
+        new OA\Property(property: 'preventIndex', schema: new OA\Schema(type: 'boolean', example: false)),
     ],
     deprecated: false,
 )]

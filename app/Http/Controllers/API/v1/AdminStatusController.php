@@ -20,15 +20,15 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class AdminStatusController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/statuses',
         operationId: 'getAdminStatuses',
         summary: 'List statuses for admin moderation. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'userQuery', description: 'Filter by user name or username', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -38,10 +38,10 @@ class AdminStatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Paginated list of statuses.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: AdminStatusResource::class)),
+                        new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: AdminStatusResource::class))),
                     ],
                 ),
             ),
@@ -77,11 +77,11 @@ class AdminStatusController extends Controller
         return AdminStatusResource::collection($query->cursorPaginate(15)->withQueryString());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/statuses/{id}',
         operationId: 'getAdminStatus',
         summary: 'Get a single status with all admin details. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', description: 'UUID of the status. The numeric ID is still accepted.', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
@@ -90,9 +90,9 @@ class AdminStatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Status details.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: AdminStatusResource::class)]
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: AdminStatusResource::class))]
                 )
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -118,26 +118,26 @@ class AdminStatusController extends Controller
         return new AdminStatusResource($status);
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/admin/statuses/{id}',
         operationId: 'updateAdminStatus',
         summary: 'Update a status including moderation fields. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['origin', 'destination', 'visibility'],
                 properties: [
-                    new OA\Property(property: 'origin', description: 'Origin stopover ID (train_stopovers.id) of this trip', type: 'integer'),
-                    new OA\Property(property: 'destination', description: 'Destination stopover ID (train_stopovers.id) of this trip', type: 'integer'),
-                    new OA\Property(property: 'body', type: 'string', nullable: true, maxLength: 280),
-                    new OA\Property(property: 'visibility', type: 'integer'),
-                    new OA\Property(property: 'business', type: 'integer', nullable: true),
-                    new OA\Property(property: 'eventId', description: 'UUID of the event. The legacy ID is still accepted.', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
-                    new OA\Property(property: 'points', type: 'integer', nullable: true),
-                    new OA\Property(property: 'moderationNotes', type: 'string', nullable: true, maxLength: 255),
-                    new OA\Property(property: 'lockVisibility', type: 'boolean', nullable: true),
-                    new OA\Property(property: 'hideBody', type: 'boolean', nullable: true),
+                    new OA\Property(property: 'origin', schema: new OA\Schema(description: 'Origin stopover ID (train_stopovers.id) of this trip', type: 'integer')),
+                    new OA\Property(property: 'destination', schema: new OA\Schema(description: 'Destination stopover ID (train_stopovers.id) of this trip', type: 'integer')),
+                    new OA\Property(property: 'body', schema: new OA\Schema(type: 'string', nullable: true, maxLength: 280)),
+                    new OA\Property(property: 'visibility', schema: new OA\Schema(type: 'integer')),
+                    new OA\Property(property: 'business', schema: new OA\Schema(type: 'integer', nullable: true)),
+                    new OA\Property(property: 'eventId', schema: new OA\Schema(description: 'UUID of the event. The legacy ID is still accepted.', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')])),
+                    new OA\Property(property: 'points', schema: new OA\Schema(type: 'integer', nullable: true)),
+                    new OA\Property(property: 'moderationNotes', schema: new OA\Schema(type: 'string', nullable: true, maxLength: 255)),
+                    new OA\Property(property: 'lockVisibility', schema: new OA\Schema(type: 'boolean', nullable: true)),
+                    new OA\Property(property: 'hideBody', schema: new OA\Schema(type: 'boolean', nullable: true)),
                 ],
             ),
         ),
@@ -149,9 +149,9 @@ class AdminStatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Updated status.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: AdminStatusResource::class)]
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: AdminStatusResource::class))]
                 )
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),

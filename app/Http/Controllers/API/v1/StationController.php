@@ -22,7 +22,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Log;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class StationController extends Controller
 {
@@ -31,21 +31,21 @@ class StationController extends Controller
         private StationService $stationService
     ) {}
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/stations',
         operationId: 'createStation',
         description: 'Admin only. Create a station from a name and coordinates.',
         summary: 'Create a station',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['name', 'latitude', 'longitude'],
                 properties: [
-                    new OA\Property(property: 'name', type: 'string', maxLength: 255),
-                    new OA\Property(property: 'latitude', type: 'number', format: 'float', minimum: -90, maximum: 90),
-                    new OA\Property(property: 'longitude', type: 'number', format: 'float', minimum: -180, maximum: 180),
+                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', maxLength: 255)),
+                    new OA\Property(property: 'latitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -90, maximum: 90)),
+                    new OA\Property(property: 'longitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -180, maximum: 180)),
                 ],
             ),
         ),
@@ -53,9 +53,9 @@ class StationController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Created station',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/StationResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StationResource'))],
                 ),
             ),
             new OA\Response(response: 403, description: 'Forbidden'),
@@ -76,12 +76,12 @@ class StationController extends Controller
         return new StationResource($station);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/stations/{id}/usages',
         operationId: 'getStationUsages',
         description: 'Admin only. Returns the number of records referencing this station. The station can only be deleted when all counts are zero.',
         summary: 'Get station usage counts',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
         parameters: [
             new OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -90,10 +90,10 @@ class StationController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Usage counts',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', ref: StationUsageDto::class),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: StationUsageDto::class)),
                     ],
                 ),
             ),
@@ -109,7 +109,7 @@ class StationController extends Controller
         return response()->json(['data' => $this->stationRepository->getUsageCounts($station)]);
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/stations/{id}/usages/move',
         operationId: 'moveStationUsages',
         description: 'Admin only. Moves records referencing this station to another station, so the station can be emptied and deleted. '
@@ -117,18 +117,16 @@ class StationController extends Controller
                      . 'Route segment sides bound to a station identifier are not moved here, they follow their identifier via the identifier move endpoint. '
                      . 'Station identifiers must also be moved via their own endpoint.',
         summary: 'Move station references to another station',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['target_station_id'],
                 properties: [
-                    new OA\Property(property: 'target_station_id', type: 'integer', example: 42),
+                    new OA\Property(property: 'target_station_id', schema: new OA\Schema(type: 'integer', example: 42)),
                     new OA\Property(
                         property: 'types',
-                        description: 'Reference types to move. Defaults to all movable types.',
-                        type: 'array',
-                        items: new OA\Items(type: 'string', enum: ['stopovers', 'trips', 'events', 'eventSuggestions', 'routeSegments', 'homeUsers']),
+                        schema: new OA\Schema(description: 'Reference types to move. Defaults to all movable types.', type: 'array', items: new OA\Schema\Items(type: 'string', enum: ['stopovers', 'trips', 'events', 'eventSuggestions', 'routeSegments', 'homeUsers'])),
                     ),
                 ],
             ),
@@ -141,10 +139,10 @@ class StationController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'References moved',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', ref: StationUsageMoveResultDto::class),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: StationUsageMoveResultDto::class)),
                     ],
                 ),
             ),
@@ -181,12 +179,12 @@ class StationController extends Controller
         return response()->json(['data' => $result]);
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/stations/{id}',
         operationId: 'deleteStation',
         description: 'Admin only. Deletes a station. Only possible when no other records reference the station, see the usages endpoint.',
         summary: 'Delete a station',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
         parameters: [
             new OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -198,11 +196,11 @@ class StationController extends Controller
             new OA\Response(
                 response: 409,
                 description: 'Station is still referenced by other records',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['message', 'data'],
                     properties: [
-                        new OA\Property(property: 'message', type: 'string', example: 'Station is still in use and cannot be deleted'),
-                        new OA\Property(property: 'data', ref: StationUsageDto::class),
+                        new OA\Property(property: 'message', schema: new OA\Schema(type: 'string', example: 'Station is still in use and cannot be deleted')),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: StationUsageDto::class)),
                     ],
                 ),
             ),
@@ -232,12 +230,12 @@ class StationController extends Controller
      *
      * @throws AuthorizationException
      */
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/station/{oldStationId}/merge/{newStationId}',
         operationId: 'mergeStations',
         description: 'Admin only. Move everything that references the old station to the new one, then delete the old station.',
         summary: 'Merge two stations',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
         parameters: [
             new OA\Parameter(name: 'oldStationId', description: 'ID of the station to merge and delete', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -247,9 +245,9 @@ class StationController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'The station that was kept',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/StationResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StationResource'))],
                 ),
             ),
             new OA\Response(response: 403, description: 'Forbidden'),
@@ -295,23 +293,23 @@ class StationController extends Controller
         return new StationResource($newStation);
     }
 
-    #[OA\Patch(
+    #[OA\Operation\Patch(
         path: '/v1/stations/{id}',
         operationId: 'updateStation',
         description: 'Admin only. Update a station\'s name, coordinates, or time offset.',
         summary: 'Update a station',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
         parameters: [
             new OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
         ],
         requestBody: new OA\RequestBody(
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 properties: [
-                    new OA\Property(property: 'name', type: 'string', maxLength: 255, nullable: true),
-                    new OA\Property(property: 'latitude', type: 'number', format: 'float', minimum: -90, maximum: 90, nullable: true),
-                    new OA\Property(property: 'longitude', type: 'number', format: 'float', minimum: -180, maximum: 180, nullable: true),
-                    new OA\Property(property: 'time_offset', type: 'integer', nullable: true),
+                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', maxLength: 255, nullable: true)),
+                    new OA\Property(property: 'latitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -90, maximum: 90, nullable: true)),
+                    new OA\Property(property: 'longitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -180, maximum: 180, nullable: true)),
+                    new OA\Property(property: 'time_offset', schema: new OA\Schema(type: 'integer', nullable: true)),
                 ],
             ),
         ),
@@ -319,9 +317,9 @@ class StationController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Updated station',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/StationResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StationResource'))],
                 ),
             ),
             new OA\Response(response: 403, description: 'Forbidden'),
@@ -350,12 +348,12 @@ class StationController extends Controller
         return new StationResource($station);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/stations',
         operationId: 'indexStation',
         description: 'UNSTABLE: Returns stations by fuzzy text, exact identifier, or within a bounding box (BBOX). **CAUTION:** Slashes in {query} must be replaced (e.g. with %20).',
         summary: 'Search for stations',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         parameters: [
             new OA\Parameter(
@@ -425,13 +423,12 @@ class StationController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/StationResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StationResource')),
                         ),
                     ],
                 ),
@@ -550,12 +547,12 @@ class StationController extends Controller
         return StationResource::collection([new StationResource($station)]);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/stations/{id}',
         operationId: 'showStation',
         description: 'This request returns a single station object',
         summary: 'Show station',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         parameters: [
             new OA\Parameter(
@@ -576,13 +573,12 @@ class StationController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/StationResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/StationResource', type: 'object'),
                         ),
                     ],
                 ),

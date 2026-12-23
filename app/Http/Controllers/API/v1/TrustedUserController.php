@@ -12,7 +12,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use stdClass;
 
 class TrustedUserController extends Controller
@@ -20,7 +20,7 @@ class TrustedUserController extends Controller
     /**
      * @throws AuthorizationException
      */
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/{user}/trusted',
         operationId: 'trustedUserIndex',
         description: 'Get all trusted users for the current user or a specific user (admin only).',
@@ -39,13 +39,12 @@ class TrustedUserController extends Controller
             new OA\Response(
                 response: '200',
                 description: 'List of trusted users',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/TrustedUserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/TrustedUserResource')),
                         ),
                     ],
                 ),
@@ -67,7 +66,7 @@ class TrustedUserController extends Controller
     /**
      * @throws AuthorizationException
      */
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/self/trusted-by',
         operationId: 'trustedByUserIndex',
         summary: 'Get all users who trust the current user',
@@ -76,13 +75,12 @@ class TrustedUserController extends Controller
             new OA\Response(
                 response: '200',
                 description: 'List of users who trust the current user',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/TrustedUserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/TrustedUserResource')),
                         ),
                     ],
                 ),
@@ -118,23 +116,20 @@ class TrustedUserController extends Controller
     /**
      * @throws AuthorizationException
      */
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/user/{user}/trusted',
         operationId: 'trustedUserStore',
         description: 'Add a user to the trusted users for the current user or a specific user (admin only).',
         summary: 'Add a user to the trusted users for a user',
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['userId'],
                 properties: [
-                    new OA\Property(property: 'userId', type: 'string', description: 'User-ID or UUID', example: '00000000-0000-0000-0000-000000000000'),
+                    new OA\Property(property: 'userId', schema: new OA\Schema(type: 'string', description: 'User-ID or UUID', example: '00000000-0000-0000-0000-000000000000')),
                     new OA\Property(
                         property: 'expiresAt',
-                        type: 'string',
-                        format: 'date-time',
-                        example: '2024-07-28T00:00:00Z',
-                        nullable: true,
+                        schema: new OA\Schema(type: 'string', format: 'date-time', example: '2024-07-28T00:00:00Z', nullable: true),
                     ),
                 ],
             ),
@@ -183,7 +178,7 @@ class TrustedUserController extends Controller
     /**
      * @throws AuthorizationException
      */
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/user/{user}/trusted/{trusted}',
         operationId: 'trustedUserDestroy',
         description: 'Remove a user from the trusted users for the current user or a specific user (admin only).',

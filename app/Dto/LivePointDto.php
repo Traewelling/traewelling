@@ -6,7 +6,7 @@ use App\Dto\GeoJson\Feature;
 use App\Models\Status;
 use App\Services\ProfilePictureService;
 use JsonSerializable;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use stdClass;
 
 #[OA\Schema(
@@ -17,45 +17,25 @@ use stdClass;
 )]
 readonly class LivePointDto implements JsonSerializable
 {
-    #[OA\Property(
-        ref: '#/components/schemas/Coordinate',
-        title: 'point',
-        description: 'current point, if stopping at a station',
-        nullable: true,
-    )]
+    #[OA\Property(schema: new OA\Schema(ref: '#/components/schemas/Coordinate', title: 'point', description: 'current point, if stopping at a station', nullable: true))]
     public ?Coordinate $point;
 
-    #[OA\Property(
-        ref: '#/components/schemas/FeatureCollection',
-        title: 'polyline',
-        description: 'geojson point collection of the next line segment',
-        nullable: true,
-    )]
+    #[OA\Property(schema: new OA\Schema(ref: '#/components/schemas/FeatureCollection', title: 'polyline', description: 'geojson point collection of the next line segment', nullable: true))]
     public ?stdClass $polyline;
 
-    #[OA\Property(
-        title: 'arrival',
-        description: 'arrival at end of polyline in UNIX time format',
-        format: 'integer',
-        example: 1692538680,
-    )]
+    #[OA\Property(schema: new OA\Schema(title: 'arrival', description: 'arrival at end of polyline in UNIX time format', format: 'integer', example: 1692538680))]
     public int $arrival;
 
-    #[OA\Property(
-        title: 'departure',
-        description: 'departure at start of polyline in UNIX time format',
-        format: 'integer',
-        example: 1692538740,
-    )]
+    #[OA\Property(schema: new OA\Schema(title: 'departure', description: 'departure at start of polyline in UNIX time format', format: 'integer', example: 1692538740))]
     public int $departure;
 
-    #[OA\Property(title: 'lineName', description: 'name of line', format: 'string', example: 'ICE 123')]
+    #[OA\Property(schema: new OA\Schema(title: 'lineName', description: 'name of line', format: 'string', example: 'ICE 123'))]
     public string $lineName;
 
     /**
      * @deprecated how to remove this unnecessary property (use status model instead) without breaking the API?
      */
-    #[OA\Property(title: 'statusId', description: 'ID of status', format: 'int', example: 12345)]
+    #[OA\Property(schema: new OA\Schema(title: 'statusId', description: 'ID of status', format: 'int', example: 12345))]
     public int $statusId;
 
     public Status $status;

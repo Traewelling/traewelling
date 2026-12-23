@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Station;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 /**
  * @deprecated use v2\StationResource instead
@@ -13,23 +13,21 @@ use OpenApi\Attributes as OA;
     title: 'Station',
     required: ['id', 'uuid', 'name', 'latitude', 'longitude', 'areas', 'identifiers', 'time_offset', 'created_at'],
     properties: [
-        new OA\Property(property: 'id', type: 'integer', example: '1'),
-        new OA\Property(property: 'uuid', description: 'Stable identifier of this station. Will become the primary key later.', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000', nullable: true),
-        new OA\Property(property: 'name', type: 'string', example: 'Karlsruhe Hbf'),
-        new OA\Property(property: 'latitude', type: 'number', example: '48.993207'),
-        new OA\Property(property: 'longitude', type: 'number', example: '8.400977'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: '1')),
+        new OA\Property(property: 'uuid', schema: new OA\Schema(description: 'Stable identifier of this station. Will become the primary key later.', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000', nullable: true)),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Karlsruhe Hbf')),
+        new OA\Property(property: 'latitude', schema: new OA\Schema(type: 'number', example: '48.993207')),
+        new OA\Property(property: 'longitude', schema: new OA\Schema(type: 'number', example: '8.400977')),
         new OA\Property(
             property: 'areas',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/AreaResource'),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/AreaResource')),
         ),
         new OA\Property(
             property: 'identifiers',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/StationIdentifierResource'),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StationIdentifierResource')),
         ),
-        new OA\Property(property: 'time_offset', type: 'integer', example: '60', nullable: true),
-        new OA\Property(property: 'created_at', type: 'string', format: 'date-time', nullable: true),
+        new OA\Property(property: 'time_offset', schema: new OA\Schema(type: 'integer', example: '60', nullable: true)),
+        new OA\Property(property: 'created_at', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
     ],
     deprecated: false,
 )]

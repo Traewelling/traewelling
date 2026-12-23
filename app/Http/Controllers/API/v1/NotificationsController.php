@@ -7,29 +7,29 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class NotificationsController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/notifications/unread/count',
         operationId: 'getUnreadCount',
         description: 'Returns count of unread notifications of a authenticated user',
         summary: 'Get count of unread notifications for authenticated user',
         security: [
-            ['passport' => []],
-            ['token' => []],
-            ['passport' => ['read-notifications']],
-            ['token' => []],
+            new OA\Security\Requirement(scheme: 'passport'),
+            new OA\Security\Requirement(scheme: 'token'),
+            new OA\Security\Requirement(scheme: 'passport', scopes: ['read-notifications']),
+            new OA\Security\Requirement(scheme: 'token'),
         ],
         tags: ['Notifications'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', type: 'integer', example: 2)],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(type: 'integer', example: 2))],
                 ),
             ),
             new OA\Response(response: 401, description: 'Unauthorized'),
@@ -40,34 +40,33 @@ class NotificationsController extends Controller
         return $this->sendResponse(Auth::user()->unreadNotifications->count());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/notifications',
         operationId: 'listNotifications',
         description: 'Returns paginated notifications of a authenticated. We recommend to use `GET /v2/notifications` instead.',
         summary: 'Get paginated notifications for authenticated user',
         security: [
-            ['passport' => []],
-            ['token' => []],
-            ['passport' => ['read-notifications']],
-            ['token' => []],
+            new OA\Security\Requirement(scheme: 'passport'),
+            new OA\Security\Requirement(scheme: 'token'),
+            new OA\Security\Requirement(scheme: 'passport', scopes: ['read-notifications']),
+            new OA\Security\Requirement(scheme: 'token'),
         ],
         tags: ['Notifications'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/Notification'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/Notification')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
                         new OA\Property(
                             property: 'meta',
-                            ref: '#/components/schemas/PaginationMeta',
+                            schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta'),
                         ),
                     ],
                 ),
@@ -80,11 +79,11 @@ class NotificationsController extends Controller
         return UserNotificationResource::collection(Auth::user()->notifications()->simplePaginate(15));
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/notifications/{id}',
         operationId: 'deleteNotification',
         summary: 'Delete notification',
-        security: [['passport' => ['write-notifications']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-notifications']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         parameters: [
             new OA\Parameter(
@@ -115,11 +114,11 @@ class NotificationsController extends Controller
         return response()->noContent();
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/notifications/read/{id}',
         operationId: 'markAsRead',
         summary: 'Mark notification as read',
-        security: [['passport' => ['write-notifications']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-notifications']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         parameters: [
             new OA\Parameter(
@@ -134,13 +133,12 @@ class NotificationsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/Notification',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/Notification', type: 'object'),
                         ),
                     ],
                 ),
@@ -162,11 +160,11 @@ class NotificationsController extends Controller
         return $this->sendResponse(new UserNotificationResource($notification));
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/notifications/unread/{id}',
         operationId: 'markAsUnread',
         summary: 'Mark notification as unread',
-        security: [['passport' => ['write-notifications']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-notifications']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         parameters: [
             new OA\Parameter(
@@ -181,13 +179,12 @@ class NotificationsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/Notification',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/Notification', type: 'object'),
                         ),
                     ],
                 ),
@@ -209,19 +206,19 @@ class NotificationsController extends Controller
         return $this->sendResponse(new UserNotificationResource($notification));
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/notifications/read/all',
         operationId: 'markAllAsRead',
         summary: 'Mark all notification as read',
-        security: [['passport' => ['write-notifications']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-notifications']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['status'],
-                    properties: [new OA\Property(property: 'status', type: 'string', example: 'success')],
+                    properties: [new OA\Property(property: 'status', schema: new OA\Schema(type: 'string', example: 'success'))],
                 ),
             ),
             new OA\Response(response: 401, description: 'Unauthorized'),

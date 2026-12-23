@@ -7,7 +7,7 @@ namespace App\Http\Resources\v2;
 use App\Models\Stopover;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'StopoverEventV2',
@@ -15,21 +15,17 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'time',
-            required: ['planned', 'real'],
-            properties: [
-                new OA\Property(property: 'planned', description: 'according to timetable records', type: 'string', format: 'date-time', example: '2022-07-17T11:37:00Z', nullable: true),
-                new OA\Property(property: 'real', description: 'according to live data', type: 'string', format: 'date-time', example: '2022-07-17T11:39:00Z', nullable: true),
-            ],
-            type: 'object',
+            schema: new OA\Schema(required: ['planned', 'real'], properties: [
+                new OA\Property(property: 'planned', schema: new OA\Schema(description: 'according to timetable records', type: 'string', format: 'date-time', example: '2022-07-17T11:37:00Z', nullable: true)),
+                new OA\Property(property: 'real', schema: new OA\Schema(description: 'according to live data', type: 'string', format: 'date-time', example: '2022-07-17T11:39:00Z', nullable: true)),
+            ], type: 'object'),
         ),
         new OA\Property(
             property: 'platform',
-            required: ['planned', 'real'],
-            properties: [
-                new OA\Property(property: 'planned', description: 'according to timetable records', type: 'string', example: '5', nullable: true),
-                new OA\Property(property: 'real', description: 'according to live data', type: 'string', example: '5 A-F', nullable: true),
-            ],
-            type: 'object',
+            schema: new OA\Schema(required: ['planned', 'real'], properties: [
+                new OA\Property(property: 'planned', schema: new OA\Schema(description: 'according to timetable records', type: 'string', example: '5', nullable: true)),
+                new OA\Property(property: 'real', schema: new OA\Schema(description: 'according to live data', type: 'string', example: '5 A-F', nullable: true)),
+            ], type: 'object'),
         ),
     ],
 )]

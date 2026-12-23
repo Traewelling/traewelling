@@ -5,50 +5,33 @@ declare(strict_types=1);
 namespace App\Dto\Transport;
 
 use App\Http\Resources\StationIdentifierResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(title: 'Station', description: 'train station model', required: ['id', 'uuid', 'name', 'latitude', 'longitude', 'ibnr', 'rilIdentifier', 'identifiers'], xml: new OA\Xml(name: 'Station'))]
 class Station
 {
-    #[OA\Property(title: 'id', description: 'id', example: '4711')]
+    #[OA\Property(schema: new OA\Schema(title: 'id', description: 'id', example: '4711'))]
     public readonly int $id;
 
-    #[OA\Property(
-        title: 'uuid',
-        description: 'Stable identifier of this station. Will become the primary key later.',
-        format: 'uuid',
-        example: '00000000-0000-0000-0000-000000000000',
-        nullable: true,
-    )]
+    #[OA\Property(schema: new OA\Schema(title: 'uuid', description: 'Stable identifier of this station. Will become the primary key later.', format: 'uuid', example: '00000000-0000-0000-0000-000000000000', nullable: true))]
     public readonly ?string $uuid;
 
-    #[OA\Property(title: 'name', description: 'name of the station', example: 'Karlsruhe Hbf')]
+    #[OA\Property(schema: new OA\Schema(title: 'name', description: 'name of the station', example: 'Karlsruhe Hbf'))]
     public readonly string $name;
 
-    #[OA\Property(title: 'latitude', description: 'latitude of the station', example: '48.991591')]
+    #[OA\Property(schema: new OA\Schema(title: 'latitude', description: 'latitude of the station', example: '48.991591'))]
     public readonly float $latitude;
 
-    #[OA\Property(title: 'longitude', description: 'longitude of the station', example: '8.400538')]
+    #[OA\Property(schema: new OA\Schema(title: 'longitude', description: 'longitude of the station', example: '8.400538'))]
     public readonly float $longitude;
 
-    #[OA\Property(title: 'ibnr', description: 'IBNR of the station', example: '8000191', nullable: true)]
+    #[OA\Property(schema: new OA\Schema(title: 'ibnr', description: 'IBNR of the station', example: '8000191', nullable: true))]
     public readonly ?int $ibnr;
 
-    #[OA\Property(
-        title: 'rilIdentifier',
-        description: 'Identifier specified in \'Richtline 100\' of the Deutsche Bahn',
-        example: 'RK',
-        nullable: true,
-    )]
+    #[OA\Property(schema: new OA\Schema(title: 'rilIdentifier', description: 'Identifier specified in \'Richtline 100\' of the Deutsche Bahn', example: 'RK', nullable: true))]
     public readonly ?string $rilIdentifier;
 
-    #[OA\Property(
-        title: 'identifiers',
-        description: 'List of external station identifiers (IBNR, RIL100, IFOPT, Wikidata, MOTIS). Null when not loaded.',
-        type: 'array',
-        items: new OA\Items(ref: StationIdentifierResource::class),
-        nullable: true,
-    )]
+    #[OA\Property(schema: new OA\Schema(title: 'identifiers', description: 'List of external station identifiers (IBNR, RIL100, IFOPT, Wikidata, MOTIS). Null when not loaded.', type: 'array', items: new OA\Schema\Items(ref: StationIdentifierResource::class), nullable: true))]
     public readonly ?array $identifiers;
 
     public function setId(int $id): self

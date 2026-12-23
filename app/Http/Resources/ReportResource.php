@@ -12,51 +12,45 @@ use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'ReportResource',
     required: ['id', 'status', 'subject_type', 'subject_id', 'subject', 'other_unresolved_reports', 'reason', 'description', 'reporter', 'created_at', 'activities'],
     properties: [
-        new OA\Property(property: 'id', type: 'string', format: 'uuid', example: '123e4567-e89b-12d3-a456-426614174000'),
-        new OA\Property(property: 'status', type: 'string', example: 'open', enum: ['open', 'waiting', 'closed']),
-        new OA\Property(property: 'subject_type', type: 'string', example: 'Status'),
-        new OA\Property(property: 'subject_id', type: 'integer', example: 1),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'string', format: 'uuid', example: '123e4567-e89b-12d3-a456-426614174000')),
+        new OA\Property(property: 'status', schema: new OA\Schema(type: 'string', example: 'open', enum: ['open', 'waiting', 'closed'])),
+        new OA\Property(property: 'subject_type', schema: new OA\Schema(type: 'string', example: 'Status')),
+        new OA\Property(property: 'subject_id', schema: new OA\Schema(type: 'integer', example: 1)),
         new OA\Property(
             property: 'subject',
-            description: 'Null if the subject no longer exists',
-            required: ['uuid', 'user', 'body', 'name', 'line_name', 'origin', 'destination', 'manual_trip'],
-            properties: [
-                new OA\Property(property: 'uuid', type: 'string', format: 'uuid', nullable: true),
-                new OA\Property(property: 'user', ref: LightUserResource::class, nullable: true),
-                new OA\Property(property: 'body', type: 'string', nullable: true),
-                new OA\Property(property: 'name', type: 'string', nullable: true),
-                new OA\Property(property: 'line_name', type: 'string', nullable: true),
-                new OA\Property(property: 'origin', type: 'string', nullable: true),
-                new OA\Property(property: 'destination', type: 'string', nullable: true),
-                new OA\Property(property: 'manual_trip', type: 'boolean', nullable: true),
-            ],
-            type: 'object',
-            nullable: true,
+            schema: new OA\Schema(description: 'Null if the subject no longer exists', required: ['uuid', 'user', 'body', 'name', 'line_name', 'origin', 'destination', 'manual_trip'], properties: [
+                new OA\Property(property: 'uuid', schema: new OA\Schema(type: 'string', format: 'uuid', nullable: true)),
+                new OA\Property(property: 'user', schema: new OA\Schema(ref: LightUserResource::class, nullable: true)),
+                new OA\Property(property: 'body', schema: new OA\Schema(type: 'string', nullable: true)),
+                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', nullable: true)),
+                new OA\Property(property: 'line_name', schema: new OA\Schema(type: 'string', nullable: true)),
+                new OA\Property(property: 'origin', schema: new OA\Schema(type: 'string', nullable: true)),
+                new OA\Property(property: 'destination', schema: new OA\Schema(type: 'string', nullable: true)),
+                new OA\Property(property: 'manual_trip', schema: new OA\Schema(type: 'boolean', nullable: true)),
+            ], type: 'object', nullable: true),
         ),
-        new OA\Property(property: 'other_unresolved_reports', description: 'Other open or waiting reports on the same subject', type: 'integer'),
-        new OA\Property(property: 'reason', type: 'string', nullable: true, enum: ['inappropriate', 'implausible', 'spam', 'illegal', 'other']),
-        new OA\Property(property: 'description', type: 'string', nullable: true),
-        new OA\Property(property: 'reporter', ref: '#/components/schemas/LightUserResource', nullable: true),
-        new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+        new OA\Property(property: 'other_unresolved_reports', schema: new OA\Schema(description: 'Other open or waiting reports on the same subject', type: 'integer')),
+        new OA\Property(property: 'reason', schema: new OA\Schema(type: 'string', nullable: true, enum: ['inappropriate', 'implausible', 'spam', 'illegal', 'other'])),
+        new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'reporter', schema: new OA\Schema(ref: '#/components/schemas/LightUserResource', nullable: true)),
+        new OA\Property(property: 'created_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
         new OA\Property(
             property: 'activities',
-            type: 'array',
-            items: new OA\Items(
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                 properties: [
-                    new OA\Property(property: 'id', type: 'integer'),
-                    new OA\Property(property: 'description', type: 'string'),
-                    new OA\Property(property: 'causer', ref: '#/components/schemas/LightUserResource', nullable: true),
-                    new OA\Property(property: 'properties', type: 'object', nullable: true),
-                    new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+                    new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+                    new OA\Property(property: 'description', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'causer', schema: new OA\Schema(ref: '#/components/schemas/LightUserResource', nullable: true)),
+                    new OA\Property(property: 'properties', schema: new OA\Schema(type: 'object', nullable: true)),
+                    new OA\Property(property: 'created_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
                 ],
-            ),
-            nullable: true,
+            ), nullable: true),
         ),
     ],
 )]

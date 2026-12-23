@@ -13,28 +13,28 @@ use DateTimeZone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'UpdateProfileInformationRequest',
     description: 'All fields are optional. Only send what you want to change.',
     properties: [
-        new OA\Property(property: 'username', type: 'string', example: 'gertrud123', maxLength: 25),
-        new OA\Property(property: 'displayName', type: 'string', example: 'Gertrud', maxLength: 50),
-        new OA\Property(property: 'privateProfile', type: 'boolean', example: false, nullable: true),
-        new OA\Property(property: 'preventIndex', type: 'boolean', example: false, nullable: true),
-        new OA\Property(property: 'privacyHideDays', type: 'integer', example: 1, nullable: true),
-        new OA\Property(property: 'defaultStatusVisibility', ref: StatusVisibility::class, nullable: true),
-        new OA\Property(property: 'mastodonVisibility', ref: MastodonVisibility::class, nullable: true),
-        new OA\Property(property: 'mapProvider', ref: MapProvider::class, nullable: true),
-        new OA\Property(property: 'friendCheckin', ref: FriendCheckinSetting::class, nullable: true),
-        new OA\Property(property: 'likesEnabled', type: 'boolean', example: true, nullable: true),
-        new OA\Property(property: 'pointsEnabled', type: 'boolean', example: true, nullable: true),
-        new OA\Property(property: 'bio', type: 'string', example: 'Hi there! I am Gertrud!', nullable: true, maxLength: 255),
-        new OA\Property(property: 'experimental', description: 'Experimental features enabled', type: 'boolean', example: false),
-        new OA\Property(property: 'profileLinks', type: 'array', items: new OA\Items(ref: ProfileLinkResource::class), nullable: true),
-        new OA\Property(property: 'timezone', type: 'string', example: 'Europe/Berlin'),
-        new OA\Property(property: 'language', type: 'string', example: 'de'),
+        new OA\Property(property: 'username', schema: new OA\Schema(type: 'string', example: 'gertrud123', maxLength: 25)),
+        new OA\Property(property: 'displayName', schema: new OA\Schema(type: 'string', example: 'Gertrud', maxLength: 50)),
+        new OA\Property(property: 'privateProfile', schema: new OA\Schema(type: 'boolean', example: false, nullable: true)),
+        new OA\Property(property: 'preventIndex', schema: new OA\Schema(type: 'boolean', example: false, nullable: true)),
+        new OA\Property(property: 'privacyHideDays', schema: new OA\Schema(type: 'integer', example: 1, nullable: true)),
+        new OA\Property(property: 'defaultStatusVisibility', schema: new OA\Schema(ref: StatusVisibility::class, nullable: true)),
+        new OA\Property(property: 'mastodonVisibility', schema: new OA\Schema(ref: MastodonVisibility::class, nullable: true)),
+        new OA\Property(property: 'mapProvider', schema: new OA\Schema(ref: MapProvider::class, nullable: true)),
+        new OA\Property(property: 'friendCheckin', schema: new OA\Schema(ref: FriendCheckinSetting::class, nullable: true)),
+        new OA\Property(property: 'likesEnabled', schema: new OA\Schema(type: 'boolean', example: true, nullable: true)),
+        new OA\Property(property: 'pointsEnabled', schema: new OA\Schema(type: 'boolean', example: true, nullable: true)),
+        new OA\Property(property: 'bio', schema: new OA\Schema(type: 'string', example: 'Hi there! I am Gertrud!', nullable: true, maxLength: 255)),
+        new OA\Property(property: 'experimental', schema: new OA\Schema(description: 'Experimental features enabled', type: 'boolean', example: false)),
+        new OA\Property(property: 'profileLinks', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ProfileLinkResource::class), nullable: true)),
+        new OA\Property(property: 'timezone', schema: new OA\Schema(type: 'string', example: 'Europe/Berlin')),
+        new OA\Property(property: 'language', schema: new OA\Schema(type: 'string', example: 'de')),
     ],
 )]
 class UpdateProfileInformationRequest extends FormRequest

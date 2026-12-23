@@ -3,7 +3,7 @@
 namespace App\Dto\GeoJson;
 
 use Illuminate\Support\Collection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'FeatureCollection',
@@ -13,13 +13,13 @@ use OpenApi\Attributes as OA;
 )]
 class FeatureCollection implements \JsonSerializable
 {
-    #[OA\Property(title: 'type', example: 'FeatureCollection')]
+    #[OA\Property(schema: new OA\Schema(title: 'type', example: 'FeatureCollection'))]
     private string $type;
 
     /**
      * @var Collection<Feature>
      */
-    #[OA\Property(property: 'features', type: 'array', items: new OA\Items(ref: '#/components/schemas/Coordinate'))]
+    #[OA\Property(property: 'features', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/Coordinate')))]
     public Collection $features;
 
     public function __construct(Collection $features, string $type = 'FeatureCollection')

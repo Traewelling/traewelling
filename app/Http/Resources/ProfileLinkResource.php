@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use App\Models\ProfileLink;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'ProfileLinkResource',
@@ -14,11 +14,9 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'name',
-            type: 'string',
-            example: 'website',
-            enum: ['website', 'instagram', 'bluesky', 'facebook', 'mastodon', 'tiktok', 'github'],
+            schema: new OA\Schema(type: 'string', example: 'website', enum: ['website', 'instagram', 'bluesky', 'facebook', 'mastodon', 'tiktok', 'github']),
         ),
-        new OA\Property(property: 'url', type: 'string', example: 'https://traewelling.de'),
+        new OA\Property(property: 'url', schema: new OA\Schema(type: 'string', example: 'https://traewelling.de')),
     ],
 )]
 class ProfileLinkResource extends JsonResource

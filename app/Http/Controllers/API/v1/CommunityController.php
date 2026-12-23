@@ -10,28 +10,28 @@ use App\Models\ContributionHistory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Tag(name: 'Community', description: 'Community contribution system endpoints')]
 class CommunityController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/community/profile',
         operationId: 'getCommunityProfile',
         description: 'Returns contribution XP, level, and progress information for the authenticated user',
         summary: 'Get your contribution profile',
-        security: [['passport' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport')],
         tags: ['Community'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/CommunityProfile',
+                            schema: new OA\Schema(ref: '#/components/schemas/CommunityProfile'),
                         ),
                     ],
                 ),
@@ -46,12 +46,12 @@ class CommunityController extends Controller
         return $this->sendResponse(new CommunityProfileResource($user));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/community/history',
         operationId: 'getCommunityHistory',
         description: 'Returns a cursor-paginated list of contribution history entries for the authenticated user',
         summary: 'Get your contribution history',
-        security: [['passport' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport')],
         tags: ['Community'],
         parameters: [
             new OA\Parameter(
@@ -73,13 +73,12 @@ class CommunityController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/ContributionHistory'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/ContributionHistory')),
                         ),
                     ],
                 ),

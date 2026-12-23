@@ -19,25 +19,23 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class UserController extends Controller
 {
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/settings/account',
         operationId: 'deleteUserAccount',
         description: 'Deletes the Account for the user and all posts created by it',
         summary: 'Delete User Account',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 properties: [
                     new OA\Property(
                         property: 'confirmation',
-                        title: 'confirmation',
-                        description: 'Username of the to be deleted account (needs to match the currently logged in user)',
-                        example: 'Gertrud123',
+                        schema: new OA\Schema(title: 'confirmation', description: 'Username of the to be deleted account (needs to match the currently logged in user)', example: 'Gertrud123'),
                     ),
                 ],
             ),
@@ -65,12 +63,12 @@ class UserController extends Controller
         return $this->sendResponse(true);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/{username}/statuses',
         operationId: 'getStatusesForUser',
         description: 'Returns paginated statuses of a single user specified by the username',
         summary: '[Auth optional] Get paginated statuses for single user',
-        security: [['passport' => []], ['token' => []], ['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token'), new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User', 'Status'],
         parameters: [
             new OA\Parameter(
@@ -91,16 +89,15 @@ class UserController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/StatusResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StatusResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),
@@ -129,12 +126,12 @@ class UserController extends Controller
     /**
      * @todo Maybe put this into another method?
      */
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/{username}',
         operationId: 'showUser',
         description: 'Returns general information, metadata and statistics for a user',
         summary: '[Auth optional] Get information for single user',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User'],
         parameters: [
             new OA\Parameter(
@@ -155,28 +152,27 @@ class UserController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/UserResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/UserResource'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),
             new OA\Response(
                 response: 403,
                 description: 'Forbidden, User is blocked',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['message', 'reason', 'user'],
                     properties: [
                         new OA\Property(
                             property: 'message',
-                            type: 'string',
-                            example: 'User not accessible.',
+                            schema: new OA\Schema(type: 'string', example: 'User not accessible.'),
                         ),
                         new OA\Property(
                             property: 'reason',
-                            ref: '#/components/schemas/ViewUserForbiddenReason',
+                            schema: new OA\Schema(ref: '#/components/schemas/ViewUserForbiddenReason'),
                         ),
-                        new OA\Property(property: 'user', ref: '#/components/schemas/UserResource'),
+                        new OA\Property(property: 'user', schema: new OA\Schema(ref: '#/components/schemas/UserResource')),
                     ],
                 ),
             ),
@@ -204,12 +200,12 @@ class UserController extends Controller
         return new UserResource($user);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/user/{id}/block',
         operationId: 'createBlock',
         description: 'Block a specific user. That user will not be able to see your statuses or profile information, and cannot send you follow requests. Public statuses are still visible through the incognito mode.',
         summary: 'Block a user',
-        security: [['passport' => ['write-block']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-block']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Hide and Block'],
         parameters: [
             new OA\Parameter(
@@ -227,9 +223,9 @@ class UserController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/UserResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/UserResource'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),
@@ -262,12 +258,12 @@ class UserController extends Controller
         }
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/user/{id}/block',
         operationId: 'destroyBlock',
         description: 'Unblock a specific user. They are now able to see your statuses and profile information again, and send you follow requests.',
         summary: 'Unmute a user',
-        security: [['passport' => ['write-block']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-block']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Hide and Block'],
         parameters: [
             new OA\Parameter(
@@ -285,9 +281,9 @@ class UserController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/UserResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/UserResource'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),
@@ -320,12 +316,12 @@ class UserController extends Controller
         }
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/user/{id}/mute',
         operationId: 'createMute',
         description: 'Mute a specific user. That way they will not be shown on your dashboard and in the active journeys tab',
         summary: 'Mute a user',
-        security: [['passport' => ['write-block']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-block']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Hide and Block'],
         parameters: [
             new OA\Parameter(
@@ -343,9 +339,9 @@ class UserController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/UserResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/UserResource'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),
@@ -377,12 +373,12 @@ class UserController extends Controller
         }
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/user/{id}/mute',
         operationId: 'destroyMute',
         description: 'Unmute a specific user. That way they will be shown on your dashboard and in the active journeys tab again',
         summary: 'Unmute a user',
-        security: [['passport' => ['write-block']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-block']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Hide and Block'],
         parameters: [
             new OA\Parameter(
@@ -400,9 +396,9 @@ class UserController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/UserResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/UserResource'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),
@@ -434,20 +430,20 @@ class UserController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/users/self/blocks',
         operationId: 'getBlockedUsers',
         description: 'Returns all users blocked by the authenticated user.',
         summary: 'List blocked users',
-        security: [['passport' => ['write-blocks']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-blocks']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Hide and Block'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: LightUserResource::class))],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: LightUserResource::class)))],
                 )
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -458,21 +454,21 @@ class UserController extends Controller
         return LightUserResource::collection(auth()->user()->blockedUsers()->cursorPaginate());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/users/self/mutes',
         operationId: 'getMutedUsers',
         description: 'Returns all users muted by the authenticated user.',
         summary: 'List muted users',
-        security: [['passport' => ['write-blocks']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-blocks']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Hide and Block'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
 
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: LightUserResource::class))],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: LightUserResource::class)))],
                 )
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -483,12 +479,12 @@ class UserController extends Controller
         return LightUserResource::collection(auth()->user()->mutedUsers()->cursorPaginate());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/search/{query}',
         operationId: 'searchUsers',
         description: 'Returns paginated search results for a user based on the given query.',
         summary: 'Get paginated search results for combined search on username and (display)name',
-        security: [['passport' => ['read-search']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-search']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User'],
         parameters: [
             new OA\Parameter(
@@ -509,16 +505,15 @@ class UserController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/UserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/UserResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),
@@ -534,12 +529,12 @@ class UserController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/search',
         operationId: 'searchUsersByParameters',
         description: 'Returns paginated search results for users based on the given parameters.',
         summary: 'Get paginated search results for users by either username or (display)name',
-        security: [['passport' => ['read-search']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-search']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User'],
         parameters: [
             new OA\Parameter(
@@ -566,16 +561,15 @@ class UserController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/UserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/UserResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),

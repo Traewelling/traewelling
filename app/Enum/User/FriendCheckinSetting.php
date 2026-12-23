@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enum\User;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'FriendCheckinSetting',

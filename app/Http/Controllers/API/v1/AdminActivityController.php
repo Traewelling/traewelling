@@ -7,17 +7,17 @@ namespace App\Http\Controllers\API\v1;
 use App\Http\Resources\ActivityLogResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use Spatie\Activitylog\Models\Activity;
 
 class AdminActivityController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/activity',
         operationId: 'getAdminActivity',
         description: 'Requires "view activity" permission. Returns the last 3 months of activity log entries, excluding system entries.',
         summary: 'List activity log',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -28,10 +28,10 @@ class AdminActivityController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Paginated activity log',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: ActivityLogResource::class)),
+                        new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ActivityLogResource::class))),
                     ],
                 ),
             ),

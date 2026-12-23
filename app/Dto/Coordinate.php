@@ -6,26 +6,21 @@ namespace App\Dto;
 
 use App\Dto\GeoJson\Feature;
 use JsonSerializable;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use stdClass;
 
 #[OA\Schema(title: 'Coordinate', description: 'GeoJson Coordinates', required: ['type', 'properties', 'geometry'], xml: new OA\Xml(name: 'Coordinate'))]
 readonly class Coordinate implements JsonSerializable
 {
-    #[OA\Property(property: 'type', example: 'Feature')]
-    #[OA\Property(property: 'properties', type: 'object', example: '{}')]
-    #[OA\Property(
-        property: 'geometry',
-        properties: [
-            new OA\Property(property: 'type', type: 'string', example: 'Point'),
-            new OA\Property(
-                property: 'coordinates',
-                type: 'array',
-                items: new OA\Items(example: '[8.39767,49.01625]'),
-            ),
-        ],
-        type: 'object',
-    )]
+    #[OA\Property(property: 'type', schema: new OA\Schema(example: 'Feature'))]
+    #[OA\Property(property: 'properties', schema: new OA\Schema(type: 'object', example: '{}'))]
+    #[OA\Property(property: 'geometry', schema: new OA\Schema(properties: [
+        new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', example: 'Point')),
+        new OA\Property(
+            property: 'coordinates',
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(example: '[8.39767,49.01625]')),
+        ),
+    ], type: 'object'))]
     public float $latitude;
 
     public float $longitude;

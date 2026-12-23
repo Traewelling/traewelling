@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ChangelogResource;
 use App\Services\ChangelogService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class ChangelogController extends Controller
 {
@@ -17,20 +17,19 @@ class ChangelogController extends Controller
         $this->backendController = $backendController;
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/app/changelog',
         operationId: 'getChangelog',
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: ChangelogResource::class)
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ChangelogResource::class))
                         ),
                     ]
                 )

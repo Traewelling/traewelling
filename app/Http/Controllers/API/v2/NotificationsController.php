@@ -10,15 +10,15 @@ use App\Http\Resources\LinksResource;
 use App\Http\Resources\UserNotificationResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class NotificationsController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v2/notifications',
         operationId: 'listNotificationsV2',
         summary: 'Get cursor paginated notifications for authenticated user',
-        security: [['passport' => ['read-notifications']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-notifications']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -27,16 +27,15 @@ class NotificationsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: UserNotificationResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: UserNotificationResource::class)),
                         ),
-                        new OA\Property(property: 'links', ref: LinksResource::class),
-                        new OA\Property(property: 'meta', ref: CursorPaginationMetaResource::class),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: LinksResource::class)),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: CursorPaginationMetaResource::class)),
                     ],
                 ),
             ),

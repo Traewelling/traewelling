@@ -8,28 +8,27 @@ use App\Models\Webhook;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class WebhookController extends APIController
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/webhooks',
         operationId: 'getWebhooks',
         description: 'Returns all webhooks which are created for the current user and which the current authorized applicaton has access to.',
         summary: 'Get webhooks for current user and current application.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Webhooks'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/WebhookResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/WebhookResource')),
                         ),
                     ],
                 ),
@@ -49,12 +48,12 @@ class WebhookController extends APIController
         return WebhookResource::collection($query->get());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/webhooks/{id}',
         operationId: 'getSingleWebhook',
         description: 'Returns a single webhook Object, if user and application is authorized to see it',
         summary: 'Get single webhook',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Webhooks'],
         parameters: [
             new OA\Parameter(
@@ -69,9 +68,9 @@ class WebhookController extends APIController
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/WebhookResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/WebhookResource'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),
@@ -91,12 +90,12 @@ class WebhookController extends APIController
         return new WebhookResource($webhook);
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/webhooks/{id}',
         operationId: 'deleteWebhook',
         description: '',
         summary: 'Delete a webhook if the user and application is authorized to do',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Webhooks'],
         parameters: [
             new OA\Parameter(

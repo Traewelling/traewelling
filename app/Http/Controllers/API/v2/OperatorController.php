@@ -11,15 +11,15 @@ use App\Http\Resources\v2\OperatorResource;
 use App\Repositories\OperatorRepository;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class OperatorController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v2/operators',
         operationId: 'listOperatorsV2',
         summary: 'Get a list of operators, optionally filtered by name.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         parameters: [
             new OA\Parameter(
@@ -35,16 +35,15 @@ class OperatorController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: OperatorResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: OperatorResource::class)),
                         ),
-                        new OA\Property(property: 'links', ref: LinksResource::class),
-                        new OA\Property(property: 'meta', ref: CursorPaginationMetaResource::class),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: LinksResource::class)),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: CursorPaginationMetaResource::class)),
                     ],
                 ),
             ),

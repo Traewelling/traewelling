@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class AlertController extends Controller
 {
@@ -20,7 +20,7 @@ class AlertController extends Controller
         private readonly PrivacyPolicyService $privacyPolicyService,
     ) {}
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/alerts',
         operationId: 'getAlerts',
         summary: 'Get alerts. Without ?all returns only currently active alerts. With ?all=true (admin only) returns all alerts with cursor pagination.',
@@ -33,13 +33,12 @@ class AlertController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'List of alerts',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/AlertResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/AlertResource')),
                         ),
                     ],
                 ),
@@ -114,11 +113,11 @@ class AlertController extends Controller
         return AlertResource::collection($alerts);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/alerts/{id}',
         operationId: 'getAlert',
         summary: 'Get a single alert. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
@@ -127,9 +126,9 @@ class AlertController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Alert details.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/AlertResource')]
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/AlertResource'))]
                 )
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -143,26 +142,26 @@ class AlertController extends Controller
         return new AlertResource($alert->load('translations'));
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/alerts',
         operationId: 'createAlert',
         summary: 'Create a new alert. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['type', 'active_from', 'title_de', 'content_de', 'title_en', 'content_en'],
                 properties: [
-                    new OA\Property(property: 'type', type: 'string', enum: ['info', 'warning', 'danger', 'success']),
-                    new OA\Property(property: 'active_from', type: 'string', format: 'date'),
-                    new OA\Property(property: 'active_until', type: 'string', format: 'date', nullable: true),
-                    new OA\Property(property: 'title_de', type: 'string'),
-                    new OA\Property(property: 'content_de', type: 'string'),
-                    new OA\Property(property: 'title_en', type: 'string'),
-                    new OA\Property(property: 'content_en', type: 'string'),
-                    new OA\Property(property: 'url_de', type: 'string', nullable: true),
-                    new OA\Property(property: 'url_en', type: 'string', nullable: true),
-                    new OA\Property(property: 'url', type: 'string', nullable: true),
+                    new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', enum: ['info', 'warning', 'danger', 'success'])),
+                    new OA\Property(property: 'active_from', schema: new OA\Schema(type: 'string', format: 'date')),
+                    new OA\Property(property: 'active_until', schema: new OA\Schema(type: 'string', format: 'date', nullable: true)),
+                    new OA\Property(property: 'title_de', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'content_de', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'title_en', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'content_en', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'url_de', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'url_en', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'url', schema: new OA\Schema(type: 'string', nullable: true)),
                 ],
             ),
         ),
@@ -171,9 +170,9 @@ class AlertController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Alert created.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/AlertResource')]
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/AlertResource'))]
                 )
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -189,26 +188,26 @@ class AlertController extends Controller
         return new AlertResource($alert);
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/alerts/{id}',
         operationId: 'updateAlert',
         summary: 'Update an alert. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['type', 'active_from', 'title_de', 'content_de', 'title_en', 'content_en'],
                 properties: [
-                    new OA\Property(property: 'type', type: 'string', enum: ['info', 'warning', 'danger', 'success']),
-                    new OA\Property(property: 'active_from', type: 'string', format: 'date'),
-                    new OA\Property(property: 'active_until', type: 'string', format: 'date', nullable: true),
-                    new OA\Property(property: 'title_de', type: 'string'),
-                    new OA\Property(property: 'content_de', type: 'string'),
-                    new OA\Property(property: 'title_en', type: 'string'),
-                    new OA\Property(property: 'content_en', type: 'string'),
-                    new OA\Property(property: 'url_de', type: 'string', nullable: true),
-                    new OA\Property(property: 'url_en', type: 'string', nullable: true),
-                    new OA\Property(property: 'url', type: 'string', nullable: true),
+                    new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', enum: ['info', 'warning', 'danger', 'success'])),
+                    new OA\Property(property: 'active_from', schema: new OA\Schema(type: 'string', format: 'date')),
+                    new OA\Property(property: 'active_until', schema: new OA\Schema(type: 'string', format: 'date', nullable: true)),
+                    new OA\Property(property: 'title_de', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'content_de', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'title_en', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'content_en', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'url_de', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'url_en', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'url', schema: new OA\Schema(type: 'string', nullable: true)),
                 ],
             ),
         ),
@@ -220,9 +219,9 @@ class AlertController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Alert updated.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/AlertResource')]
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/AlertResource'))]
                 )
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -239,11 +238,11 @@ class AlertController extends Controller
         return new AlertResource($alert);
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/alerts/{id}',
         operationId: 'deleteAlert',
         summary: 'Delete an alert. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),

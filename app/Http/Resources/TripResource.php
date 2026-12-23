@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Trip;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 /**
  * @deprecated use v2\TripResource instead
@@ -14,32 +14,28 @@ use OpenApi\Attributes as OA;
     title: 'TripResource',
     required: ['id', 'uuid', 'tripId', 'category', 'mode', 'number', 'lineName', 'journeyNumber', 'origin', 'destination', 'operator', 'stopovers', 'checkinCount', 'dataSource'],
     properties: [
-        new OA\Property(property: 'id', type: 'integer', example: 1),
-        new OA\Property(property: 'uuid', description: 'Stable identifier of this trip. Will become the primary key later.', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000', nullable: true),
-        new OA\Property(property: 'tripId', description: 'Internal trip identifier (use this for the checkin flow)', type: 'string', example: '00000000-0000-0000-0000-000000000000'),
-        new OA\Property(property: 'category', ref: '#/components/schemas/HafasTravelType'),
-        new OA\Property(property: 'mode', ref: '#/components/schemas/MotisCategory', nullable: true),
-        new OA\Property(property: 'number', type: 'string', example: '4-a6s4-4'),
-        new OA\Property(property: 'lineName', type: 'string', example: 'S 4'),
-        new OA\Property(property: 'journeyNumber', type: 'integer', example: '34427'),
-        new OA\Property(property: 'origin', ref: '#/components/schemas/Station'),
-        new OA\Property(property: 'destination', ref: '#/components/schemas/Station'),
-        new OA\Property(property: 'operator', ref: OperatorResource::class, nullable: true),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
+        new OA\Property(property: 'uuid', schema: new OA\Schema(description: 'Stable identifier of this trip. Will become the primary key later.', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000', nullable: true)),
+        new OA\Property(property: 'tripId', schema: new OA\Schema(description: 'Internal trip identifier (use this for the checkin flow)', type: 'string', example: '00000000-0000-0000-0000-000000000000')),
+        new OA\Property(property: 'category', schema: new OA\Schema(ref: '#/components/schemas/HafasTravelType')),
+        new OA\Property(property: 'mode', schema: new OA\Schema(ref: '#/components/schemas/MotisCategory', nullable: true)),
+        new OA\Property(property: 'number', schema: new OA\Schema(type: 'string', example: '4-a6s4-4')),
+        new OA\Property(property: 'lineName', schema: new OA\Schema(type: 'string', example: 'S 4')),
+        new OA\Property(property: 'journeyNumber', schema: new OA\Schema(type: 'integer', example: '34427')),
+        new OA\Property(property: 'origin', schema: new OA\Schema(ref: '#/components/schemas/Station')),
+        new OA\Property(property: 'destination', schema: new OA\Schema(ref: '#/components/schemas/Station')),
+        new OA\Property(property: 'operator', schema: new OA\Schema(ref: OperatorResource::class, nullable: true)),
         new OA\Property(
             property: 'stopovers',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/StopoverResource'),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StopoverResource')),
         ),
         new OA\Property(
             property: 'checkinCount',
-            description: 'Total number of checkins on this trip, including those you cannot see. A trip can only be deleted while this is 0.',
-            type: 'integer',
-            example: 3,
+            schema: new OA\Schema(description: 'Total number of checkins on this trip, including those you cannot see. A trip can only be deleted while this is 0.', type: 'integer', example: 3),
         ),
         new OA\Property(
             property: 'dataSource',
-            ref: '#/components/schemas/DataSourceResource',
-            nullable: true,
+            schema: new OA\Schema(ref: '#/components/schemas/DataSourceResource', nullable: true),
         ),
     ],
     deprecated: false,

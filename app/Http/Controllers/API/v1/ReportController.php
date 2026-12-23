@@ -15,15 +15,15 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class ReportController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/reports',
         operationId: 'listReports',
         summary: 'List all reports. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Report'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -42,13 +42,12 @@ class ReportController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Paginated list of reports.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/ReportResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/ReportResource')),
                         ),
                     ],
                 ),
@@ -76,11 +75,11 @@ class ReportController extends Controller
         ));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/reports/{id}',
         operationId: 'getReport',
         summary: 'Get a single report with activity log. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Report'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
@@ -89,10 +88,10 @@ class ReportController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Report details including activity log.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', ref: '#/components/schemas/ReportResource'),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/ReportResource')),
                     ],
                 ),
             ),
@@ -109,33 +108,28 @@ class ReportController extends Controller
         return new ReportResource($report);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/reports',
         operationId: 'createReport',
         summary: 'Report a Status, Event or User to the admins.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['subjectType', 'subjectId', 'reason', 'description'],
                 properties: [
                     new OA\Property(
                         property: 'subjectType',
-                        type: 'string',
-                        example: 'Status',
-                        enum: ['Event', 'Status', 'Trip', 'User'],
+                        schema: new OA\Schema(type: 'string', example: 'Status', enum: ['Event', 'Status', 'Trip', 'User']),
                     ),
-                    new OA\Property(property: 'subjectId', description: 'UUID of the subject. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+                    new OA\Property(property: 'subjectId', schema: new OA\Schema(description: 'UUID of the subject. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')])),
                     new OA\Property(
                         property: 'reason',
-                        type: 'string',
-                        example: 'inappropriate',
-                        enum: ['inappropriate', 'implausible', 'spam', 'illegal', 'other'],
+                        schema: new OA\Schema(type: 'string', example: 'inappropriate', enum: ['inappropriate', 'implausible', 'spam', 'illegal', 'other']),
                     ),
                     new OA\Property(
                         property: 'description',
-                        type: 'string',
-                        example: 'The status is inappropriate because...',
+                        schema: new OA\Schema(type: 'string', example: 'The status is inappropriate because...'),
                     ),
                 ],
             ),
@@ -168,19 +162,19 @@ class ReportController extends Controller
         return response()->noContent(201, ['Content-Type' => 'application/json']);
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/reports/{id}',
         operationId: 'updateReport',
         summary: 'Update a report status. Admin only.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['status'],
                 properties: [
-                    new OA\Property(property: 'status', type: 'string', enum: ['open', 'waiting', 'closed']),
-                    new OA\Property(property: 'description', type: 'string', nullable: true),
-                    new OA\Property(property: 'applyToSameSubject', description: 'Also update the other open and waiting reports on the same subject', type: 'boolean', nullable: true),
+                    new OA\Property(property: 'status', schema: new OA\Schema(type: 'string', enum: ['open', 'waiting', 'closed'])),
+                    new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'applyToSameSubject', schema: new OA\Schema(description: 'Also update the other open and waiting reports on the same subject', type: 'boolean', nullable: true)),
                 ],
             ),
         ),

@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Passport\Token;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class TokenController extends Controller
 {
@@ -18,22 +18,22 @@ class TokenController extends Controller
         parent::__construct();
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/security/tokens',
         operationId: 'getTokens',
         description: 'Get all active API tokens for the authenticated user',
         summary: 'Get active API tokens',
-        security: [['passport' => ['scope:extra-terminate-sessions']]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['scope:extra-terminate-sessions'])],
         tags: ['Security'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: Controller::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     type: 'object',
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/TokenResource')),
+                        new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/TokenResource'))),
                     ]
                 ),
             ),
@@ -44,24 +44,24 @@ class TokenController extends Controller
         return TokenResource::collection($this->tokenService->getActiveTokens(auth()->user()));
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/security/tokens',
         operationId: 'createToken',
         description: 'Create a new API token for the authenticated user. Requires a personal access token, third-party OAuth application tokens are not accepted.',
         summary: 'Create API token',
-        security: [['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Security'],
         responses: [
             new OA\Response(
                 response: 201,
                 description: Controller::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     type: 'object',
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', type: 'object', required: ['token'], properties: [
-                            new OA\Property(property: 'token', description: 'The newly created API token', type: 'string', example: 'abc123def456'),
-                        ]),
+                        new OA\Property(property: 'data', schema: new OA\Schema(type: 'object', required: ['token'], properties: [
+                            new OA\Property(property: 'token', schema: new OA\Schema(description: 'The newly created API token', type: 'string', example: 'abc123def456')),
+                        ])),
                     ]
                 ),
             ),
@@ -74,12 +74,12 @@ class TokenController extends Controller
         return $this->sendResponse(['token' => $token], 201);
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/security/tokens/{tokenId}',
         operationId: 'revokeToken',
         description: 'Revoke a specific API token for the authenticated user',
         summary: 'Revoke API token',
-        security: [['passport' => ['scope:extra-terminate-sessions']]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['scope:extra-terminate-sessions'])],
         tags: ['Security'],
         parameters: [
             new OA\Parameter(
@@ -109,12 +109,12 @@ class TokenController extends Controller
         return $this->sendResponse(null, 204);
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/security/tokens',
         operationId: 'revokeAllTokens',
         description: 'Revoke all API tokens for the authenticated user',
         summary: 'Revoke all API tokens',
-        security: [['passport' => ['scope:extra-terminate-sessions']]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['scope:extra-terminate-sessions'])],
         tags: ['Security'],
         responses: [new OA\Response(response: 204, description: Controller::OA_DESC_NO_CONTENT)]
     )]

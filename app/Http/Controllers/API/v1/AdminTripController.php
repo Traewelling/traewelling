@@ -10,16 +10,16 @@ use App\Models\Trip;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class AdminTripController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/trips',
         operationId: 'getAdminTrips',
         description: 'Admin only. Returns a cursor-paginated list of all trips with checkin counts.',
         summary: 'List trips',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -28,10 +28,10 @@ class AdminTripController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Paginated list of trips',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: AdminTripResource::class)),
+                        new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: AdminTripResource::class))),
                     ],
                 ),
             ),
@@ -50,12 +50,12 @@ class AdminTripController extends Controller
         return AdminTripResource::collection($trips);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/trips/{id}',
         operationId: 'getAdminTrip',
         description: 'Admin only. Returns full trip details including stopovers with route segment info and checkins.',
         summary: 'Get trip details',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -64,9 +64,9 @@ class AdminTripController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Trip details',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: AdminTripResource::class)],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: AdminTripResource::class))],
                 ),
             ),
             new OA\Response(response: 403, description: 'Forbidden'),
@@ -94,12 +94,12 @@ class AdminTripController extends Controller
         return new AdminTripResource($trip);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/admin/trips/{id}/reroute',
         operationId: 'rerouteAdminTrip',
         description: 'Admin only. Dispatches a background job to recalculate the polyline for the given trip.',
         summary: 'Dispatch reroute job',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),

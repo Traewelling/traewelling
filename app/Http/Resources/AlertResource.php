@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Alert;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'AlertResource',
@@ -13,38 +13,27 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'id',
-            type: 'string',
-            example: '123e4567-e89b-12d3-a456-426614174000',
+            schema: new OA\Schema(type: 'string', example: '123e4567-e89b-12d3-a456-426614174000'),
         ),
         new OA\Property(
             property: 'type',
-            type: 'string',
-            example: 'info',
-            enum: ['info', 'warning', 'danger', 'success'],
+            schema: new OA\Schema(type: 'string', example: 'info', enum: ['info', 'warning', 'danger', 'success']),
         ),
         new OA\Property(
             property: 'active_from',
-            type: 'string',
-            format: 'date-time',
-            example: '2023-10-01T00:00:00Z',
+            schema: new OA\Schema(type: 'string', format: 'date-time', example: '2023-10-01T00:00:00Z'),
         ),
         new OA\Property(
             property: 'active_until',
-            type: 'string',
-            format: 'date-time',
-            example: '2023-10-31T23:59:59Z',
-            nullable: true,
+            schema: new OA\Schema(type: 'string', format: 'date-time', example: '2023-10-31T23:59:59Z', nullable: true),
         ),
         new OA\Property(
             property: 'url',
-            type: 'string',
-            example: 'https://example.com',
-            nullable: true,
+            schema: new OA\Schema(type: 'string', example: 'https://example.com', nullable: true),
         ),
         new OA\Property(
             property: 'translations',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/AlertTranslationResource'),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/AlertTranslationResource')),
         ),
     ],
 )]

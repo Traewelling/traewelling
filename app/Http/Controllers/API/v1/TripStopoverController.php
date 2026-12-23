@@ -14,33 +14,33 @@ use App\Models\Trip;
 use App\Services\Trip\TripEditService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class TripStopoverController extends Controller
 {
     public function __construct(private readonly TripEditService $tripEditService) {}
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/trips/{tripUuid}/stopovers',
         operationId: 'createTripStopover',
         description: 'Adds a stopover to a trip. You can only edit manual trips (`source = user`) that you created yourself; admins can edit any trip. The position within the trip is derived from the planned times. Origin, destination, departure and arrival of the trip as well as distance, points and duration of all checkins on this trip are recalculated afterwards.',
         summary: 'Add a stopover to a trip',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['stationUuid'],
                 properties: [
-                    new OA\Property(property: 'stationUuid', description: 'Station UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-                    new OA\Property(property: 'arrivalPlanned', type: 'string', format: 'date-time', example: '2025-01-01T11:00:00Z', nullable: true),
-                    new OA\Property(property: 'departurePlanned', type: 'string', format: 'date-time', example: '2025-01-01T11:02:00Z', nullable: true),
-                    new OA\Property(property: 'arrivalReal', type: 'string', format: 'date-time', nullable: true),
-                    new OA\Property(property: 'departureReal', type: 'string', format: 'date-time', nullable: true),
-                    new OA\Property(property: 'arrivalPlatformPlanned', type: 'string', example: '3', nullable: true),
-                    new OA\Property(property: 'departurePlatformPlanned', type: 'string', example: '3', nullable: true),
-                    new OA\Property(property: 'arrivalPlatformReal', type: 'string', nullable: true),
-                    new OA\Property(property: 'departurePlatformReal', type: 'string', nullable: true),
-                    new OA\Property(property: 'cancelled', type: 'boolean', example: false),
+                    new OA\Property(property: 'stationUuid', schema: new OA\Schema(description: 'Station UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
+                    new OA\Property(property: 'arrivalPlanned', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-01-01T11:00:00Z', nullable: true)),
+                    new OA\Property(property: 'departurePlanned', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-01-01T11:02:00Z', nullable: true)),
+                    new OA\Property(property: 'arrivalReal', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+                    new OA\Property(property: 'departureReal', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+                    new OA\Property(property: 'arrivalPlatformPlanned', schema: new OA\Schema(type: 'string', example: '3', nullable: true)),
+                    new OA\Property(property: 'departurePlatformPlanned', schema: new OA\Schema(type: 'string', example: '3', nullable: true)),
+                    new OA\Property(property: 'arrivalPlatformReal', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'departurePlatformReal', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'cancelled', schema: new OA\Schema(type: 'boolean', example: false)),
                 ],
             ),
         ),
@@ -69,26 +69,26 @@ class TripStopoverController extends Controller
         return response()->noContent();
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/trips/{tripUuid}/stopovers/{stopoverUuid}',
         operationId: 'updateTripStopover',
         description: 'Updates a stopover of a trip. You can only edit manual trips (`source = user`) that you created yourself; admins can edit any trip. All fields are optional, only the given ones are changed. Origin, destination, departure and arrival of the trip as well as distance, points and duration of all checkins on this trip are recalculated afterwards.',
         summary: 'Update a stopover of a trip',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 properties: [
-                    new OA\Property(property: 'stationUuid', description: 'Station UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-                    new OA\Property(property: 'arrivalPlanned', type: 'string', format: 'date-time', example: '2025-01-01T11:00:00Z', nullable: true),
-                    new OA\Property(property: 'departurePlanned', type: 'string', format: 'date-time', example: '2025-01-01T11:02:00Z', nullable: true),
-                    new OA\Property(property: 'arrivalReal', type: 'string', format: 'date-time', nullable: true),
-                    new OA\Property(property: 'departureReal', type: 'string', format: 'date-time', nullable: true),
-                    new OA\Property(property: 'arrivalPlatformPlanned', type: 'string', example: '3', nullable: true),
-                    new OA\Property(property: 'departurePlatformPlanned', type: 'string', example: '3', nullable: true),
-                    new OA\Property(property: 'arrivalPlatformReal', type: 'string', nullable: true),
-                    new OA\Property(property: 'departurePlatformReal', type: 'string', nullable: true),
-                    new OA\Property(property: 'cancelled', type: 'boolean', example: false),
+                    new OA\Property(property: 'stationUuid', schema: new OA\Schema(description: 'Station UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
+                    new OA\Property(property: 'arrivalPlanned', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-01-01T11:00:00Z', nullable: true)),
+                    new OA\Property(property: 'departurePlanned', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-01-01T11:02:00Z', nullable: true)),
+                    new OA\Property(property: 'arrivalReal', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+                    new OA\Property(property: 'departureReal', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+                    new OA\Property(property: 'arrivalPlatformPlanned', schema: new OA\Schema(type: 'string', example: '3', nullable: true)),
+                    new OA\Property(property: 'departurePlatformPlanned', schema: new OA\Schema(type: 'string', example: '3', nullable: true)),
+                    new OA\Property(property: 'arrivalPlatformReal', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'departurePlatformReal', schema: new OA\Schema(type: 'string', nullable: true)),
+                    new OA\Property(property: 'cancelled', schema: new OA\Schema(type: 'boolean', example: false)),
                 ],
             ),
         ),
@@ -118,18 +118,18 @@ class TripStopoverController extends Controller
         return response()->noContent();
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/trips/{tripUuid}/stopovers/shift',
         operationId: 'shiftTripStopovers',
         description: 'Moves all stopovers of a trip in time by the given amount of minutes. Positive values move the trip to a later time, negative values to an earlier one. Planned and real times are shifted alike, so the relative timing of the trip stays the same. You can only edit manual trips (`source = user`) that you created yourself; admins can edit any trip. Departure and arrival of the trip as well as duration and points of all checkins on this trip are recalculated afterwards.',
         summary: 'Shift all stopovers of a trip in time',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['minutes'],
                 properties: [
-                    new OA\Property(property: 'minutes', description: 'Offset in minutes, may be negative', type: 'integer', example: -1440, maximum: 525600, minimum: -525600),
+                    new OA\Property(property: 'minutes', schema: new OA\Schema(description: 'Offset in minutes, may be negative', type: 'integer', example: -1440, maximum: 525600, minimum: -525600)),
                 ],
             ),
         ),
@@ -158,12 +158,12 @@ class TripStopoverController extends Controller
         return response()->noContent();
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/trips/{tripUuid}/stopovers/{stopoverUuid}',
         operationId: 'deleteTripStopover',
         description: 'Removes a stopover from a trip. You can only edit manual trips (`source = user`) that you created yourself; admins can edit any trip. Stopovers referenced by a checkin as origin or destination cannot be removed, and a trip must keep at least two stopovers.',
         summary: 'Delete a stopover of a trip',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Trips'],
         parameters: [
             new OA\Parameter(name: 'tripUuid', description: 'Trip UUID', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),

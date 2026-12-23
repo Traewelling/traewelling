@@ -11,7 +11,7 @@ use App\Http\Requests\RouteMapRequest;
 use App\Http\Resources\RouteMapEntryResource;
 use App\Services\RouteMap\RouteMapService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class RouteMapController extends Controller
 {
@@ -20,7 +20,7 @@ class RouteMapController extends Controller
         parent::__construct();
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/route-map',
         operationId: 'getRouteMap',
         description: 'Returns every stretch of the network the authenticated user has travelled, as encoded '
@@ -28,7 +28,7 @@ class RouteMapController extends Controller
                      . 'Stretches without a route segment are returned as a straight line between both stations '
                      . 'and flagged with `approximated`.',
         summary: 'Get the route map of the authenticated user',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(
@@ -52,7 +52,7 @@ class RouteMapController extends Controller
                 description: 'Only include journeys with these modes of transport. Repeatable, or a comma separated list. Empty means all.',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'array', items: new OA\Items(ref: HafasTravelType::class)),
+                schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: HafasTravelType::class)),
             ),
             new OA\Parameter(
                 name: 'travelPurposes[]',
@@ -61,7 +61,7 @@ class RouteMapController extends Controller
                              . 'business trips and commutes. Empty means all.',
                 in: 'query',
                 required: false,
-                schema: new OA\Schema(type: 'array', items: new OA\Items(ref: Business::class)),
+                schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: Business::class)),
             ),
             new OA\Parameter(
                 name: 'includeApproximated',
@@ -75,28 +75,23 @@ class RouteMapController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: RouteMapEntryResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: RouteMapEntryResource::class)),
                         ),
                         new OA\Property(
                             property: 'meta',
-                            required: ['count', 'approximatedCount', 'distance'],
-                            properties: [
-                                new OA\Property(property: 'count', description: 'Number of returned stretches', type: 'integer', example: 1337),
-                                new OA\Property(property: 'approximatedCount', description: 'How many of them are approximated straight lines', type: 'integer', example: 42),
+                            schema: new OA\Schema(required: ['count', 'approximatedCount', 'distance'], properties: [
+                                new OA\Property(property: 'count', schema: new OA\Schema(description: 'Number of returned stretches', type: 'integer', example: 1337)),
+                                new OA\Property(property: 'approximatedCount', schema: new OA\Schema(description: 'How many of them are approximated straight lines', type: 'integer', example: 42)),
                                 new OA\Property(
                                     property: 'distance',
-                                    description: 'Length of the travelled network in meters. Each stretch counts once, no matter how often it was travelled.',
-                                    type: 'integer',
-                                    example: 1234567,
+                                    schema: new OA\Schema(description: 'Length of the travelled network in meters. Each stretch counts once, no matter how often it was travelled.', type: 'integer', example: 1234567),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ],
                 ),

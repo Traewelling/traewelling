@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\API;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 /**
  * Document level metadata of the public API: info block, servers and tags.

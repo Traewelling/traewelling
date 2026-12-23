@@ -9,27 +9,25 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class IcsController extends Controller
 {
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/ics-tokens',
         operationId: 'createIcsToken',
         description: 'Create a new ICS token for the authenticated user',
         summary: 'Create ICS token',
-        security: [['oauth2_security_example' => ['write:projects', 'read:projects']]],
+        security: [new OA\Security\Requirement(scheme: 'oauth2_security_example', scopes: ['write:projects', 'read:projects'])],
         tags: ['ICS Tokens'],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['name'],
                 properties: [
                     new OA\Property(
                         property: 'name',
-                        description: 'The name of the ICS token',
-                        type: 'string',
-                        example: 'My ICS Token',
+                        schema: new OA\Schema(description: 'The name of the ICS token', type: 'string', example: 'My ICS Token'),
                     ),
                 ],
             ),
@@ -38,24 +36,18 @@ class IcsController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Created - ICS token created successfully',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     type: 'object',
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            description: 'The URL to access the ICS feed with the created token',
-                            type: 'object',
-                            required: ['url'],
-                            properties: [
+                            schema: new OA\Schema(description: 'The URL to access the ICS feed with the created token', type: 'object', required: ['url'], properties: [
                                 new OA\Property(
                                     property: 'url',
-                                    description: 'The URL to access the ICS feed with the created token',
-                                    type: 'string',
-                                    format: 'uri',
-                                    example: 'https://example.com/ics?user_id=1&token=abcd1234&limit=10000&from=2010-01-01&until=2030-12-31',
+                                    schema: new OA\Schema(description: 'The URL to access the ICS feed with the created token', type: 'string', format: 'uri', example: 'https://example.com/ics?user_id=1&token=abcd1234&limit=10000&from=2010-01-01&until=2030-12-31'),
                                 ),
-                            ],
+                            ]),
                         ),
                     ],
                 )
@@ -83,12 +75,12 @@ class IcsController extends Controller
         );
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/ics-tokens/{tokenId}',
         operationId: 'revokeIcsToken',
         description: 'Revoke an ICS token of the authenticated user',
         summary: 'Revoke ICS token',
-        security: [['oauth2_security_example' => ['write:projects', 'read:projects']]],
+        security: [new OA\Security\Requirement(scheme: 'oauth2_security_example', scopes: ['write:projects', 'read:projects'])],
         tags: ['ICS Tokens'],
         parameters: [
             new OA\Parameter(
@@ -115,26 +107,24 @@ class IcsController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/ics-tokens',
         operationId: 'getIcsTokens',
         description: 'Get all ICS tokens of the authenticated user',
         summary: 'Get ICS tokens',
-        security: [['oauth2_security_example' => ['write:projects', 'read:projects']]],
+        security: [new OA\Security\Requirement(scheme: 'oauth2_security_example', scopes: ['write:projects', 'read:projects'])],
         tags: ['ICS Tokens'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'success',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     type: 'object',
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            description: 'The list of ICS tokens belonging to the authenticated user',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/IcsEntryResource')
+                            schema: new OA\Schema(description: 'The list of ICS tokens belonging to the authenticated user', type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/IcsEntryResource'))
                         ),
                     ]
                 )

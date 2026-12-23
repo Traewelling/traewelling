@@ -17,7 +17,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class TicketController extends Controller
 {
@@ -45,12 +45,12 @@ class TicketController extends Controller
         });
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/tickets',
         operationId: 'getTickets',
         description: 'Returns all tickets of the currently authenticated user. Only available to users with the closed-beta role. Optionally filter by validity date using the `validOn` parameter.',
         summary: 'List all tickets of the current user',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Tickets'],
         parameters: [
             new OA\Parameter(
@@ -65,13 +65,12 @@ class TicketController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/TicketResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/TicketResource')),
                         ),
                     ],
                 ),
@@ -105,22 +104,22 @@ class TicketController extends Controller
         return TicketResource::collection($tickets);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/tickets',
         operationId: 'createTicket',
         description: 'Creates a new ticket for the currently authenticated user. Only available to users with the closed-beta role.',
         summary: 'Create a ticket',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['name'],
                 properties: [
-                    new OA\Property(property: 'name', type: 'string', example: 'My BahnCard 100'),
-                    new OA\Property(property: 'valid_from', type: 'string', format: 'date', example: '2026-01-01', nullable: true),
-                    new OA\Property(property: 'valid_until', type: 'string', format: 'date', example: '2026-12-31', nullable: true),
-                    new OA\Property(property: 'price', type: 'number', format: 'float', example: 3199.00, nullable: true),
-                    new OA\Property(property: 'currency', type: 'string', example: 'EUR', nullable: true),
+                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'My BahnCard 100')),
+                    new OA\Property(property: 'valid_from', schema: new OA\Schema(type: 'string', format: 'date', example: '2026-01-01', nullable: true)),
+                    new OA\Property(property: 'valid_until', schema: new OA\Schema(type: 'string', format: 'date', example: '2026-12-31', nullable: true)),
+                    new OA\Property(property: 'price', schema: new OA\Schema(type: 'number', format: 'float', example: 3199.00, nullable: true)),
+                    new OA\Property(property: 'currency', schema: new OA\Schema(type: 'string', example: 'EUR', nullable: true)),
                 ],
             ),
         ),
@@ -129,9 +128,9 @@ class TicketController extends Controller
             new OA\Response(
                 response: 201,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/TicketResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/TicketResource'))],
                 ),
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -159,12 +158,12 @@ class TicketController extends Controller
         return new TicketResource($ticket);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/tickets/{id}',
         operationId: 'getTicket',
         description: 'Returns a single ticket of the currently authenticated user.',
         summary: 'Get a ticket',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Tickets'],
         parameters: [
             new OA\Parameter(
@@ -179,9 +178,9 @@ class TicketController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/TicketResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/TicketResource'))],
                 ),
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -208,21 +207,21 @@ class TicketController extends Controller
         return new TicketResource($ticket);
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/tickets/{id}',
         operationId: 'updateTicket',
         description: 'Updates a ticket of the currently authenticated user.',
         summary: 'Update a ticket',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 properties: [
-                    new OA\Property(property: 'name', type: 'string', example: 'My BahnCard 100'),
-                    new OA\Property(property: 'valid_from', type: 'string', format: 'date', example: '2026-01-01', nullable: true),
-                    new OA\Property(property: 'valid_until', type: 'string', format: 'date', example: '2026-12-31', nullable: true),
-                    new OA\Property(property: 'price', type: 'number', format: 'float', example: 3199.00, nullable: true),
-                    new OA\Property(property: 'currency', type: 'string', example: 'EUR', nullable: true),
+                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'My BahnCard 100')),
+                    new OA\Property(property: 'valid_from', schema: new OA\Schema(type: 'string', format: 'date', example: '2026-01-01', nullable: true)),
+                    new OA\Property(property: 'valid_until', schema: new OA\Schema(type: 'string', format: 'date', example: '2026-12-31', nullable: true)),
+                    new OA\Property(property: 'price', schema: new OA\Schema(type: 'number', format: 'float', example: 3199.00, nullable: true)),
+                    new OA\Property(property: 'currency', schema: new OA\Schema(type: 'string', example: 'EUR', nullable: true)),
                 ],
             ),
         ),
@@ -240,9 +239,9 @@ class TicketController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/TicketResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/TicketResource'))],
                 ),
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -270,12 +269,12 @@ class TicketController extends Controller
         return new TicketResource($ticket->fresh());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/tickets/{id}/statistics',
         operationId: 'getTicketStatistics',
         description: 'Returns usage statistics for a single ticket of the currently authenticated user.',
         summary: 'Get statistics for a ticket',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Tickets'],
         parameters: [
             new OA\Parameter(
@@ -290,9 +289,9 @@ class TicketController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/TicketStatisticsResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/TicketStatisticsResource'))],
                 ),
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -388,12 +387,12 @@ class TicketController extends Controller
         ));
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/tickets/{id}',
         operationId: 'deleteTicket',
         description: 'Deletes a ticket of the currently authenticated user. Associated statuses will have their ticket reference removed.',
         summary: 'Delete a ticket',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Tickets'],
         parameters: [
             new OA\Parameter(

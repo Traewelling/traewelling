@@ -6,39 +6,34 @@ namespace App\Http\Resources;
 
 use App\Models\User;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use Spatie\Activitylog\Models\Activity;
 
 #[OA\Schema(
     title: 'ActivityLog',
     required: ['id', 'causer', 'description', 'subjectType', 'subjectFullType', 'subjectId', 'changes', 'createdAt'],
     properties: [
-        new OA\Property(property: 'id', type: 'integer'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
         new OA\Property(
             property: 'causer',
-            type: 'object',
-            required: ['id', 'name', 'username'],
-            nullable: true,
-            properties: [
-                new OA\Property(property: 'id', type: 'integer'),
-                new OA\Property(property: 'name', type: 'string'),
-                new OA\Property(property: 'username', type: 'string'),
-            ],
+            schema: new OA\Schema(type: 'object', required: ['id', 'name', 'username'], nullable: true, properties: [
+                new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+                new OA\Property(property: 'username', schema: new OA\Schema(type: 'string')),
+            ]),
         ),
-        new OA\Property(property: 'description', type: 'string'),
-        new OA\Property(property: 'subjectType', type: 'string', nullable: true),
-        new OA\Property(property: 'subjectFullType', type: 'string', nullable: true),
-        new OA\Property(property: 'subjectId', type: 'integer', nullable: true),
+        new OA\Property(property: 'description', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'subjectType', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'subjectFullType', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'subjectId', schema: new OA\Schema(type: 'integer', nullable: true)),
         new OA\Property(
             property: 'changes',
-            type: 'object',
-            required: ['old', 'attributes'],
-            properties: [
-                new OA\Property(property: 'old', type: 'object', additionalProperties: new OA\AdditionalProperties(nullable: true)),
-                new OA\Property(property: 'attributes', type: 'object', additionalProperties: new OA\AdditionalProperties(nullable: true)),
-            ],
+            schema: new OA\Schema(type: 'object', required: ['old', 'attributes'], properties: [
+                new OA\Property(property: 'old', schema: new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(nullable: true))),
+                new OA\Property(property: 'attributes', schema: new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(nullable: true))),
+            ]),
         ),
-        new OA\Property(property: 'createdAt', type: 'string', format: 'date-time'),
+        new OA\Property(property: 'createdAt', schema: new OA\Schema(type: 'string', format: 'date-time')),
     ],
 )]
 class ActivityLogResource extends JsonResource

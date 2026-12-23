@@ -3,19 +3,16 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'TrustedUser',
     required: ['user', 'expiresAt'],
     properties: [
-        new OA\Property(property: 'user', ref: '#/components/schemas/LightUserResource'),
+        new OA\Property(property: 'user', schema: new OA\Schema(ref: '#/components/schemas/LightUserResource')),
         new OA\Property(
             property: 'expiresAt',
-            type: 'string',
-            format: 'date-time',
-            example: '2024-07-28T00:00:00Z',
-            nullable: true,
+            schema: new OA\Schema(type: 'string', format: 'date-time', example: '2024-07-28T00:00:00Z', nullable: true),
         ),
     ],
 )]

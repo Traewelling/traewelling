@@ -3,7 +3,7 @@
 namespace App\Dto\ConfigurationInformation;
 
 use App\Traits\JsonResponseObject;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'ConfigurationInformation',
@@ -12,46 +12,33 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'appName',
-            description: 'The name of the application.',
-            type: 'string',
-            example: 'Träwelling'
+            schema: new OA\Schema(description: 'The name of the application.', type: 'string', example: 'Träwelling')
         ),
         new OA\Property(
             property: 'appDebug',
-            description: 'Indicates whether the application is in debug mode.',
-            type: 'boolean',
-            example: false
+            schema: new OA\Schema(description: 'Indicates whether the application is in debug mode.', type: 'boolean', example: false)
         ),
         new OA\Property(
             property: 'appUrl',
-            description: 'The base URL of the application.',
-            type: 'string',
-            example: 'https://traewelling.de'
+            schema: new OA\Schema(description: 'The base URL of the application.', type: 'string', example: 'https://traewelling.de')
         ),
         new OA\Property(
             property: 'version',
-            description: 'The current version of the application.',
-            type: 'string',
-            example: '1.0.0'
+            schema: new OA\Schema(description: 'The current version of the application.', type: 'string', example: '1.0.0')
         ),
         new OA\Property(
             property: 'features',
-            description: 'A list of configuration features available in the application.',
-            type: 'array',
-            items: new OA\Items(ref: ConfigurationFeature::class)
+            schema: new OA\Schema(description: 'A list of configuration features available in the application.', type: 'array', items: new OA\Schema\Items(ref: ConfigurationFeature::class))
         ),
         new OA\Property(
             property: 'languages',
-            description: 'A list of supported languages in the application.',
-            type: 'array',
-            items: new OA\Items(ref: Language::class)
+            schema: new OA\Schema(description: 'A list of supported languages in the application.', type: 'array', items: new OA\Schema\Items(ref: Language::class))
         ),
         new OA\Property(
             property: 'gdprExportCooldown',
-            description: 'Cooldown time in days between gdpr exports',
-            type: 'integer',
+            schema: new OA\Schema(description: 'Cooldown time in days between gdpr exports', type: 'integer'),
         ),
-        new OA\Property(property: 'legalNotice', ref: LegalNotice::class),
+        new OA\Property(property: 'legalNotice', schema: new OA\Schema(ref: LegalNotice::class)),
     ],
     type: 'object'
 )]

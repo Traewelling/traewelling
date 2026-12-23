@@ -6,15 +6,15 @@ namespace App\Http\Resources\v2;
 
 use App\Models\Mention;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'MentionResourceV2',
     required: ['user', 'offset', 'length'],
     properties: [
-        new OA\Property(property: 'user', ref: LightUserResource::class),
-        new OA\Property(property: 'offset', description: 'Position of the mention in the text, in Unicode code points', type: 'integer', example: 6),
-        new OA\Property(property: 'length', description: 'Length of the mention in the text, in Unicode code points', type: 'integer', example: 11),
+        new OA\Property(property: 'user', schema: new OA\Schema(ref: LightUserResource::class)),
+        new OA\Property(property: 'offset', schema: new OA\Schema(description: 'Position of the mention in the text, in Unicode code points', type: 'integer', example: 6)),
+        new OA\Property(property: 'length', schema: new OA\Schema(description: 'Length of the mention in the text, in Unicode code points', type: 'integer', example: 11)),
     ],
 )]
 class MentionResource extends JsonResource

@@ -7,7 +7,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'TicketResource',
@@ -16,58 +16,35 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'id',
-            description: 'UUID of the ticket',
-            type: 'string',
-            format: 'uuid',
-            example: '00000000-0000-0000-0000-000000000000',
+            schema: new OA\Schema(description: 'UUID of the ticket', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
         ),
         new OA\Property(
             property: 'name',
-            description: 'User-defined name of the ticket',
-            type: 'string',
-            example: 'My BahnCard 100',
+            schema: new OA\Schema(description: 'User-defined name of the ticket', type: 'string', example: 'My BahnCard 100'),
         ),
         new OA\Property(
             property: 'validFrom',
-            description: 'Start of validity period (ISO 8601 date)',
-            type: 'string',
-            format: 'date',
-            example: '2026-01-01',
-            nullable: true,
+            schema: new OA\Schema(description: 'Start of validity period (ISO 8601 date)', type: 'string', format: 'date', example: '2026-01-01', nullable: true),
         ),
         new OA\Property(
             property: 'validUntil',
-            description: 'End of validity period (ISO 8601 date)',
-            type: 'string',
-            format: 'date',
-            example: '2026-12-31',
-            nullable: true,
+            schema: new OA\Schema(description: 'End of validity period (ISO 8601 date)', type: 'string', format: 'date', example: '2026-12-31', nullable: true),
         ),
         new OA\Property(
             property: 'price',
-            description: 'Price of the ticket',
-            type: 'number',
-            format: 'float',
-            example: 3199.00,
-            nullable: true,
+            schema: new OA\Schema(description: 'Price of the ticket', type: 'number', format: 'float', example: 3199.00, nullable: true),
         ),
         new OA\Property(
             property: 'currency',
-            description: 'Currency of the price (free-form, e.g. EUR, CHF)',
-            type: 'string',
-            example: 'EUR',
-            nullable: true,
+            schema: new OA\Schema(description: 'Currency of the price (free-form, e.g. EUR, CHF)', type: 'string', example: 'EUR', nullable: true),
         ),
         new OA\Property(
             property: 'createdAt',
-            description: 'ISO 8601 timestamp of creation',
-            type: 'string',
-            format: 'date-time',
-            example: '2026-03-01T00:00:00Z',
+            schema: new OA\Schema(description: 'ISO 8601 timestamp of creation', type: 'string', format: 'date-time', example: '2026-03-01T00:00:00Z'),
         ),
-        new OA\Property(property: 'tripCount', description: 'Number of trips assigned to this ticket', type: 'integer', example: 42),
-        new OA\Property(property: 'totalDistance', description: 'Total distance of all trips assigned to this ticket in meters', type: 'integer', example: 12340),
-        new OA\Property(property: 'totalDuration', description: 'Total duration of all trips assigned to this ticket in minutes', type: 'integer', example: 1020),
+        new OA\Property(property: 'tripCount', schema: new OA\Schema(description: 'Number of trips assigned to this ticket', type: 'integer', example: 42)),
+        new OA\Property(property: 'totalDistance', schema: new OA\Schema(description: 'Total distance of all trips assigned to this ticket in meters', type: 'integer', example: 12340)),
+        new OA\Property(property: 'totalDuration', schema: new OA\Schema(description: 'Total duration of all trips assigned to this ticket in minutes', type: 'integer', example: 1020)),
     ],
     type: 'object',
 )]

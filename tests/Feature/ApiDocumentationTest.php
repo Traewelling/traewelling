@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Route;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use ReflectionAttribute;
 use ReflectionClass;
 use SplFileInfo;
@@ -21,13 +21,13 @@ use Tests\TestCase;
 class ApiDocumentationTest extends TestCase
 {
     private const OPERATION_ATTRIBUTES = [
-        OA\Get::class,
-        OA\Post::class,
-        OA\Put::class,
-        OA\Patch::class,
-        OA\Delete::class,
-        OA\Head::class,
-        OA\Options::class,
+        OA\Operation\Get::class,
+        OA\Operation\Post::class,
+        OA\Operation\Put::class,
+        OA\Operation\Patch::class,
+        OA\Operation\Delete::class,
+        OA\Operation\Head::class,
+        OA\Operation\Options::class,
     ];
 
     public function test_every_documented_operation_declares_its_own_api_version(): void

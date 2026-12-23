@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     required: ['id', 'token', 'name', 'createdAt', 'lastAccessed'],
@@ -12,37 +12,23 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'id',
-            description: 'The unique identifier of the ICS token',
-            type: 'integer',
-            example: 1,
+            schema: new OA\Schema(description: 'The unique identifier of the ICS token', type: 'integer', example: 1),
         ),
         new OA\Property(
             property: 'token',
-            description: 'The first 8 characters of the ICS token',
-            type: 'string',
-            example: 'abcd1234',
+            schema: new OA\Schema(description: 'The first 8 characters of the ICS token', type: 'string', example: 'abcd1234'),
         ),
         new OA\Property(
             property: 'name',
-            description: 'The name of the ICS token',
-            type: 'string',
-            example: 'My ICS Token',
+            schema: new OA\Schema(description: 'The name of the ICS token', type: 'string', example: 'My ICS Token'),
         ),
         new OA\Property(
             property: 'createdAt',
-            description: 'The ISO 8601 timestamp when the ICS token was created',
-            type: 'string',
-            format: 'date-time',
-            example: '2024-01-01T12:00:00Z',
-            nullable: true,
+            schema: new OA\Schema(description: 'The ISO 8601 timestamp when the ICS token was created', type: 'string', format: 'date-time', example: '2024-01-01T12:00:00Z', nullable: true),
         ),
         new OA\Property(
             property: 'lastAccessed',
-            description: 'The ISO 8601 timestamp when the ICS token was last accessed',
-            type: 'string',
-            format: 'date-time',
-            example: '2024-01-15T08:30:00Z',
-            nullable: true,
+            schema: new OA\Schema(description: 'The ISO 8601 timestamp when the ICS token was last accessed', type: 'string', format: 'date-time', example: '2024-01-15T08:30:00Z', nullable: true),
         ),
     ],
 )]
