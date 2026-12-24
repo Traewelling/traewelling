@@ -31,7 +31,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class StatisticsController extends Controller
 {
@@ -44,23 +44,22 @@ class StatisticsController extends Controller
         $this->leaderboardBackend = $leaderboard;
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/leaderboard',
         operationId: 'getLeaderboard',
         summary: '[Auth optional] Get array of 20 best users',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Leaderboard'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/LeaderboardUserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/LeaderboardUserResource')),
                         ),
                     ],
                 ),
@@ -74,23 +73,22 @@ class StatisticsController extends Controller
         return LeaderboardUserResource::collection($this->leaderboardBackend->getCachedGlobalLeaderboard());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/leaderboard/distance',
         operationId: 'getLeaderboardByDistance',
         summary: '[Auth optional] Get leaderboard array sorted by distance',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Leaderboard'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/LeaderboardUserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/LeaderboardUserResource')),
                         ),
                     ],
                 ),
@@ -104,23 +102,22 @@ class StatisticsController extends Controller
         return LeaderboardUserResource::collection($this->leaderboardBackend->getCachedDistanceLeaderboard());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/leaderboard/friends',
         operationId: 'getLeaderboardByFriends',
         summary: 'Get friends-leaderboard array sorted',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Leaderboard'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/LeaderboardUserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/LeaderboardUserResource')),
                         ),
                     ],
                 ),
@@ -134,11 +131,11 @@ class StatisticsController extends Controller
         return LeaderboardUserResource::collection($this->leaderboardBackend->getCachedFriendsLeaderboard());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/leaderboard/{month}',
         operationId: 'getMonthlyLeaderboard',
         summary: '[Auth optional] Get leaderboard array for a specific month',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Leaderboard'],
         parameters: [
             new OA\Parameter(
@@ -153,13 +150,12 @@ class StatisticsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/LeaderboardUserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/LeaderboardUserResource')),
                         ),
                     ],
                 ),
@@ -179,11 +175,11 @@ class StatisticsController extends Controller
         return LeaderboardUserResource::collection($this->leaderboardBackend->getCachedMonthlyLeaderboard($date));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statistics',
         operationId: 'getStatistics',
         summary: 'Get personal statistics for a date range of at most 731 days, by default the last 4 weeks',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(
@@ -203,111 +199,89 @@ class StatisticsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
+                            schema: new OA\Schema(properties: [
                                 new OA\Property(
                                     property: 'purpose',
-                                    description: 'The purpose of travel',
-                                    type: 'array',
-                                    items: new OA\Items(
+                                    schema: new OA\Schema(description: 'The purpose of travel', type: 'array', items: new OA\Schema\Items(
                                         properties: [
                                             new OA\Property(
                                                 property: 'name',
-                                                ref: '#/components/schemas/Business',
+                                                schema: new OA\Schema(ref: '#/components/schemas/Business'),
                                             ),
                                             new OA\Property(
                                                 property: 'count',
-                                                type: 'integer',
-                                                example: 11,
+                                                schema: new OA\Schema(type: 'integer', example: 11),
                                             ),
                                             new OA\Property(
                                                 property: 'duration',
-                                                description: 'Duration in minutes',
-                                                type: 'integer',
-                                                example: 425,
+                                                schema: new OA\Schema(description: 'Duration in minutes', type: 'integer', example: 425),
                                             ),
                                         ],
-                                    ),
+                                    )),
                                 ),
                                 new OA\Property(
                                     property: 'categories',
-                                    description: 'The categories of the travel',
-                                    type: 'array',
-                                    items: new OA\Items(
+                                    schema: new OA\Schema(description: 'The categories of the travel', type: 'array', items: new OA\Schema\Items(
                                         properties: [
                                             new OA\Property(
                                                 property: 'name',
-                                                ref: '#/components/schemas/HafasTravelType',
+                                                schema: new OA\Schema(ref: '#/components/schemas/HafasTravelType'),
                                             ),
                                             new OA\Property(
                                                 property: 'count',
-                                                type: 'integer',
-                                                example: 11,
+                                                schema: new OA\Schema(type: 'integer', example: 11),
                                             ),
                                             new OA\Property(
                                                 property: 'duration',
-                                                description: 'Duration in minutes',
-                                                type: 'integer',
-                                                example: 425,
+                                                schema: new OA\Schema(description: 'Duration in minutes', type: 'integer', example: 425),
                                             ),
                                         ],
-                                    ),
+                                    )),
                                 ),
                                 new OA\Property(
                                     property: 'operators',
-                                    description: 'The operators of the means of transport',
-                                    type: 'array',
-                                    items: new OA\Items(
+                                    schema: new OA\Schema(description: 'The operators of the means of transport', type: 'array', items: new OA\Schema\Items(
                                         properties: [
                                             new OA\Property(
                                                 property: 'name',
-                                                example: 'Gertruds Verkehrsgesellschaft mbH',
+                                                schema: new OA\Schema(example: 'Gertruds Verkehrsgesellschaft mbH'),
                                             ),
                                             new OA\Property(
                                                 property: 'count',
-                                                type: 'integer',
-                                                example: 10,
+                                                schema: new OA\Schema(type: 'integer', example: 10),
                                             ),
                                             new OA\Property(
                                                 property: 'duration',
-                                                description: 'Duration in minutes',
-                                                type: 'integer',
-                                                example: 424,
+                                                schema: new OA\Schema(description: 'Duration in minutes', type: 'integer', example: 424),
                                             ),
                                         ],
-                                    ),
+                                    )),
                                 ),
                                 new OA\Property(
                                     property: 'time',
-                                    description: 'Shows the daily travel volume',
-                                    type: 'array',
-                                    items: new OA\Items(
+                                    schema: new OA\Schema(description: 'Shows the daily travel volume', type: 'array', items: new OA\Schema\Items(
                                         properties: [
                                             new OA\Property(
                                                 property: 'date',
-                                                type: 'string',
-                                                example: '2021-01-01T00:00:00.000Z',
+                                                schema: new OA\Schema(type: 'string', example: '2021-01-01T00:00:00.000Z'),
                                             ),
                                             new OA\Property(
                                                 property: 'count',
-                                                type: 'integer',
-                                                example: 10,
+                                                schema: new OA\Schema(type: 'integer', example: 10),
                                             ),
                                             new OA\Property(
                                                 property: 'duration',
-                                                description: 'Duration in minutes',
-                                                type: 'integer',
-                                                example: 424,
+                                                schema: new OA\Schema(description: 'Duration in minutes', type: 'integer', example: 424),
                                             ),
                                         ],
-                                    ),
+                                    )),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -353,12 +327,12 @@ class StatisticsController extends Controller
         return $this->sendResponse(data: $returnData, additional: $additionalData);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statistics/daily/{date}',
         operationId: 'getDailyStatistics',
         description: 'Returns all statuses and statistics for the requested day',
         summary: 'Get statistics and statuses of one day',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(
@@ -387,53 +361,41 @@ class StatisticsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
+                            schema: new OA\Schema(properties: [
                                 new OA\Property(
                                     property: 'statuses',
-                                    type: 'array',
-                                    items: new OA\Items(ref: '#/components/schemas/StatusResource'),
+                                    schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StatusResource')),
                                 ),
                                 new OA\Property(
                                     property: 'polylines',
-                                    type: 'array',
-                                    items: new OA\Items(ref: '#/components/schemas/FeatureCollection'),
+                                    schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/FeatureCollection')),
                                 ),
                                 new OA\Property(
                                     property: 'totalDistance',
-                                    type: 'integer',
-                                    example: '74026',
+                                    schema: new OA\Schema(type: 'integer', example: '74026'),
                                 ),
                                 new OA\Property(
                                     property: 'totalDuration',
-                                    type: 'integer',
-                                    example: '4711',
+                                    schema: new OA\Schema(type: 'integer', example: '4711'),
                                 ),
                                 new OA\Property(
                                     property: 'totalPoints',
-                                    type: 'integer',
-                                    example: '42',
+                                    schema: new OA\Schema(type: 'integer', example: '42'),
                                 ),
                                 new OA\Property(
                                     property: 'prevDate',
-                                    description: 'Nearest earlier date with check-ins (YYYY-MM-DD), or null.',
-                                    type: 'string',
-                                    example: '2024-04-07',
-                                    nullable: true,
+                                    schema: new OA\Schema(description: 'Nearest earlier date with check-ins (YYYY-MM-DD), or null.', type: 'string', example: '2024-04-07', nullable: true),
                                 ),
                                 new OA\Property(
                                     property: 'nextDate',
-                                    description: 'Nearest later date with check-ins (YYYY-MM-DD), or null.',
-                                    type: 'string',
-                                    example: '2024-04-11',
-                                    nullable: true,
+                                    schema: new OA\Schema(description: 'Nearest later date with check-ins (YYYY-MM-DD), or null.', type: 'string', example: '2024-04-11', nullable: true),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -481,11 +443,11 @@ class StatisticsController extends Controller
         ]);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statistics/global',
         operationId: 'getGlobalStatistics',
         summary: 'Get global statistics for a date range of at most 365 days, by default the last 4 weeks',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(name: 'from', description: 'Start date', in: 'query', example: '2024-01-01'),
@@ -495,22 +457,19 @@ class StatisticsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/StatisticsGlobalData',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/StatisticsGlobalData', type: 'object'),
                         ),
                         new OA\Property(
                             property: 'meta',
-                            required: ['from', 'until'],
-                            properties: [
-                                new OA\Property(property: 'from', example: '2021-01-01T00:00:00.000000Z'),
-                                new OA\Property(property: 'until', example: '2021-02-01T00:00:00.000000Z'),
-                            ],
-                            type: 'object',
+                            schema: new OA\Schema(required: ['from', 'until'], properties: [
+                                new OA\Property(property: 'from', schema: new OA\Schema(example: '2021-01-01T00:00:00.000000Z')),
+                                new OA\Property(property: 'until', schema: new OA\Schema(example: '2021-02-01T00:00:00.000000Z')),
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -538,11 +497,11 @@ class StatisticsController extends Controller
         return $this->sendResponse(data: new StatisticsGlobalData($globalStats), additional: $additionalData);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statistics/overview',
         operationId: 'getStatisticsOverview',
         summary: 'Get a summary of personal statistics for a date range',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(name: 'from', description: 'Start date', in: 'query', example: '2024-01-01'),
@@ -552,35 +511,34 @@ class StatisticsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
-                                new OA\Property(property: 'summary', properties: [
-                                    new OA\Property(property: 'total_checkins', type: 'integer', example: 42),
-                                    new OA\Property(property: 'active_days', type: 'integer', example: 15),
-                                    new OA\Property(property: 'total_distance_km', type: 'number', format: 'float', example: 1234.56),
-                                    new OA\Property(property: 'mean_distance_km', type: 'number', format: 'float', example: 29.39),
-                                    new OA\Property(property: 'totalDurationMinutes', type: 'integer', example: 2345),
-                                    new OA\Property(property: 'totalArrivalDelayMinutes', type: 'integer', example: 87),
-                                    new OA\Property(property: 'totalPunctualArrivals', description: 'Arrivals at most 5 minutes late', type: 'integer', example: 30),
-                                    new OA\Property(property: 'totalArrivalsWithActualTime', description: 'Arrivals with a real-time or manually entered arrival time', type: 'integer', example: 38),
-                                    new OA\Property(property: 'totalOperators', type: 'integer', example: 4),
-                                    new OA\Property(property: 'totalOperatorsWithoutWikidata', type: 'integer', example: 1),
-                                    new OA\Property(property: 'totalLines', type: 'integer', example: 12),
-                                    new OA\Property(property: 'totalStations', type: 'integer', example: 18),
-                                    new OA\Property(property: 'totalEvents', type: 'integer', example: 2),
-                                    new OA\Property(property: 'longest_checkin_by_distance', ref: StatusResource::class, nullable: true),
-                                    new OA\Property(property: 'shortest_checkin_by_distance', ref: StatusResource::class, nullable: true),
-                                    new OA\Property(property: 'longest_checkin_by_duration', ref: StatusResource::class, nullable: true),
-                                    new OA\Property(property: 'shortest_checkin_by_duration', ref: StatusResource::class, nullable: true),
-                                ],
-                                    type: 'object',
+                            schema: new OA\Schema(properties: [
+                                new OA\Property(property: 'summary',
+                                    schema: new OA\Schema(properties: [
+                                        new OA\Property(property: 'total_checkins', schema: new OA\Schema(type: 'integer', example: 42)),
+                                        new OA\Property(property: 'active_days', schema: new OA\Schema(type: 'integer', example: 15)),
+                                        new OA\Property(property: 'total_distance_km', schema: new OA\Schema(type: 'number', format: 'float', example: 1234.56)),
+                                        new OA\Property(property: 'mean_distance_km', schema: new OA\Schema(type: 'number', format: 'float', example: 29.39)),
+                                        new OA\Property(property: 'totalDurationMinutes', schema: new OA\Schema(type: 'integer', example: 2345)),
+                                        new OA\Property(property: 'totalArrivalDelayMinutes', schema: new OA\Schema(type: 'integer', example: 87)),
+                                        new OA\Property(property: 'totalPunctualArrivals', schema: new OA\Schema(description: 'Arrivals at most 5 minutes late', type: 'integer', example: 30)),
+                                        new OA\Property(property: 'totalArrivalsWithActualTime', schema: new OA\Schema(description: 'Arrivals with a real-time or manually entered arrival time', type: 'integer', example: 38)),
+                                        new OA\Property(property: 'totalOperators', schema: new OA\Schema(type: 'integer', example: 4)),
+                                        new OA\Property(property: 'totalOperatorsWithoutWikidata', schema: new OA\Schema(type: 'integer', example: 1)),
+                                        new OA\Property(property: 'totalLines', schema: new OA\Schema(type: 'integer', example: 12)),
+                                        new OA\Property(property: 'totalStations', schema: new OA\Schema(type: 'integer', example: 18)),
+                                        new OA\Property(property: 'totalEvents', schema: new OA\Schema(type: 'integer', example: 2)),
+                                        new OA\Property(property: 'longest_checkin_by_distance', schema: new OA\Schema(ref: StatusResource::class, nullable: true)),
+                                        new OA\Property(property: 'shortest_checkin_by_distance', schema: new OA\Schema(ref: StatusResource::class, nullable: true)),
+                                        new OA\Property(property: 'longest_checkin_by_duration', schema: new OA\Schema(ref: StatusResource::class, nullable: true)),
+                                        new OA\Property(property: 'shortest_checkin_by_duration', schema: new OA\Schema(ref: StatusResource::class, nullable: true)),
+                                    ], type: 'object'),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -619,34 +577,33 @@ class StatisticsController extends Controller
         return $this->sendResponse(data: $data);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statistics/history',
         operationId: 'getStatisticsHistory',
         summary: 'Get all-time checkin counts and distances grouped by year, month, and week',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
-                                new OA\Property(property: 'yearly', type: 'array', items: new OA\Items(
+                            schema: new OA\Schema(properties: [
+                                new OA\Property(property: 'yearly', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                                     properties: [
-                                        new OA\Property(property: 'period', type: 'string', example: '2024'),
-                                        new OA\Property(property: 'period_type', type: 'string', example: 'year'),
-                                        new OA\Property(property: 'checkin_count', type: 'integer', example: 42),
-                                        new OA\Property(property: 'distance_km', type: 'number', format: 'float', example: 1234.56),
+                                        new OA\Property(property: 'period', schema: new OA\Schema(type: 'string', example: '2024')),
+                                        new OA\Property(property: 'period_type', schema: new OA\Schema(type: 'string', example: 'year')),
+                                        new OA\Property(property: 'checkin_count', schema: new OA\Schema(type: 'integer', example: 42)),
+                                        new OA\Property(property: 'distance_km', schema: new OA\Schema(type: 'number', format: 'float', example: 1234.56)),
                                     ],
-                                )),
-                                new OA\Property(property: 'monthly', type: 'array', items: new OA\Items()),
-                                new OA\Property(property: 'weekly', type: 'array', items: new OA\Items()),
-                            ],
-                            type: 'object',
+                                ))),
+                                new OA\Property(property: 'monthly', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items())),
+                                new OA\Property(property: 'weekly', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items())),
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -665,11 +622,11 @@ class StatisticsController extends Controller
         return $this->sendResponse(data: $data);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statistics/favorites',
         operationId: 'getStatisticsFavorites',
         summary: 'Get favorite stations, lines, routes and operators for a date range',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(name: 'from', in: 'query', description: 'Start date', example: '2024-01-01'),
@@ -685,52 +642,51 @@ class StatisticsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
-                                new OA\Property(property: 'stations', type: 'array', items: new OA\Items(
+                            schema: new OA\Schema(properties: [
+                                new OA\Property(property: 'stations', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                                     properties: [
-                                        new OA\Property(property: 'station_id', type: 'integer', example: 1),
-                                        new OA\Property(property: 'name', type: 'string', example: 'Frankfurt Hbf'),
-                                        new OA\Property(property: 'count', type: 'integer', example: 12),
+                                        new OA\Property(property: 'station_id', schema: new OA\Schema(type: 'integer', example: 1)),
+                                        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Frankfurt Hbf')),
+                                        new OA\Property(property: 'count', schema: new OA\Schema(type: 'integer', example: 12)),
                                     ],
-                                )),
-                                new OA\Property(property: 'lines', type: 'array', items: new OA\Items(
+                                ))),
+                                new OA\Property(property: 'lines', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                                     properties: [
-                                        new OA\Property(property: 'linename', type: 'string', example: 'RE 1'),
-                                        new OA\Property(property: 'number', type: 'string', example: 'RE 1', nullable: true),
-                                        new OA\Property(property: 'operator', ref: OperatorResource::class, nullable: true),
-                                        new OA\Property(property: 'count', type: 'integer', example: 8),
-                                        new OA\Property(property: 'distance_km', type: 'number', format: 'float', example: 412.5),
-                                        new OA\Property(property: 'durationMinutes', type: 'integer', example: 320),
+                                        new OA\Property(property: 'linename', schema: new OA\Schema(type: 'string', example: 'RE 1')),
+                                        new OA\Property(property: 'number', schema: new OA\Schema(type: 'string', example: 'RE 1', nullable: true)),
+                                        new OA\Property(property: 'operator', schema: new OA\Schema(ref: OperatorResource::class, nullable: true)),
+                                        new OA\Property(property: 'count', schema: new OA\Schema(type: 'integer', example: 8)),
+                                        new OA\Property(property: 'distance_km', schema: new OA\Schema(type: 'number', format: 'float', example: 412.5)),
+                                        new OA\Property(property: 'durationMinutes', schema: new OA\Schema(type: 'integer', example: 320)),
                                     ],
-                                )),
-                                new OA\Property(property: 'routes', type: 'array', items: new OA\Items(
+                                ))),
+                                new OA\Property(property: 'routes', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                                     properties: [
-                                        new OA\Property(property: 'origin_id', type: 'integer', example: 1),
-                                        new OA\Property(property: 'origin', type: 'string', example: 'Frankfurt Hbf'),
-                                        new OA\Property(property: 'destination_id', type: 'integer', example: 2),
-                                        new OA\Property(property: 'destination', type: 'string', example: 'Mainz Hbf'),
-                                        new OA\Property(property: 'count', type: 'integer', example: 5),
-                                        new OA\Property(property: 'distance_km', type: 'number', format: 'float', example: 190.3),
-                                        new OA\Property(property: 'durationMinutes', type: 'integer', example: 175),
+                                        new OA\Property(property: 'origin_id', schema: new OA\Schema(type: 'integer', example: 1)),
+                                        new OA\Property(property: 'origin', schema: new OA\Schema(type: 'string', example: 'Frankfurt Hbf')),
+                                        new OA\Property(property: 'destination_id', schema: new OA\Schema(type: 'integer', example: 2)),
+                                        new OA\Property(property: 'destination', schema: new OA\Schema(type: 'string', example: 'Mainz Hbf')),
+                                        new OA\Property(property: 'count', schema: new OA\Schema(type: 'integer', example: 5)),
+                                        new OA\Property(property: 'distance_km', schema: new OA\Schema(type: 'number', format: 'float', example: 190.3)),
+                                        new OA\Property(property: 'durationMinutes', schema: new OA\Schema(type: 'integer', example: 175)),
                                     ],
-                                )),
-                                new OA\Property(property: 'operators', type: 'array', items: new OA\Items(
+                                ))),
+                                new OA\Property(property: 'operators', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                                     properties: [
-                                        new OA\Property(property: 'operatorId', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-                                        new OA\Property(property: 'name', type: 'string', example: 'DB Regio Bayern'),
-                                        new OA\Property(property: 'wikidataId', type: 'string', example: 'Q1152076', nullable: true),
-                                        new OA\Property(property: 'count', type: 'integer', example: 21),
-                                        new OA\Property(property: 'distanceKm', type: 'number', format: 'float', example: 980.4),
-                                        new OA\Property(property: 'durationMinutes', type: 'integer', example: 760),
+                                        new OA\Property(property: 'operatorId', schema: new OA\Schema(type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
+                                        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'DB Regio Bayern')),
+                                        new OA\Property(property: 'wikidataId', schema: new OA\Schema(type: 'string', example: 'Q1152076', nullable: true)),
+                                        new OA\Property(property: 'count', schema: new OA\Schema(type: 'integer', example: 21)),
+                                        new OA\Property(property: 'distanceKm', schema: new OA\Schema(type: 'number', format: 'float', example: 980.4)),
+                                        new OA\Property(property: 'durationMinutes', schema: new OA\Schema(type: 'integer', example: 760)),
                                     ],
-                                )),
-                            ],
-                            type: 'object',
+                                ))),
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -762,11 +718,11 @@ class StatisticsController extends Controller
         return $this->sendResponse(data: $data);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statistics/records',
         operationId: 'getStatisticsRecords',
         summary: 'Get the fastest, slowest, most delayed and most liked check-ins for a date range',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(name: 'from', in: 'query', description: 'Start date', example: '2024-01-01'),
@@ -776,18 +732,17 @@ class StatisticsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
-                                new OA\Property(property: 'fastest', ref: StatusResource::class, nullable: true),
-                                new OA\Property(property: 'slowest', ref: StatusResource::class, nullable: true),
-                                new OA\Property(property: 'mostDelayed', ref: StatusResource::class, nullable: true),
-                                new OA\Property(property: 'mostLiked', type: 'array', items: new OA\Items(ref: StatusResource::class)),
-                            ],
-                            type: 'object',
+                            schema: new OA\Schema(properties: [
+                                new OA\Property(property: 'fastest', schema: new OA\Schema(ref: StatusResource::class, nullable: true)),
+                                new OA\Property(property: 'slowest', schema: new OA\Schema(ref: StatusResource::class, nullable: true)),
+                                new OA\Property(property: 'mostDelayed', schema: new OA\Schema(ref: StatusResource::class, nullable: true)),
+                                new OA\Property(property: 'mostLiked', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: StatusResource::class))),
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -826,11 +781,11 @@ class StatisticsController extends Controller
         return $this->sendResponse(data: $data);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statistics/events',
         operationId: 'getStatisticsEvents',
         summary: 'Get the events the user checked in to in a date range',
-        security: [['passport' => ['read-statistics']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statistics']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Statistics'],
         parameters: [
             new OA\Parameter(name: 'from', in: 'query', description: 'Start date', example: '2024-01-01'),
@@ -840,18 +795,18 @@ class StatisticsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(
+                        new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                             required: ['event', 'count', 'distanceKm', 'durationMinutes'],
                             properties: [
-                                new OA\Property(property: 'event', ref: EventResource::class),
-                                new OA\Property(property: 'count', type: 'integer', example: 4),
-                                new OA\Property(property: 'distanceKm', type: 'number', format: 'float', example: 312.4),
-                                new OA\Property(property: 'durationMinutes', type: 'integer', example: 245),
+                                new OA\Property(property: 'event', schema: new OA\Schema(ref: EventResource::class)),
+                                new OA\Property(property: 'count', schema: new OA\Schema(type: 'integer', example: 4)),
+                                new OA\Property(property: 'distanceKm', schema: new OA\Schema(type: 'number', format: 'float', example: 312.4)),
+                                new OA\Property(property: 'durationMinutes', schema: new OA\Schema(type: 'integer', example: 245)),
                             ],
-                        )),
+                        ))),
                     ],
                 ),
             ),

@@ -13,7 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'EventSuggestion',
@@ -21,14 +21,14 @@ use OpenApi\Attributes as OA;
     description: 'Fields for suggesting an event',
     required: ['name', 'host', 'begin', 'end', 'url', 'hashtag', 'nearestStation', 'nearestStationId'],
     properties: [
-        new OA\Property(property: 'name', description: 'name of the event', type: 'string', example: 'Eröffnung der Nebenbahn in Knuffingen', maxLength: 255),
-        new OA\Property(property: 'host', description: 'host of the event', type: 'string', example: 'MiWuLa', nullable: true),
-        new OA\Property(property: 'begin', description: 'Timestamp for the start of the event', type: 'string', format: 'date-time', example: '2022-06-01T00:00:00+02:00'),
-        new OA\Property(property: 'end', description: 'Timestamp for the end of the event', type: 'string', format: 'date-time', example: '2022-08-31T23:59:00+02:00'),
-        new OA\Property(property: 'url', description: 'external URL for this event', type: 'string', example: 'https://www.example.com/event', nullable: true, maxLength: 255),
-        new OA\Property(property: 'hashtag', description: 'hashtag for this event', type: 'string', example: 'gpn21', nullable: true, maxLength: 40),
-        new OA\Property(property: 'nearestStation', description: 'Query string for the nearest station. Deprecated: use nearestStationId instead.', type: 'string', example: 'Berlin Hbf', nullable: true, deprecated: true, maxLength: 255),
-        new OA\Property(property: 'nearestStationId', description: 'ID of the nearest station to this event', type: 'integer', example: 1, nullable: true),
+        new OA\Property(property: 'name', schema: new OA\Schema(description: 'name of the event', type: 'string', example: 'Eröffnung der Nebenbahn in Knuffingen', maxLength: 255)),
+        new OA\Property(property: 'host', schema: new OA\Schema(description: 'host of the event', type: 'string', example: 'MiWuLa', nullable: true)),
+        new OA\Property(property: 'begin', schema: new OA\Schema(description: 'Timestamp for the start of the event', type: 'string', format: 'date-time', example: '2022-06-01T00:00:00+02:00')),
+        new OA\Property(property: 'end', schema: new OA\Schema(description: 'Timestamp for the end of the event', type: 'string', format: 'date-time', example: '2022-08-31T23:59:00+02:00')),
+        new OA\Property(property: 'url', schema: new OA\Schema(description: 'external URL for this event', type: 'string', example: 'https://www.example.com/event', nullable: true, maxLength: 255)),
+        new OA\Property(property: 'hashtag', schema: new OA\Schema(description: 'hashtag for this event', type: 'string', example: 'gpn21', nullable: true, maxLength: 40)),
+        new OA\Property(property: 'nearestStation', schema: new OA\Schema(description: 'Query string for the nearest station. Deprecated: use nearestStationId instead.', type: 'string', example: 'Berlin Hbf', nullable: true, deprecated: true, maxLength: 255)),
+        new OA\Property(property: 'nearestStationId', schema: new OA\Schema(description: 'ID of the nearest station to this event', type: 'integer', example: 1, nullable: true)),
     ],
 )]
 class EventController extends Controller
@@ -41,12 +41,12 @@ class EventController extends Controller
         $this->eventRepository = $eventRepository;
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/event/{slug}',
         operationId: 'getEvent',
         description: 'Returns slug, name and duration for an event',
         summary: '[Auth optional] Get basic information for event',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Events'],
         parameters: [
             new OA\Parameter(
@@ -61,13 +61,12 @@ class EventController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/EventResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/EventResource', type: 'object'),
                         ),
                     ],
                 ),
@@ -81,12 +80,12 @@ class EventController extends Controller
         return new EventResource($this->eventRepository->getBySlug($slug));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/event/{slug}/details',
         operationId: 'getEventDetails',
         description: 'Returns overall travelled distance and duration for an event',
         summary: '[Auth optional] Get additional information for event',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Events'],
         parameters: [
             new OA\Parameter(
@@ -101,13 +100,12 @@ class EventController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/EventDetailsResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/EventDetailsResource', type: 'object'),
                         ),
                     ],
                 ),
@@ -121,12 +119,12 @@ class EventController extends Controller
         return new EventDetailsResource($this->eventRepository->getBySlug($slug));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/event/{slug}/statuses',
         operationId: 'getEventStatuses',
         description: 'Returns all for user visible statuses for an event',
         summary: '[Auth optional] Get paginated statuses for event',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Events'],
         parameters: [
             new OA\Parameter(
@@ -148,16 +146,15 @@ class EventController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/StatusResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StatusResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),
@@ -173,12 +170,12 @@ class EventController extends Controller
         return StatusResource::collection($statuses['statuses']->paginate());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/events',
         operationId: 'getEvents',
         description: 'Returns all active or upcoming events for the given timestamp. Default timestamp is now. If upcoming is set to true, all events ending after the timestamp are returned.',
         summary: '[Auth optional] Show active or upcoming events for the given timestamp',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Events'],
         parameters: [
             new OA\Parameter(
@@ -222,16 +219,15 @@ class EventController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/EventResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/EventResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),
@@ -257,15 +253,15 @@ class EventController extends Controller
         return $this->eventRepository->paginateForTimestamp($validated['timestamp'], $showUpcoming);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/event',
         operationId: 'suggestEvent',
         description: 'Submit a possible event for our administrators to publish',
         summary: 'Suggest a event',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(ref: '#/components/schemas/EventSuggestion'),
+            content: new OA\MediaType\Json(ref: '#/components/schemas/EventSuggestion'),
         ),
         tags: ['Events'],
         responses: [

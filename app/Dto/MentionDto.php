@@ -6,7 +6,7 @@ namespace App\Dto;
 
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'Mention',
@@ -16,13 +16,13 @@ use OpenApi\Attributes as OA;
 )]
 readonly class MentionDto implements \JsonSerializable
 {
-    #[OA\Property(ref: '#/components/schemas/UserResource', title: 'user', nullable: true)]
+    #[OA\Property(schema: new OA\Schema(ref: '#/components/schemas/UserResource', title: 'user', nullable: true))]
     public User $user;
 
-    #[OA\Property(title: 'position', format: 'int', example: 0)]
+    #[OA\Property(schema: new OA\Schema(title: 'position', format: 'int', example: 0))]
     public int $position;
 
-    #[OA\Property(title: 'length', format: 'integer', example: 4)]
+    #[OA\Property(schema: new OA\Schema(title: 'length', format: 'integer', example: 4))]
     public int $length;
 
     public function __construct(User $user, int $position, int $length)

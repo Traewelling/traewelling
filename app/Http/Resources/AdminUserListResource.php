@@ -6,20 +6,20 @@ namespace App\Http\Resources;
 
 use App\Models\User;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'AdminUserListItem',
     required: ['id', 'username', 'displayName', 'email', 'emailVerifiedAt', 'mastodonUrl', 'lastLogin', 'createdAt'],
     properties: [
-        new OA\Property(property: 'id', type: 'integer'),
-        new OA\Property(property: 'username', type: 'string'),
-        new OA\Property(property: 'displayName', type: 'string'),
-        new OA\Property(property: 'email', type: 'string', nullable: true),
-        new OA\Property(property: 'emailVerifiedAt', type: 'string', format: 'date-time', nullable: true),
-        new OA\Property(property: 'mastodonUrl', type: 'string', nullable: true),
-        new OA\Property(property: 'lastLogin', type: 'string', format: 'date-time', nullable: true),
-        new OA\Property(property: 'createdAt', type: 'string', format: 'date-time'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+        new OA\Property(property: 'username', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'displayName', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'emailVerifiedAt', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+        new OA\Property(property: 'mastodonUrl', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'lastLogin', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+        new OA\Property(property: 'createdAt', schema: new OA\Schema(type: 'string', format: 'date-time')),
     ],
 )]
 class AdminUserListResource extends JsonResource

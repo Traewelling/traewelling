@@ -8,7 +8,7 @@ use App\Http\Resources\PrivacyPolicyResource;
 use App\Services\PrivacyPolicyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class PrivacyPolicyController extends Controller
 {
@@ -16,7 +16,7 @@ class PrivacyPolicyController extends Controller
         private readonly PrivacyPolicyService $privacyPolicyService
     ) {}
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/privacy-policies/current',
         operationId: 'getCurrentPrivacyPolicy',
         description: 'Get the current privacy policy',
@@ -26,13 +26,12 @@ class PrivacyPolicyController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Success',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: PrivacyPolicyResource::class,
-                            type: 'object',
+                            schema: new OA\Schema(ref: PrivacyPolicyResource::class, type: 'object'),
                         ),
                     ],
                 ),
@@ -48,12 +47,12 @@ class PrivacyPolicyController extends Controller
         );
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/privacy-policies/{id}/acceptance',
         operationId: 'acceptPrivacyPolicy',
         description: 'Accept the current privacy policy',
         summary: 'Accept the current privacy policy',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Privacy Policy'],
         parameters: [
             new OA\Parameter(

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enum;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 /**
  * When adding a new travel type, make sure to add it to the translation file as well.

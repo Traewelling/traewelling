@@ -12,7 +12,7 @@ use App\Services\OAuth\ApplicationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Laravel\Passport\ClientRepository;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Tag(name: 'Applications', description: 'Manage OAuth applications')]
 class ApplicationController extends Controller
@@ -23,20 +23,20 @@ class ApplicationController extends Controller
         private readonly ClientRepository $clientRepository,
     ) {}
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/applications',
         operationId: 'getApplications',
         description: 'Returns all OAuth applications owned by the authenticated user. Requires a personal access token, third-party OAuth application tokens are not accepted.',
         summary: 'List OAuth applications',
-        security: [['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Applications'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: OAuthClientResource::class))],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: OAuthClientResource::class)))],
                 )
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -49,21 +49,21 @@ class ApplicationController extends Controller
         );
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/applications',
         operationId: 'createApplication',
         description: 'Create a new OAuth application for the authenticated user. Requires a personal access token — third-party OAuth application tokens are not accepted.',
         summary: 'Create OAuth application',
-        security: [['token' => []]],
-        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: StoreOAuthClientRequest::class)),
+        security: [new OA\Security\Requirement(scheme: 'token')],
+        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: StoreOAuthClientRequest::class)),
         tags: ['Applications'],
         responses: [
             new OA\Response(
                 response: 201,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: OAuthClientResource::class)]
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: OAuthClientResource::class))]
                 )
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -86,13 +86,13 @@ class ApplicationController extends Controller
         return $this->sendResponse(new OAuthClientResource($client), 201);
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/applications/{clientId}',
         operationId: 'updateApplication',
         description: 'Update an OAuth application owned by the authenticated user. Requires a personal access token, third-party OAuth application tokens are not accepted.',
         summary: 'Update OAuth application',
-        security: [['token' => []]],
-        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: StoreOAuthClientRequest::class)),
+        security: [new OA\Security\Requirement(scheme: 'token')],
+        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: StoreOAuthClientRequest::class)),
         tags: ['Applications'],
         parameters: [
             new OA\Parameter(name: 'clientId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -101,9 +101,9 @@ class ApplicationController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: OAuthClientResource::class)]
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: OAuthClientResource::class))]
                 )
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
@@ -134,12 +134,12 @@ class ApplicationController extends Controller
         );
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/applications/{clientId}',
         operationId: 'deleteApplication',
         description: 'Delete an OAuth application owned by the authenticated user. Requires a personal access token, third-party OAuth application tokens are not accepted.',
         summary: 'Delete OAuth application',
-        security: [['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Applications'],
         parameters: [
             new OA\Parameter(name: 'clientId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -162,12 +162,12 @@ class ApplicationController extends Controller
         return response()->json(null, 204);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/applications/{clientId}/webhook-stats',
         operationId: 'getApplicationWebhookStats',
         description: 'Returns webhook call log statistics for the last 7 days for a given OAuth application. Only the application owner or admins can access it.',
         summary: 'Get webhook call statistics for an application',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Applications'],
         parameters: [
             new OA\Parameter(
@@ -182,9 +182,9 @@ class ApplicationController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: WebhookStatsResource::class)]
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: WebhookStatsResource::class))]
                 )
             ),
             new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),

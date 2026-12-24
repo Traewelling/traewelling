@@ -107,6 +107,16 @@ return [
 
         'scanOptions' => [
             /**
+             * The swagger-php mode: `classic`, `hybrid` or `spec`.
+             *
+             * spec reads spec attributes (`OpenApi\Spec`) only. `processors`, `analyser` and
+             * `analysis` do not apply to it.
+             *
+             * @link https://zircote.github.io/swagger-php/guide/modes.html
+             */
+            'mode' => env('L5_SWAGGER_SCAN_MODE', 'spec'),
+
+            /**
              * analyser: defaults to \OpenApi\StaticAnalyser .
              *
              * @see scan

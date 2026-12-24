@@ -12,7 +12,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class StationIdentifierController extends Controller
 {
@@ -21,20 +21,20 @@ class StationIdentifierController extends Controller
         private StationService $stationService,
     ) {}
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/stations/{stationId}/identifiers',
         operationId: 'storeStationIdentifier',
         description: 'Admin only. Manually add an identifier to a station. `origin` is required for `local_code` (the issuing authority, e.g. `de_uestra`) and must be omitted for every other type, which get `null`.',
         summary: 'Add a station identifier',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['type', 'identifier'],
                 properties: [
-                    new OA\Property(property: 'type', ref: '#/components/schemas/StationIdentifierType'),
-                    new OA\Property(property: 'identifier', type: 'string', maxLength: 255, example: 'de:08212:1'),
-                    new OA\Property(property: 'origin', description: 'Issuer of a `local_code`, lowercase letters, digits and underscores', type: 'string', maxLength: 64, example: 'de_uestra', nullable: true),
+                    new OA\Property(property: 'type', schema: new OA\Schema(ref: '#/components/schemas/StationIdentifierType')),
+                    new OA\Property(property: 'identifier', schema: new OA\Schema(type: 'string', maxLength: 255, example: 'de:08212:1')),
+                    new OA\Property(property: 'origin', schema: new OA\Schema(description: 'Issuer of a `local_code`, lowercase letters, digits and underscores', type: 'string', maxLength: 64, example: 'de_uestra', nullable: true)),
                 ],
             ),
         ),
@@ -69,20 +69,20 @@ class StationIdentifierController extends Controller
         return response()->noContent(201);
     }
 
-    #[OA\Patch(
+    #[OA\Operation\Patch(
         path: '/v1/stations/{stationId}/identifiers/{identifierId}',
         operationId: 'updateStationIdentifier',
         description: 'Admin only. Update the type and value of an existing station identifier. `origin` is required for `local_code` and must be omitted for every other type, which keep their imported origin.',
         summary: 'Update a station identifier',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['type', 'identifier'],
                 properties: [
-                    new OA\Property(property: 'type', ref: '#/components/schemas/StationIdentifierType'),
-                    new OA\Property(property: 'identifier', type: 'string', example: 'de:08212:1', maxLength: 255),
-                    new OA\Property(property: 'origin', description: 'Issuer of a `local_code`, lowercase letters, digits and underscores', type: 'string', maxLength: 64, example: 'de_uestra', nullable: true),
+                    new OA\Property(property: 'type', schema: new OA\Schema(ref: '#/components/schemas/StationIdentifierType')),
+                    new OA\Property(property: 'identifier', schema: new OA\Schema(type: 'string', example: 'de:08212:1', maxLength: 255)),
+                    new OA\Property(property: 'origin', schema: new OA\Schema(description: 'Issuer of a `local_code`, lowercase letters, digits and underscores', type: 'string', maxLength: 64, example: 'de_uestra', nullable: true)),
                 ],
             ),
         ),
@@ -123,20 +123,20 @@ class StationIdentifierController extends Controller
         return response()->noContent();
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/stations/{stationId}/identifiers/{identifierId}/move',
         operationId: 'moveStationIdentifier',
         description: 'Admin only. Move a station identifier to a different station. '
                      . 'Also moves the stopovers created via this identifier, updates origin/destination of affected trips and re-points route segments. '
                      . 'Stopovers that would collide with an already existing stopover on the target station are skipped and reported.',
         summary: 'Move a station identifier',
-        security: [['passport' => ['*']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['target_station_id'],
                 properties: [
-                    new OA\Property(property: 'target_station_id', type: 'integer', example: 42),
+                    new OA\Property(property: 'target_station_id', schema: new OA\Schema(type: 'integer', example: 42)),
                 ],
             ),
         ),
@@ -149,19 +149,17 @@ class StationIdentifierController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Moved',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            required: ['movedStopovers', 'skippedStopovers', 'updatedTrips', 'updatedRouteSegments'],
-                            properties: [
-                                new OA\Property(property: 'movedStopovers', type: 'integer', example: 12),
-                                new OA\Property(property: 'skippedStopovers', description: 'Stopovers not moved because an identical stopover already exists on the target station', type: 'integer', example: 1),
-                                new OA\Property(property: 'updatedTrips', type: 'integer', example: 3),
-                                new OA\Property(property: 'updatedRouteSegments', type: 'integer', example: 2),
-                            ],
-                            type: 'object',
+                            schema: new OA\Schema(required: ['movedStopovers', 'skippedStopovers', 'updatedTrips', 'updatedRouteSegments'], properties: [
+                                new OA\Property(property: 'movedStopovers', schema: new OA\Schema(type: 'integer', example: 12)),
+                                new OA\Property(property: 'skippedStopovers', schema: new OA\Schema(description: 'Stopovers not moved because an identical stopover already exists on the target station', type: 'integer', example: 1)),
+                                new OA\Property(property: 'updatedTrips', schema: new OA\Schema(type: 'integer', example: 3)),
+                                new OA\Property(property: 'updatedRouteSegments', schema: new OA\Schema(type: 'integer', example: 2)),
+                            ], type: 'object'),
                         ),
                     ],
                 ),

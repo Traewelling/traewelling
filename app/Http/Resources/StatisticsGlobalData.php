@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use App\Dto\Internal\GlobalCheckinStats;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'StatisticsGlobalData',
@@ -12,21 +12,15 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'distance',
-            description: 'Globally travelled distance in meters',
-            type: 'integer',
-            example: 1000,
+            schema: new OA\Schema(description: 'Globally travelled distance in meters', type: 'integer', example: 1000),
         ),
         new OA\Property(
             property: 'duration',
-            description: 'Globally travelled duration in minutes',
-            type: 'integer',
-            example: 1000,
+            schema: new OA\Schema(description: 'Globally travelled duration in minutes', type: 'integer', example: 1000),
         ),
         new OA\Property(
             property: 'activeUsers',
-            description: 'Number of active users',
-            type: 'integer',
-            example: 1000,
+            schema: new OA\Schema(description: 'Number of active users', type: 'integer', example: 1000),
         ),
     ],
 )]

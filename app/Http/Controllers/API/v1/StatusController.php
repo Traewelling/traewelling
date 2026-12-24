@@ -35,21 +35,21 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'StatusUpdateBody',
     title: 'StatusUpdateBody',
     description: 'Status Update Body',
     properties: [
-        new OA\Property(property: 'body', description: 'Status-Text to be displayed alongside the checkin', type: 'string', example: 'Wow. This train is extremely crowded!', nullable: true, maxLength: 280),
-        new OA\Property(property: 'business', ref: '#/components/schemas/Business'),
-        new OA\Property(property: 'visibility', ref: '#/components/schemas/StatusVisibility'),
-        new OA\Property(property: 'eventId', description: 'UUID of the event this status is related to, or null. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
-        new OA\Property(property: 'manualDeparture', description: 'Manual departure time set by the user', type: 'string', format: 'date', example: '2020-01-01 12:00:00', nullable: true),
-        new OA\Property(property: 'manualArrival', description: 'Manual arrival time set by the user', type: 'string', format: 'date', example: '2020-01-01 13:00:00', nullable: true),
-        new OA\Property(property: 'destinationId', description: 'Destination station id', type: 'string', example: '1', nullable: true),
-        new OA\Property(property: 'destinationArrivalPlanned', description: 'Destination arrival time', type: 'string', format: 'date', example: '2020-01-01 13:00:00', nullable: true),
+        new OA\Property(property: 'body', schema: new OA\Schema(description: 'Status-Text to be displayed alongside the checkin', type: 'string', example: 'Wow. This train is extremely crowded!', nullable: true, maxLength: 280)),
+        new OA\Property(property: 'business', schema: new OA\Schema(ref: '#/components/schemas/Business')),
+        new OA\Property(property: 'visibility', schema: new OA\Schema(ref: '#/components/schemas/StatusVisibility')),
+        new OA\Property(property: 'eventId', schema: new OA\Schema(description: 'UUID of the event this status is related to, or null. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')])),
+        new OA\Property(property: 'manualDeparture', schema: new OA\Schema(description: 'Manual departure time set by the user', type: 'string', format: 'date', example: '2020-01-01 12:00:00', nullable: true)),
+        new OA\Property(property: 'manualArrival', schema: new OA\Schema(description: 'Manual arrival time set by the user', type: 'string', format: 'date', example: '2020-01-01 13:00:00', nullable: true)),
+        new OA\Property(property: 'destinationId', schema: new OA\Schema(description: 'Destination station id', type: 'string', example: '1', nullable: true)),
+        new OA\Property(property: 'destinationArrivalPlanned', schema: new OA\Schema(description: 'Destination arrival time', type: 'string', format: 'date', example: '2020-01-01 13:00:00', nullable: true)),
     ],
 )]
 #[OA\Schema(
@@ -58,7 +58,7 @@ use OpenApi\Attributes as OA;
     description: 'Assign or remove a ticket from a status',
     required: ['ticketId'],
     properties: [
-        new OA\Property(property: 'ticketId', description: 'UUID of the ticket to assign, or null to remove the assignment', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000', nullable: true),
+        new OA\Property(property: 'ticketId', schema: new OA\Schema(description: 'UUID of the ticket to assign, or null to remove the assignment', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000', nullable: true)),
     ],
 )]
 #[OA\Schema(
@@ -67,32 +67,30 @@ use OpenApi\Attributes as OA;
     description: 'Polyline of a single status as GeoJSON Feature',
     required: ['type', 'geometry', 'properties'],
     properties: [
-        new OA\Property(property: 'type', type: 'string', example: 'Feature'),
+        new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', example: 'Feature')),
         new OA\Property(
             property: 'geometry',
-            properties: [
-                new OA\Property(property: 'type', type: 'string', example: 'LineString'),
-                new OA\Property(property: 'coordinates', type: 'array', items: new OA\Items(example: '[[8.39767,49.01625],[8.45947,49.06576]]')),
-            ],
-            type: 'object',
+            schema: new OA\Schema(properties: [
+                new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', example: 'LineString')),
+                new OA\Property(property: 'coordinates', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(example: '[[8.39767,49.01625],[8.45947,49.06576]]'))),
+            ], type: 'object'),
         ),
         new OA\Property(
             property: 'properties',
-            properties: [
-                new OA\Property(property: 'statusId', type: 'integer', example: 1337),
-            ],
-            type: 'object',
+            schema: new OA\Schema(properties: [
+                new OA\Property(property: 'statusId', schema: new OA\Schema(type: 'integer', example: 1337)),
+            ], type: 'object'),
         ),
     ],
 )]
 class StatusController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/dashboard',
         operationId: 'getDashboard',
         description: 'Returns paginated statuses of personal dashboard',
         summary: 'Get paginated statuses of personal dashboard',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Dashboard'],
         parameters: [
             new OA\Parameter(
@@ -107,18 +105,17 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/StatusResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StatusResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
                         new OA\Property(
                             property: 'meta',
-                            ref: '#/components/schemas/PaginationMeta',
+                            schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta'),
                         ),
                     ],
                 ),
@@ -132,12 +129,12 @@ class StatusController extends Controller
         return StatusResource::collection(DashboardController::getPrivateDashboard(Auth::user()));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/dashboard/future',
         operationId: 'getFutureDashboard',
         description: 'Returns paginated statuses of the authenticated user, that depart more than 20 minutes in the future',
         summary: 'Get paginated future statuses of current user',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Dashboard'],
         parameters: [
             new OA\Parameter(
@@ -152,16 +149,15 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/StatusResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StatusResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),
@@ -174,24 +170,23 @@ class StatusController extends Controller
         return StatusResource::collection(StatusBackend::getFutureCheckins());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statuses',
         operationId: 'getActiveStatuses',
         description: 'Returns all currently active statuses that are visible to the (un)authenticated user',
         summary: '[Auth optional] Get active statuses',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/StatusResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StatusResource')),
                         ),
                     ],
                 ),
@@ -204,24 +199,23 @@ class StatusController extends Controller
         return StatusResource::collection(StatusBackend::getActiveStatuses());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/positions',
         operationId: 'getLivePositionsForActiveStatuses',
         description: 'Returns an array of live position objects for active statuses',
         summary: '[Auth optional] get live positions for active statuses',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         responses: [
             new OA\Response(
                 response: '200',
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/LivePointDto'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/LivePointDto')),
                         ),
                     ],
                 ),
@@ -234,12 +228,12 @@ class StatusController extends Controller
         return JsonResource::collection(StatusBackend::getLivePositions());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/positions/{ids}',
         operationId: 'getLivePositionsForStatuses',
         description: 'Returns an array of live position objects for given status IDs',
         summary: '[Auth optional] get live positions for given statuses',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -254,13 +248,12 @@ class StatusController extends Controller
             new OA\Response(
                 response: '200',
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/LivePointDto'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/LivePointDto')),
                         ),
                     ],
                 ),
@@ -273,7 +266,7 @@ class StatusController extends Controller
         return JsonResource::collection(StatusBackend::getLivePositionForStatus($ids));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/status',
         operationId: 'listStatuses',
         description: 'Returns cursor-paginated statuses filtered by given parameters. The departure window (from..to) defaults to the last 7 days and must not exceed 365 days.',
@@ -343,13 +336,12 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'list of matching statuses',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/StatusResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StatusResource')),
                         ),
                     ],
                 ),
@@ -444,12 +436,12 @@ class StatusController extends Controller
         return StatusResource::collection($query->cursorPaginate(20));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/status/{id}',
         operationId: 'getSingleStatus',
         description: 'Returns a single status Object, if user is authorized to see it',
         summary: '[Auth optional] Get single statuses',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -472,9 +464,9 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/StatusResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StatusResource'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),
@@ -499,12 +491,12 @@ class StatusController extends Controller
         return new StatusResource($status);
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/status/{uuid}',
         operationId: 'destroySingleStatus',
         description: 'Deletes a single status Object, if user is authorized to',
         summary: 'Destroy a status',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -542,15 +534,15 @@ class StatusController extends Controller
     /**
      * @throws ValidationException
      */
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/status/{uuid}',
         operationId: 'updateSingleStatus',
         description: 'Updates a single status Object, if user is authorized to',
         summary: 'Update a status',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(ref: '#/components/schemas/StatusUpdateBody'),
+            content: new OA\MediaType\Json(ref: '#/components/schemas/StatusUpdateBody'),
         ),
         tags: ['Status'],
         parameters: [
@@ -567,9 +559,9 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/StatusResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StatusResource'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),
@@ -707,15 +699,15 @@ class StatusController extends Controller
         }
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/statuses/{uuid}/tickets',
         operationId: 'assignTicketToStatus',
         description: 'Assign or remove a ticket from a status. Only the status owner can perform this action.',
         summary: 'Assign or remove a ticket from a status',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(ref: '#/components/schemas/StatusAssignTicketBody'),
+            content: new OA\MediaType\Json(ref: '#/components/schemas/StatusAssignTicketBody'),
         ),
         tags: ['Tickets'],
         parameters: [
@@ -732,9 +724,9 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: '#/components/schemas/StatusResource')],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StatusResource'))],
                 ),
             ),
             new OA\Response(response: 404, description: 'Status or ticket not found'),
@@ -780,12 +772,12 @@ class StatusController extends Controller
      * @todo extract this to backend
      * @todo does this conform to the private checkin-shit?
      */
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/polyline/{ids}',
         operationId: 'getPolylines',
         description: 'Returns GeoJSON for all requested status IDs',
         summary: '[Auth optional] Get GeoJSON for statuses',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -800,20 +792,18 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
-                                new OA\Property(property: 'type', example: 'FeatureCollection'),
+                            schema: new OA\Schema(properties: [
+                                new OA\Property(property: 'type', schema: new OA\Schema(example: 'FeatureCollection')),
                                 new OA\Property(
                                     property: 'features',
-                                    type: 'array',
-                                    items: new OA\Items(ref: '#/components/schemas/Polyline'),
+                                    schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/Polyline')),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -850,12 +840,12 @@ class StatusController extends Controller
         return $ids ? new JsonResource($geoJson) : $this->sendError('');
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/stopovers/{uuids}',
         operationId: 'getStopOvers',
         description: 'Returns all underway-stops for stations',
         summary: '[Auth optional] Get stopovers for statuses',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -871,20 +861,17 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
+                            schema: new OA\Schema(properties: [
                                 new OA\Property(
                                     property: '1',
-                                    description: 'Array of stopovers. The key is the UUID or ID of the trip as requested.',
-                                    type: 'array',
-                                    items: new OA\Items(ref: '#/components/schemas/StopoverResource'),
+                                    schema: new OA\Schema(description: 'Array of stopovers. The key is the UUID or ID of the trip as requested.', type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StopoverResource')),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -904,24 +891,23 @@ class StatusController extends Controller
         return $this->sendResponse($trips);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/statuses/active',
         operationId: 'userState',
         description: 'This request returns whether the currently logged-in user has an active check-in or not.',
         summary: 'User state',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Auth'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/StatusResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/StatusResource', type: 'object'),
                         ),
                     ],
                 ),

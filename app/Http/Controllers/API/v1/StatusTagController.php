@@ -23,17 +23,17 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class StatusTagController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/tags/suggestions',
         operationId: 'getTagSuggestions',
         description: 'Returns tag suggestions based on the user\'s most recently used key:value pairs and the most frequently used key:value pairs in the last 3 days (minimum 2 uses). '
                      . 'When a trip is given, tags that other users already added to that trip are suggested first, as long as both the status and the tag are visible for the requesting user.',
         summary: 'Get tag suggestions for the authenticated user',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -49,13 +49,12 @@ class StatusTagController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: StatusTagSuggestionResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: StatusTagSuggestionResource::class)),
                         ),
                     ],
                 ),
@@ -84,12 +83,12 @@ class StatusTagController extends Controller
         );
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/status/{uuid}/tags',
         operationId: 'getTagsForStatus',
         description: 'Returns a collection of all visible tags for the given status, if user is authorized',
         summary: 'Show all tags for a status which are visible for the current user',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -105,13 +104,12 @@ class StatusTagController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: StatusTagResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: StatusTagResource::class)),
                         ),
                     ],
                 ),
@@ -137,12 +135,12 @@ class StatusTagController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/statuses/{statusIds}/tags',
         operationId: 'getTagsForMultipleStatuses',
         description: 'Returns a collection of all visible tags for the given statuses, if user is authorized',
         summary: 'Show all tags for multiple statuses which are visible for the current user',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -157,24 +155,21 @@ class StatusTagController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
+                            schema: new OA\Schema(properties: [
                                 new OA\Property(
                                     property: '1337',
-                                    type: 'array',
-                                    items: new OA\Items(ref: StatusTagResource::class),
+                                    schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: StatusTagResource::class)),
                                 ),
                                 new OA\Property(
                                     property: '4711',
-                                    type: 'array',
-                                    items: new OA\Items(ref: StatusTagResource::class),
+                                    schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: StatusTagResource::class)),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -212,12 +207,12 @@ class StatusTagController extends Controller
     /**
      * @throws ValidationException
      */
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/status/{uuid}/tags/{tagKey}',
         operationId: 'updateSingleStatusTag',
         description: 'Updates a single StatusTag Object, if user is authorized to. Triggers a `checkin_update` webhook event.',
         summary: 'Update a StatusTag',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             content: new OA\MediaType(
                 mediaType: 'application/json',
@@ -246,13 +241,12 @@ class StatusTagController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: StatusTagResource::class,
-                            type: 'object',
+                            schema: new OA\Schema(ref: StatusTagResource::class, type: 'object'),
                         ),
                     ],
                 ),
@@ -298,12 +292,12 @@ class StatusTagController extends Controller
     /**
      * @throws ValidationException
      */
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/status/{uuid}/tags',
         operationId: 'createSingleStatusTag',
         description: 'Creates a single StatusTag Object, if user is authorized to. Triggers a `checkin_update` webhook event. <br><br>The key of a tag is free text. You can choose it as you need it. However, <b>please use a namespace for tags</b> (<i>namespace:xxx</i>) that only affect your own application.<br><br>For tags related to standard actions we recommend the following tags in the trwl namespace:<br> <ul> <li>trwl:seat (i.e. 61)</li> <li>trwl:wagon (i.e. 25)</li> <li>trwl:ticket (i.e. BahnCard 100 first))</li> <li>trwl:price (420,69 €)</li> <li>trwl:travel_class (i.e. 1, 2, business, economy, ...)</li> <li>trwl:locomotive_class (BR424, BR450)</li> <li>trwl:journey_number (i.e. 1234. Used as a work-around for missing journey numbers)</li> <li>trwl:wagon_class (i.e. Bpmz)</li> <li>trwl:role (i.e. Tf, Zf, Gf, Lokführer, conducteur de train, ...)</li> <li>trwl:vehicle_number (i.e. 425 001, Tz9001, 123, ...)</li> <li>trwl:passenger_rights (i.e. yes / no / ID of claim)</li> <li>trwl:social_status – social availability indicator. Allowed values: <code>open</code> (open to chatting), <code>open_find_me</code> (open, but staying at seat), <code>open_lets_hang</code> (open and willing to move around), <code>do_not_disturb</code> (prefer not to be disturbed).</li> </ul>',
         summary: 'Create a StatusTag',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             content: new OA\MediaType(
                 mediaType: 'application/json',
@@ -325,13 +319,12 @@ class StatusTagController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/StatusTagResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/StatusTagResource', type: 'object'),
                         ),
                     ],
                 ),
@@ -381,12 +374,12 @@ class StatusTagController extends Controller
         }
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/status/{uuid}/tags/{tagKey}',
         operationId: 'destroySingleStatusTag',
         description: 'Deletes a single StatusTag Object, if user is authorized to. Triggers a `checkin_update` webhook event.',
         summary: 'Destroy a StatusTag',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(
@@ -409,9 +402,9 @@ class StatusTagController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['status'],
-                    properties: [new OA\Property(property: 'status', type: 'string', example: 'success')],
+                    properties: [new OA\Property(property: 'status', schema: new OA\Schema(type: 'string', example: 'success'))],
                 ),
             ),
             new OA\Response(response: 400, description: 'Bad request'),

@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use App\Models\User;
 use App\Services\ProfilePictureService;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'User',
@@ -35,125 +35,87 @@ use OpenApi\Attributes as OA;
         'profileLinks',
     ],
     properties: [
-        new OA\Property(property: 'id', description: 'ID', type: 'integer', example: 1),
-        new OA\Property(property: 'uuid', description: 'UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
+        new OA\Property(property: 'id', schema: new OA\Schema(description: 'ID', type: 'integer', example: 1)),
+        new OA\Property(property: 'uuid', schema: new OA\Schema(description: 'UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
         new OA\Property(
             property: 'displayName',
-            description: 'Display name of the user',
-            example: 'Gertrud',
+            schema: new OA\Schema(description: 'Display name of the user', example: 'Gertrud'),
         ),
         new OA\Property(
             property: 'username',
-            description: 'username of user',
-            example: 'Gertrud123',
+            schema: new OA\Schema(description: 'username of user', example: 'Gertrud123'),
         ),
         new OA\Property(
             property: 'profilePicture',
-            description: 'URL of the profile picture of the user',
-            example: 'https://traewelling.de/@Gertrud123/picture',
+            schema: new OA\Schema(description: 'URL of the profile picture of the user', example: 'https://traewelling.de/@Gertrud123/picture'),
         ),
         new OA\Property(
             property: 'totalDistance',
-            description: 'distance travelled in meters',
-            type: 'integer',
-            example: 12345,
+            schema: new OA\Schema(description: 'distance travelled in meters', type: 'integer', example: 12345),
         ),
         new OA\Property(
             property: 'totalDuration',
-            description: 'duration travelled in minutes',
-            type: 'integer',
-            example: 6,
+            schema: new OA\Schema(description: 'duration travelled in minutes', type: 'integer', example: 6),
         ),
         new OA\Property(
             property: 'points',
-            description: 'Current points of the last 7 days',
-            type: 'integer',
-            example: 300,
+            schema: new OA\Schema(description: 'Current points of the last 7 days', type: 'integer', example: 300),
         ),
         new OA\Property(
             property: 'mastodonUrl',
-            description: 'URL to the Mastodon profile of the user',
-            example: 'https://social.traewelling.org/@traewelling',
-            nullable: true,
+            schema: new OA\Schema(description: 'URL to the Mastodon profile of the user', example: 'https://social.traewelling.org/@traewelling', nullable: true),
         ),
         new OA\Property(
             property: 'privateProfile',
-            description: 'is this profile set to private?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'is this profile set to private?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'points_enabled',
-            description: 'Does this profile allow points? Only offer the UI to show points at any status if this setting is set to true. If set to false, the points will always be displayed as 0',
-            type: 'boolean',
-            example: true,
+            schema: new OA\Schema(description: 'Does this profile allow points? Only offer the UI to show points at any status if this setting is set to true. If set to false, the points will always be displayed as 0', type: 'boolean', example: true),
         ),
         new OA\Property(
             property: 'likes_enabled',
-            description: 'Does this profile allow likes? Only offer the UI to like any status if this setting is set to true. If set to false, the likes API will return 403.',
-            type: 'boolean',
-            example: true,
+            schema: new OA\Schema(description: 'Does this profile allow likes? Only offer the UI to like any status if this setting is set to true. If set to false, the likes API will return 403.', type: 'boolean', example: true),
         ),
         new OA\Property(
             property: 'pointsEnabled',
-            description: 'Does this profile allow points? Only offer the UI to show points at any status if this setting is set to true. If set to false, the points will always be displayed as 0',
-            type: 'boolean',
-            example: true,
+            schema: new OA\Schema(description: 'Does this profile allow points? Only offer the UI to show points at any status if this setting is set to true. If set to false, the points will always be displayed as 0', type: 'boolean', example: true),
         ),
         new OA\Property(
             property: 'userInvisibleToMe',
-            description: 'Can the currently authenticated user see the statuses of this user?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Can the currently authenticated user see the statuses of this user?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'muted',
-            description: 'Is this user muted by the currently authenticated user?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Is this user muted by the currently authenticated user?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'blocked',
-            description: 'Is this user blocked by the currently authenticated user?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Is this user blocked by the currently authenticated user?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'following',
-            description: 'Does the currently authenticated user follow this user?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Does the currently authenticated user follow this user?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'followPending',
-            description: 'Is there a currently pending follow request?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Is there a currently pending follow request?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'followedBy',
-            description: 'Is the user following you?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Is the user following you?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'preventIndex',
-            description: 'Did the user choose to prevent search engines from indexing their profile?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Did the user choose to prevent search engines from indexing their profile?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'bio',
-            description: 'Bio of the user',
-            type: 'string',
-            example: 'Hi there! I am Gertrud!',
-            nullable: true,
+            schema: new OA\Schema(description: 'Bio of the user', type: 'string', example: 'Hi there! I am Gertrud!', nullable: true),
         ),
         new OA\Property(
             property: 'profileLinks',
-            description: 'Profile links of the user',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/ProfileLinkResource'),
+            schema: new OA\Schema(description: 'Profile links of the user', type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/ProfileLinkResource')),
         ),
     ],
 )]

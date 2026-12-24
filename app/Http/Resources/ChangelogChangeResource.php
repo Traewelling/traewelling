@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use App\Dto\ChangelogItemDto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'ChangelogChangeResource',
@@ -13,18 +13,15 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'emoji',
-            description: 'The emoji representing the type of change. See gitmoji.com for reference.',
-            example: '🐛',
+            schema: new OA\Schema(description: 'The emoji representing the type of change. See gitmoji.com for reference.', example: '🐛'),
         ),
         new OA\Property(
             property: 'info',
-            description: 'A short description of the change.',
-            example: 'Added new feature X',
+            schema: new OA\Schema(description: 'A short description of the change.', example: 'Added new feature X'),
         ),
         new OA\Property(
             property: 'fullText',
-            description: 'The full markdown line from the changelog, including the emoji and any additional',
-            example: '* :bug: Fixed this and that by @username'
+            schema: new OA\Schema(description: 'The full markdown line from the changelog, including the emoji and any additional', example: '* :bug: Fixed this and that by @username')
         ),
     ],
     type: 'object',

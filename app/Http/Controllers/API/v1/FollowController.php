@@ -16,15 +16,15 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class FollowController extends Controller
 {
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/user/{id}/follow',
         operationId: 'createFollow',
         summary: 'Follow a user',
-        security: [['passport' => ['write-follows']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-follows']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Follow'],
         parameters: [
             new OA\Parameter(
@@ -42,13 +42,12 @@ class FollowController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/UserResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/UserResource', type: 'object'),
                         ),
                     ],
                 ),
@@ -77,11 +76,11 @@ class FollowController extends Controller
         }
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/user/{id}/follow',
         operationId: 'destroyFollow',
         summary: 'Unfollow a user',
-        security: [['passport' => ['write-follows']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-follows']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Follow'],
         parameters: [
             new OA\Parameter(
@@ -99,13 +98,12 @@ class FollowController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/UserResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/UserResource', type: 'object'),
                         ),
                     ],
                 ),
@@ -133,11 +131,11 @@ class FollowController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/self/followers',
         operationId: 'getFollowers',
         summary: 'List all followers',
-        security: [['passport' => ['read-settings-followers']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-settings-followers']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Follow', 'Settings'],
         parameters: [
             new OA\Parameter(
@@ -152,16 +150,15 @@ class FollowController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/UserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/UserResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),
@@ -174,11 +171,11 @@ class FollowController extends Controller
         return UserResource::collection(FollowBackend::getFollowers(user: auth()->user()));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/self/follow-requests',
         operationId: 'getFollowRequests',
         summary: 'List all followers',
-        security: [['passport' => ['read-settings-followers']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-settings-followers']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Follow', 'Settings'],
         parameters: [
             new OA\Parameter(
@@ -193,16 +190,15 @@ class FollowController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/UserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/UserResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),
@@ -213,11 +209,11 @@ class FollowController extends Controller
         return UserResource::collection(FollowBackend::getFollowRequests(user: auth()->user()));
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/user/self/followings',
         operationId: 'getFollowings',
         summary: 'List all users the current user is following',
-        security: [['passport' => ['read-settings-followers']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-settings-followers']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Follow', 'Settings'],
         parameters: [
             new OA\Parameter(
@@ -232,16 +228,15 @@ class FollowController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'links', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/UserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/UserResource')),
                         ),
-                        new OA\Property(property: 'links', ref: '#/components/schemas/Links'),
-                        new OA\Property(property: 'meta', ref: '#/components/schemas/PaginationMeta'),
+                        new OA\Property(property: 'links', schema: new OA\Schema(ref: '#/components/schemas/Links')),
+                        new OA\Property(property: 'meta', schema: new OA\Schema(ref: '#/components/schemas/PaginationMeta')),
                     ],
                 ),
             ),
@@ -255,11 +250,11 @@ class FollowController extends Controller
     /**
      * @param  Request  $request
      */
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/user/self/followers/{userId}',
         operationId: 'removeFollower',
         summary: 'Remove a follower',
-        security: [['passport' => ['write-followers']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-followers']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Follow'],
         parameters: [
             new OA\Parameter(
@@ -306,11 +301,11 @@ class FollowController extends Controller
     /**
      * @param  Request  $request
      */
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/user/self/follow-requests/{userId}',
         operationId: 'acceptFollowRequest',
         summary: 'Accept a follow request',
-        security: [['passport' => ['write-followers']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-followers']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Follow'],
         parameters: [
             new OA\Parameter(
@@ -353,11 +348,11 @@ class FollowController extends Controller
      * @todo paths should use kebab-case
      * @todo paths should not use verbs
      */
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/user/self/follow-requests/{userId}',
         operationId: 'rejectFollowRequest',
         summary: 'Reject a follow request',
-        security: [['passport' => ['write-followers']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-followers']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User/Follow'],
         parameters: [
             new OA\Parameter(

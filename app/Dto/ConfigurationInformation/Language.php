@@ -3,7 +3,7 @@
 namespace App\Dto\ConfigurationInformation;
 
 use App\Traits\JsonResponseObject;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'Language',
@@ -12,15 +12,11 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'code',
-            description: 'The language code (e.g., "en", "fr").',
-            type: 'string',
-            example: 'en'
+            schema: new OA\Schema(description: 'The language code (e.g., "en", "fr").', type: 'string', example: 'en')
         ),
         new OA\Property(
             property: 'name',
-            description: 'The name of the language (e.g., "English", "French").',
-            type: 'string',
-            example: 'English'
+            schema: new OA\Schema(description: 'The name of the language (e.g., "English", "French").', type: 'string', example: 'English')
         ),
     ],
     type: 'object'

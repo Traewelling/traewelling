@@ -8,7 +8,7 @@ use App\Http\Resources\StationResource;
 use App\Repositories\StationRepository;
 use Exception;
 use Illuminate\Http\JsonResponse;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class HomeStationController extends Controller
 {
@@ -17,11 +17,11 @@ class HomeStationController extends Controller
         parent::__construct();
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/station/{id}/home',
         operationId: 'setHomeStation',
         summary: 'Set a station as home station',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         parameters: [
             new OA\Parameter(
@@ -36,9 +36,9 @@ class HomeStationController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: StationResource::class)],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: StationResource::class))],
                     type: 'object',
                 ),
             ),
@@ -70,11 +70,11 @@ class HomeStationController extends Controller
         }
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/station/home',
         operationId: 'deleteHomeStation',
         summary: 'Remove the home station of the authenticated user',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         responses: [
             new OA\Response(response: 204, description: self::OA_DESC_NO_CONTENT),

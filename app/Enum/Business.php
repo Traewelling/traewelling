@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enum;
 
 use App\Interfaces\IconEnumInterface;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 /**
  * @todo Rename this to something better matching the context.

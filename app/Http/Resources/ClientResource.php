@@ -4,18 +4,17 @@ namespace App\Http\Resources;
 
 use App\Models\OAuthClient;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'Client',
     required: ['id', 'name', 'privacyPolicyUrl'],
     properties: [
-        new OA\Property(property: 'id', type: 'integer', example: 1),
-        new OA\Property(property: 'name', type: 'string', example: 'Träwelling App'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Träwelling App')),
         new OA\Property(
             property: 'privacyPolicyUrl',
-            type: 'string',
-            example: 'https://traewelling.de/privacy-policy',
+            schema: new OA\Schema(type: 'string', example: 'https://traewelling.de/privacy-policy'),
         ),
     ],
 )]

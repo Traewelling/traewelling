@@ -24,12 +24,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\ValidationException;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use Traewelling\GooglePolyline\PolylineTranscoder;
 
 class RouteSegmentController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/route-segments',
         operationId: 'listRouteSegments',
         summary: 'List route segments for a given station pair (admin only).',
@@ -42,13 +42,12 @@ class RouteSegmentController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/RouteSegmentResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/RouteSegmentResource')),
                         ),
                     ],
                 ),
@@ -76,7 +75,7 @@ class RouteSegmentController extends Controller
         return RouteSegmentResource::collection($segments);
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/route-segments/{id}',
         operationId: 'getRouteSegment',
         summary: 'Get a single route segment with station names and counts (admin only).',
@@ -88,10 +87,10 @@ class RouteSegmentController extends Controller
             new OA\Response(
                 response: 200,
                 description: self::OA_DESC_SUCCESS,
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', ref: '#/components/schemas/RouteSegmentResource'),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/RouteSegmentResource')),
                     ],
                 ),
             ),
@@ -114,37 +113,28 @@ class RouteSegmentController extends Controller
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/route-segments',
         operationId: 'createRouteSegment',
         summary: 'Create a straight-line route segment between two stations (admin only).',
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['from_station_id', 'to_station_id'],
                 properties: [
-                    new OA\Property(property: 'from_station_id', type: 'integer', example: 8000105),
-                    new OA\Property(property: 'to_station_id', type: 'integer', example: 8000261),
+                    new OA\Property(property: 'from_station_id', schema: new OA\Schema(type: 'integer', example: 8000105)),
+                    new OA\Property(property: 'to_station_id', schema: new OA\Schema(type: 'integer', example: 8000261)),
                     new OA\Property(
                         property: 'stopover_id',
-                        description: 'If provided, the new segment is assigned to this stopover and the duration is derived from the timetable.',
-                        type: 'integer',
-                        example: 42,
-                        nullable: true,
+                        schema: new OA\Schema(description: 'If provided, the new segment is assigned to this stopover and the duration is derived from the timetable.', type: 'integer', example: 42, nullable: true),
                     ),
                     new OA\Property(
                         property: 'from_identifier_id',
-                        description: 'UUID of the StationIdentifier for the origin. Must be provided together with to_identifier_id.',
-                        type: 'string',
-                        format: 'uuid',
-                        nullable: true,
+                        schema: new OA\Schema(description: 'UUID of the StationIdentifier for the origin. Must be provided together with to_identifier_id.', type: 'string', format: 'uuid', nullable: true),
                     ),
                     new OA\Property(
                         property: 'to_identifier_id',
-                        description: 'UUID of the StationIdentifier for the destination. Must be provided together with from_identifier_id.',
-                        type: 'string',
-                        format: 'uuid',
-                        nullable: true,
+                        schema: new OA\Schema(description: 'UUID of the StationIdentifier for the destination. Must be provided together with from_identifier_id.', type: 'string', format: 'uuid', nullable: true),
                     ),
                 ],
             ),
@@ -154,12 +144,12 @@ class RouteSegmentController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Route segment created successfully.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/RouteSegmentResource',
+                            schema: new OA\Schema(ref: '#/components/schemas/RouteSegmentResource'),
                         ),
                     ],
                 ),
@@ -277,7 +267,7 @@ class RouteSegmentController extends Controller
             ->setStatusCode(201);
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/route-segments/{id}',
         operationId: 'deleteRouteSegment',
         summary: 'Delete a route segment (admin only). All stopovers using this segment are reassigned to another matching segment if available, otherwise their assignment is cleared.',
@@ -302,7 +292,7 @@ class RouteSegmentController extends Controller
         return response()->json([], 202);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/route-segments/{id}/assign-stopovers',
         operationId: 'assignRouteSegmentToStopovers',
         summary: 'Dispatch a background job that assigns this segment to all matching unassigned stopovers (admin only).',
@@ -327,28 +317,27 @@ class RouteSegmentController extends Controller
         return response()->json([], 202);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/route-segments/{id}/brouter-preview',
         operationId: 'brouterPreviewRouteSegment',
         summary: 'Request a BRouter route preview for the given waypoints (admin only).',
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['waypoints'],
                 properties: [
                     new OA\Property(
                         property: 'waypoints',
-                        type: 'array',
-                        items: new OA\Items(
+                        schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                             required: ['lat', 'lng'],
                             properties: [
-                                new OA\Property(property: 'lat', type: 'number'),
-                                new OA\Property(property: 'lng', type: 'number'),
+                                new OA\Property(property: 'lat', schema: new OA\Schema(type: 'number')),
+                                new OA\Property(property: 'lng', schema: new OA\Schema(type: 'number')),
                             ],
                             type: 'object',
-                        ),
+                        )),
                     ),
-                    new OA\Property(property: 'path_type', type: 'string', nullable: true),
+                    new OA\Property(property: 'path_type', schema: new OA\Schema(type: 'string', nullable: true)),
                 ],
             ),
         ),
@@ -360,22 +349,21 @@ class RouteSegmentController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'BRouter coordinates and distance.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['coordinates', 'distance'],
                     properties: [
                         new OA\Property(
                             property: 'coordinates',
-                            type: 'array',
-                            items: new OA\Items(
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                                 required: ['lat', 'lng'],
                                 properties: [
-                                    new OA\Property(property: 'lat', type: 'number'),
-                                    new OA\Property(property: 'lng', type: 'number'),
+                                    new OA\Property(property: 'lat', schema: new OA\Schema(type: 'number')),
+                                    new OA\Property(property: 'lng', schema: new OA\Schema(type: 'number')),
                                 ],
                                 type: 'object',
-                            ),
+                            )),
                         ),
-                        new OA\Property(property: 'distance', description: 'Distance in meters', type: 'integer'),
+                        new OA\Property(property: 'distance', schema: new OA\Schema(description: 'Distance in meters', type: 'integer')),
                     ],
                 ),
             ),
@@ -420,26 +408,25 @@ class RouteSegmentController extends Controller
         ]);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/route-segments/{id}/polyline',
         operationId: 'applyPolylineToRouteSegment',
         summary: 'Save custom waypoints and regenerate the segment\'s polyline via BRouter (admin only).',
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['waypoints'],
                 properties: [
                     new OA\Property(
                         property: 'waypoints',
-                        type: 'array',
-                        items: new OA\Items(
+                        schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                             required: ['lat', 'lng'],
                             properties: [
-                                new OA\Property(property: 'lat', type: 'number'),
-                                new OA\Property(property: 'lng', type: 'number'),
+                                new OA\Property(property: 'lat', schema: new OA\Schema(type: 'number')),
+                                new OA\Property(property: 'lng', schema: new OA\Schema(type: 'number')),
                             ],
                             type: 'object',
-                        ),
+                        )),
                     ),
                 ],
             ),
@@ -452,22 +439,21 @@ class RouteSegmentController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Segment updated successfully.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['polyline', 'distance', 'customWaypoints'],
                     properties: [
-                        new OA\Property(property: 'polyline', type: 'string'),
-                        new OA\Property(property: 'distance', description: 'Distance in meters', type: 'integer'),
+                        new OA\Property(property: 'polyline', schema: new OA\Schema(type: 'string')),
+                        new OA\Property(property: 'distance', schema: new OA\Schema(description: 'Distance in meters', type: 'integer')),
                         new OA\Property(
                             property: 'customWaypoints',
-                            type: 'array',
-                            items: new OA\Items(
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                                 required: ['lat', 'lng'],
                                 properties: [
-                                    new OA\Property(property: 'lat', type: 'number'),
-                                    new OA\Property(property: 'lng', type: 'number'),
+                                    new OA\Property(property: 'lat', schema: new OA\Schema(type: 'number')),
+                                    new OA\Property(property: 'lng', schema: new OA\Schema(type: 'number')),
                                 ],
                                 type: 'object',
-                            ),
+                            )),
                         ),
                     ],
                 ),

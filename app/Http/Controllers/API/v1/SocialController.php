@@ -5,7 +5,7 @@ namespace App\Http\Controllers\API\v1;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class SocialController extends Controller
 {
@@ -17,23 +17,21 @@ class SocialController extends Controller
         $this->backend = $backend;
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/security/social',
         operationId: 'deleteSocialProvider',
         description: 'Delete a connected social provider from the authenticated user',
         summary: 'Delete social provider',
-        security: [['passport' => ['write:projects', 'read:projects']]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write:projects', 'read:projects'])],
         tags: ['Security'],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['provider'],
                 properties: [
                     new OA\Property(
                         property: 'provider',
-                        description: 'The social provider to delete',
-                        type: 'string',
-                        enum: ['mastodon'],
+                        schema: new OA\Schema(description: 'The social provider to delete', type: 'string', enum: ['mastodon']),
                     ),
                 ],
             ),

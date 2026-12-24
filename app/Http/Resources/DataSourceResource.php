@@ -6,18 +6,16 @@ use App\Models\MotisSourceLicense;
 use App\Services\LicenseService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'DataSourceResource',
     required: ['id', 'attribution'],
     properties: [
-        new OA\Property(property: 'id', type: 'string', example: 'foobar'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'string', example: 'foobar')),
         new OA\Property(
             property: 'attribution',
-            type: 'string',
-            example: 'Provided by foobar under CC BY 4.0',
-            nullable: true,
+            schema: new OA\Schema(type: 'string', example: 'Provided by foobar under CC BY 4.0', nullable: true),
         ),
     ],
 )]

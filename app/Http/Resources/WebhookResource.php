@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'WebhookResource',
@@ -13,37 +13,25 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'id',
-            description: 'ID',
-            format: 'int',
-            example: 12345
+            schema: new OA\Schema(description: 'ID', format: 'int', example: 12345)
         ),
-        new OA\Property(property: 'client', ref: '#/components/schemas/ClientResource'),
-        new OA\Property(property: 'user', ref: '#/components/schemas/LightUserResource'),
+        new OA\Property(property: 'client', schema: new OA\Schema(ref: '#/components/schemas/ClientResource')),
+        new OA\Property(property: 'user', schema: new OA\Schema(ref: '#/components/schemas/LightUserResource')),
         new OA\Property(
             property: 'url',
-            description: 'URL where the webhook gets sent to',
-            example: 'https://example.com/webhook'
+            schema: new OA\Schema(description: 'URL where the webhook gets sent to', example: 'https://example.com/webhook')
         ),
         new OA\Property(
             property: 'createdAt',
-            description: 'The ISO 8601 timestamp when the webhook was created',
-            type: 'string',
-            format: 'date-time',
-            example: '2024-01-01T12:00:00Z'
+            schema: new OA\Schema(description: 'The ISO 8601 timestamp when the webhook was created', type: 'string', format: 'date-time', example: '2024-01-01T12:00:00Z')
         ),
         new OA\Property(
             property: 'events',
-            description: 'List of events which are triggered for this webhook',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/WebhookEventResource')
+            schema: new OA\Schema(description: 'List of events which are triggered for this webhook', type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/WebhookEventResource'))
         ),
         new OA\Property(
             property: 'disabledAt',
-            description: 'ISO 8601 timestamp when the webhook was automatically disabled due to repeated failures, or null if active',
-            type: 'string',
-            format: 'date-time',
-            example: '2026-04-08T10:00:00Z',
-            nullable: true
+            schema: new OA\Schema(description: 'ISO 8601 timestamp when the webhook was automatically disabled due to repeated failures, or null if active', type: 'string', format: 'date-time', example: '2026-04-08T10:00:00Z', nullable: true)
         ),
     ],
     type: 'object'

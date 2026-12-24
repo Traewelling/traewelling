@@ -2,7 +2,7 @@
 
 namespace App\Enum;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'ConfigurationFeatureEnum',

@@ -7,7 +7,7 @@ use App\Models\User;
 use App\Services\ProfilePictureService;
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'UserAuth',
@@ -33,44 +33,37 @@ use OpenApi\Attributes as OA;
         'recentGdprExport',
     ],
     properties: [
-        new OA\Property(property: 'id', type: 'integer', example: '1'),
-        new OA\Property(property: 'uuid', description: 'UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-        new OA\Property(property: 'displayName', type: 'string', example: 'Gertrud'),
-        new OA\Property(property: 'username', type: 'string', example: 'Gertrud123'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: '1')),
+        new OA\Property(property: 'uuid', schema: new OA\Schema(description: 'UUID', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
+        new OA\Property(property: 'displayName', schema: new OA\Schema(type: 'string', example: 'Gertrud')),
+        new OA\Property(property: 'username', schema: new OA\Schema(type: 'string', example: 'Gertrud123')),
         new OA\Property(
             property: 'profilePicture',
-            type: 'string',
-            example: 'https://traewelling.de/@Gertrud123/picture',
+            schema: new OA\Schema(type: 'string', example: 'https://traewelling.de/@Gertrud123/picture'),
         ),
-        new OA\Property(property: 'totalDistance', type: 'integer', example: '100'),
-        new OA\Property(property: 'totalDuration', type: 'integer', example: '100'),
-        new OA\Property(property: 'points', type: 'integer', example: '100'),
+        new OA\Property(property: 'totalDistance', schema: new OA\Schema(type: 'integer', example: '100')),
+        new OA\Property(property: 'totalDuration', schema: new OA\Schema(type: 'integer', example: '100')),
+        new OA\Property(property: 'points', schema: new OA\Schema(type: 'integer', example: '100')),
         new OA\Property(
             property: 'mastodonUrl',
-            type: 'string',
-            example: 'https://mastodon.social/@Gertrud123',
-            nullable: true,
+            schema: new OA\Schema(type: 'string', example: 'https://mastodon.social/@Gertrud123', nullable: true),
         ),
-        new OA\Property(property: 'privateProfile', type: 'boolean', example: false),
-        new OA\Property(property: 'preventIndex', type: 'boolean', example: false),
-        new OA\Property(property: 'likes_enabled', type: 'boolean', example: true),
-        new OA\Property(property: 'pointsEnabled', type: 'boolean', example: true),
-        new OA\Property(property: 'mapProvider', type: 'string', example: 'default'),
+        new OA\Property(property: 'privateProfile', schema: new OA\Schema(type: 'boolean', example: false)),
+        new OA\Property(property: 'preventIndex', schema: new OA\Schema(type: 'boolean', example: false)),
+        new OA\Property(property: 'likes_enabled', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'pointsEnabled', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'mapProvider', schema: new OA\Schema(type: 'string', example: 'default')),
         new OA\Property(
             property: 'home',
-            ref: StationResource::class,
-            type: 'object',
-            nullable: true,
+            schema: new OA\Schema(ref: StationResource::class, type: 'object', nullable: true),
         ),
-        new OA\Property(property: 'language', type: 'string', example: 'de'),
-        new OA\Property(property: 'defaultStatusVisibility', type: 'integer', example: 0),
+        new OA\Property(property: 'language', schema: new OA\Schema(type: 'string', example: 'de')),
+        new OA\Property(property: 'defaultStatusVisibility', schema: new OA\Schema(type: 'integer', example: 0)),
         new OA\Property(
             property: 'roles',
-            type: 'array',
-            items: new OA\Items(type: 'string'),
-            example: ['admin', 'open-beta', 'closed-beta'],
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string'), example: ['admin', 'open-beta', 'closed-beta']),
         ),
-        new OA\Property(property: 'recentGdprExport', type: 'string', format: 'date-time', example: '2024-01-01T00:00:00Z', nullable: true),
+        new OA\Property(property: 'recentGdprExport', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2024-01-01T00:00:00Z', nullable: true)),
     ],
 )]
 class UserAuthResource extends JsonResource

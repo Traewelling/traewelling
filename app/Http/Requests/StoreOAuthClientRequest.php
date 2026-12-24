@@ -7,18 +7,18 @@ namespace App\Http\Requests;
 use App\Rules\SecureUrl;
 use App\Rules\SecureWebhookUrl;
 use Illuminate\Foundation\Http\FormRequest;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'StoreOAuthClientRequest',
     required: ['name', 'redirect'],
     properties: [
-        new OA\Property(property: 'name', type: 'string', example: 'My App'),
-        new OA\Property(property: 'redirect', type: 'string', example: 'https://example.com/callback'),
-        new OA\Property(property: 'confidential', type: 'boolean', example: true),
-        new OA\Property(property: 'webhooksEnabled', type: 'boolean', example: false),
-        new OA\Property(property: 'authorizedWebhookUrl', type: 'string', example: 'https://example.com/webhook', nullable: true),
-        new OA\Property(property: 'privacyPolicyUrl', type: 'string', example: 'https://example.com/privacy', nullable: true),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'My App')),
+        new OA\Property(property: 'redirect', schema: new OA\Schema(type: 'string', example: 'https://example.com/callback')),
+        new OA\Property(property: 'confidential', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'webhooksEnabled', schema: new OA\Schema(type: 'boolean', example: false)),
+        new OA\Property(property: 'authorizedWebhookUrl', schema: new OA\Schema(type: 'string', example: 'https://example.com/webhook', nullable: true)),
+        new OA\Property(property: 'privacyPolicyUrl', schema: new OA\Schema(type: 'string', example: 'https://example.com/privacy', nullable: true)),
     ],
     type: 'object'
 )]

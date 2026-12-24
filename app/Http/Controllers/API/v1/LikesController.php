@@ -15,14 +15,14 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'LikeResponse',
     title: 'LikeResponse',
     required: ['count'],
     properties: [
-        new OA\Property(property: 'count', description: 'Amount of likes', type: 'integer', format: 'int32', example: 12),
+        new OA\Property(property: 'count', schema: new OA\Schema(description: 'Amount of likes', type: 'integer', format: 'int32', example: 12)),
     ],
 )]
 class LikesController extends Controller
@@ -30,12 +30,12 @@ class LikesController extends Controller
     /**
      * @todo maybe put this in separate controller?
      */
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/status/{uuid}/likes',
         operationId: 'getLikesForStatus',
         description: 'Returns array of users that liked the status. Can return an empty dataset when the status author or the requesting user has deactivated likes',
         summary: '[Auth optional] Get likes for status',
-        security: [['passport' => ['read-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Likes'],
         parameters: [
             new OA\Parameter(
@@ -51,13 +51,12 @@ class LikesController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/UserResource'),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/UserResource')),
                         ),
                     ],
                 ),
@@ -79,12 +78,12 @@ class LikesController extends Controller
         return UserResource::collection($status->likes->pluck('user'));
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/status/{uuid}/like',
         operationId: 'addLikeToStatus',
         description: 'Add like to status',
         summary: 'Add like to status',
-        security: [['passport' => ['write-likes']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-likes']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Likes'],
         parameters: [
             new OA\Parameter(
@@ -100,13 +99,12 @@ class LikesController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/LikeResponse',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/LikeResponse', type: 'object'),
                         ),
                     ],
                 ),
@@ -147,12 +145,12 @@ class LikesController extends Controller
         }
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/status/{uuid}/like',
         operationId: 'removeLikeFromStatus',
         description: 'Removes like from status',
         summary: 'Remove like from status',
-        security: [['passport' => ['write-likes']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-likes']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Likes'],
         parameters: [
             new OA\Parameter(
@@ -168,13 +166,12 @@ class LikesController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/LikeResponse',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/LikeResponse', type: 'object'),
                         ),
                     ],
                 ),

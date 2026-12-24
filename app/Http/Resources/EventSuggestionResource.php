@@ -6,7 +6,7 @@ namespace App\Http\Resources;
 
 use App\Models\EventSuggestion;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'EventSuggestionResource',
@@ -14,23 +14,23 @@ use OpenApi\Attributes as OA;
     description: 'Event suggestion submitted by a user',
     required: ['id', 'name', 'host', 'url', 'hashtag', 'begin', 'end', 'station', 'user', 'processed', 'created_at'],
     properties: [
-        new OA\Property(property: 'id', type: 'integer', example: 1),
-        new OA\Property(property: 'name', type: 'string', example: 'Berliner Fahrradfest'),
-        new OA\Property(property: 'host', type: 'string', nullable: true),
-        new OA\Property(property: 'url', type: 'string', nullable: true),
-        new OA\Property(property: 'hashtag', type: 'string', nullable: true),
-        new OA\Property(property: 'begin', type: 'string', format: 'date', example: '2025-07-01'),
-        new OA\Property(property: 'end', type: 'string', format: 'date', example: '2025-07-03'),
-        new OA\Property(property: 'station', properties: [
-            new OA\Property(property: 'id', type: 'integer'),
-            new OA\Property(property: 'name', type: 'string'),
-        ], type: 'object', nullable: true),
-        new OA\Property(property: 'user', properties: [
-            new OA\Property(property: 'id', type: 'integer'),
-            new OA\Property(property: 'username', type: 'string'),
-        ], type: 'object', nullable: true),
-        new OA\Property(property: 'processed', type: 'boolean'),
-        new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Berliner Fahrradfest')),
+        new OA\Property(property: 'host', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'url', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'hashtag', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'begin', schema: new OA\Schema(type: 'string', format: 'date', example: '2025-07-01')),
+        new OA\Property(property: 'end', schema: new OA\Schema(type: 'string', format: 'date', example: '2025-07-03')),
+        new OA\Property(property: 'station', schema: new OA\Schema(properties: [
+            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+        ], type: 'object', nullable: true)),
+        new OA\Property(property: 'user', schema: new OA\Schema(properties: [
+            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+            new OA\Property(property: 'username', schema: new OA\Schema(type: 'string')),
+        ], type: 'object', nullable: true)),
+        new OA\Property(property: 'processed', schema: new OA\Schema(type: 'boolean')),
+        new OA\Property(property: 'created_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
     ],
 )]
 class EventSuggestionResource extends JsonResource

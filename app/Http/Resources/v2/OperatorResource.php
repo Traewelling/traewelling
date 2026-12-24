@@ -7,19 +7,18 @@ namespace App\Http\Resources\v2;
 use App\Http\Resources\OperatorIdentifierResource;
 use App\Models\Operator;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'OperatorResourceV2',
     required: ['type', 'id', 'name', 'identifiers'],
     properties: [
-        new OA\Property(property: 'type', type: 'string', example: 'operator'),
-        new OA\Property(property: 'id', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-        new OA\Property(property: 'name', type: 'string', example: 'DB Regio AG Nord'),
+        new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', example: 'operator')),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'DB Regio AG Nord')),
         new OA\Property(
             property: 'identifiers',
-            type: 'array',
-            items: new OA\Items(ref: OperatorIdentifierResource::class),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: OperatorIdentifierResource::class)),
         ),
     ],
 )]

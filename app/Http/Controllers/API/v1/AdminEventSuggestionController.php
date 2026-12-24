@@ -17,7 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rules\Enum;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class AdminEventSuggestionController extends Controller
 {
@@ -31,11 +31,11 @@ class AdminEventSuggestionController extends Controller
         $this->eventRepository = new EventRepository();
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/event-suggestions',
         operationId: 'getAdminEventSuggestions',
         summary: 'List unprocessed event suggestions.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -44,10 +44,10 @@ class AdminEventSuggestionController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Paginated list of suggestions.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/EventSuggestionResource')),
+                        new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/EventSuggestionResource'))),
                     ]),
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -60,11 +60,11 @@ class AdminEventSuggestionController extends Controller
         return EventSuggestionResource::collection($this->eventRepository->paginateOpenSuggestions());
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/event-suggestions/{id}',
         operationId: 'getAdminEventSuggestion',
         summary: 'Get a single suggestion with parallel events for the accept view.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -73,28 +73,26 @@ class AdminEventSuggestionController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Suggestion with parallel events.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            properties: [
-                                new OA\Property(property: 'suggestion', ref: '#/components/schemas/EventSuggestionResource'),
+                            schema: new OA\Schema(properties: [
+                                new OA\Property(property: 'suggestion', schema: new OA\Schema(ref: '#/components/schemas/EventSuggestionResource')),
                                 new OA\Property(
                                     property: 'parallelEvents',
-                                    type: 'array',
-                                    items: new OA\Items(properties: [
-                                        new OA\Property(property: 'id', type: 'integer'),
-                                        new OA\Property(property: 'uuid', type: 'string', format: 'uuid'),
-                                        new OA\Property(property: 'name', type: 'string'),
-                                        new OA\Property(property: 'slug', type: 'string'),
-                                        new OA\Property(property: 'checkin_start', type: 'string', format: 'date'),
-                                        new OA\Property(property: 'checkin_end', type: 'string', format: 'date'),
-                                        new OA\Property(property: 'similarity', type: 'number', format: 'float'),
-                                    ]),
+                                    schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(properties: [
+                                        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+                                        new OA\Property(property: 'uuid', schema: new OA\Schema(type: 'string', format: 'uuid')),
+                                        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+                                        new OA\Property(property: 'slug', schema: new OA\Schema(type: 'string')),
+                                        new OA\Property(property: 'checkin_start', schema: new OA\Schema(type: 'string', format: 'date')),
+                                        new OA\Property(property: 'checkin_end', schema: new OA\Schema(type: 'string', format: 'date')),
+                                        new OA\Property(property: 'similarity', schema: new OA\Schema(type: 'number', format: 'float')),
+                                    ])),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ]),
             ),
@@ -127,12 +125,12 @@ class AdminEventSuggestionController extends Controller
         ]);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/admin/event-suggestions/{id}/accept',
         operationId: 'acceptAdminEventSuggestion',
         summary: 'Accept an event suggestion and create the event.',
-        security: [['passport' => []], ['token' => []]],
-        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/AdminEventRequest')),
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: '#/components/schemas/AdminEventRequest')),
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -141,10 +139,10 @@ class AdminEventSuggestionController extends Controller
             new OA\Response(
                 response: 201,
                 description: 'Event created from suggestion.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', ref: '#/components/schemas/EventAdminResource'),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/EventAdminResource')),
                     ]),
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -189,17 +187,17 @@ class AdminEventSuggestionController extends Controller
         return new EventAdminResource($event->load(['station']));
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/admin/event-suggestions/{id}/deny',
         operationId: 'denyAdminEventSuggestion',
         summary: 'Deny an event suggestion.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['reason'],
                 properties: [
-                    new OA\Property(property: 'reason', type: 'string', enum: ['denied', 'too-late', 'duplicate', 'not-applicable', 'missing-information']),
+                    new OA\Property(property: 'reason', schema: new OA\Schema(type: 'string', enum: ['denied', 'too-late', 'duplicate', 'not-applicable', 'missing-information'])),
                 ],
             ),
         ),

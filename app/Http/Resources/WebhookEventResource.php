@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'WebhookEventResource',
@@ -14,8 +14,7 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'type',
-            description: 'The type of the event',
-            example: 'notification'
+            schema: new OA\Schema(description: 'The type of the event', example: 'notification')
         ),
     ]
 )]

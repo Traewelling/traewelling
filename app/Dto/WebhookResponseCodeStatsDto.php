@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Dto;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'WebhookResponseCodeStatsDto',
     required: ['responseCode', 'total'],
     properties: [
-        new OA\Property(property: 'responseCode', type: 'integer', example: 200, nullable: true),
-        new OA\Property(property: 'total', type: 'integer', example: 120),
+        new OA\Property(property: 'responseCode', schema: new OA\Schema(type: 'integer', example: 200, nullable: true)),
+        new OA\Property(property: 'total', schema: new OA\Schema(type: 'integer', example: 120)),
     ],
     type: 'object'
 )]

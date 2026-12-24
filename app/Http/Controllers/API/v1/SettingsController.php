@@ -18,7 +18,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class SettingsController extends Controller
 {
@@ -27,24 +27,23 @@ class SettingsController extends Controller
         private readonly AvatarImportService $avatarImportService,
     ) {}
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/settings/profile',
         operationId: 'getProfileSettings',
         description: 'Get the current user\'s profile settings',
         summary: 'Get the current user\'s profile settings',
-        security: [['passport' => ['read-settings']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-settings']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Settings'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Success',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/UserProfileSettingsResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/UserProfileSettingsResource', type: 'object'),
                         ),
                     ],
                 ),
@@ -60,30 +59,24 @@ class SettingsController extends Controller
     /**
      * @throws ValidationException
      */
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/settings/email',
         operationId: 'updateEmail',
         description: 'Update the current user\'s email address',
         summary: 'Update the current user\'s email address',
-        security: [['passport' => ['write-settings-mail']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings-mail']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['email'],
                 properties: [
                     new OA\Property(
                         property: 'email',
-                        type: 'string',
-                        format: 'email',
-                        example: 'mail@example.com',
+                        schema: new OA\Schema(type: 'string', format: 'email', example: 'mail@example.com'),
                     ),
                     new OA\Property(
                         property: 'password',
-                        description: 'Required only if the account already has a password set.',
-                        type: 'string',
-                        format: 'password',
-                        example: 'thisisnotasecurepassword123',
-                        nullable: true,
+                        schema: new OA\Schema(description: 'Required only if the account already has a password set.', type: 'string', format: 'password', example: 'thisisnotasecurepassword123', nullable: true),
                     ),
                 ]
             )
@@ -93,13 +86,12 @@ class SettingsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Success',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/UserProfileSettingsResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/UserProfileSettingsResource', type: 'object'),
                         ),
                     ]
                 )
@@ -130,28 +122,27 @@ class SettingsController extends Controller
         }
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/settings/profile',
         operationId: 'updateProfileSettings',
         description: 'Update the current user\'s profile settings',
         summary: 'Update the current user\'s profile settings',
-        security: [['passport' => ['write-settings']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(ref: '#/components/schemas/UpdateProfileInformationRequest'),
+            content: new OA\MediaType\Json(ref: '#/components/schemas/UpdateProfileInformationRequest'),
         ),
         tags: ['Settings'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Success',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: '#/components/schemas/UserProfileSettingsResource',
-                            type: 'object',
+                            schema: new OA\Schema(ref: '#/components/schemas/UserProfileSettingsResource', type: 'object'),
                         ),
                     ],
                 ),
@@ -176,12 +167,12 @@ class SettingsController extends Controller
         }
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/settings/email/verification',
         operationId: 'resendVerificationEmail',
         description: 'Resend verification email',
         summary: 'Resend verification email',
-        security: [['passport' => ['write-settings-mail']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings-mail']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Settings'],
         responses: [
             new OA\Response(
@@ -205,25 +196,23 @@ class SettingsController extends Controller
         }
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/settings/password',
         operationId: 'updatePassword',
         description: 'Change the current user\'s password.',
         summary: 'Change password',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['password', 'password_confirmation'],
                 properties: [
                     new OA\Property(
                         property: 'currentPassword',
-                        description: 'Current password (required if the account has a password set)',
-                        type: 'string',
-                        format: 'password',
+                        schema: new OA\Schema(description: 'Current password (required if the account has a password set)', type: 'string', format: 'password'),
                     ),
-                    new OA\Property(property: 'password', type: 'string', format: 'password', minLength: 8),
-                    new OA\Property(property: 'password_confirmation', type: 'string', format: 'password'),
+                    new OA\Property(property: 'password', schema: new OA\Schema(type: 'string', format: 'password', minLength: 8)),
+                    new OA\Property(property: 'password_confirmation', schema: new OA\Schema(type: 'string', format: 'password')),
                 ],
             ),
         ),
@@ -232,9 +221,9 @@ class SettingsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Password changed successfully',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: UserProfileSettingsResource::class)],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: UserProfileSettingsResource::class))],
                 ),
             ),
             new OA\Response(response: 400, description: self::OA_DESC_BAD_REQUEST),
@@ -272,24 +261,23 @@ class SettingsController extends Controller
      *       DELETE /users/{userUuid}/profile-picture with the next API migration and keep the
      *       old path around for the transition period.
      */
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/settings/profile-picture',
         operationId: 'deleteOwnProfilePicture',
         description: 'Delete the profile picture of the current user.',
         summary: 'Delete the own profile picture',
-        security: [['passport' => ['write-settings-profile-picture']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings-profile-picture']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Settings'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Success',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['message'],
                     properties: [
                         new OA\Property(
                             property: 'message',
-                            type: 'string',
-                            example: 'Profile picture deleted successfully.',
+                            schema: new OA\Schema(type: 'string', example: 'Profile picture deleted successfully.'),
                         ),
                     ]
                 )
@@ -298,12 +286,12 @@ class SettingsController extends Controller
             new OA\Response(response: 401, description: 'Unauthorized'),
         ]
     )]
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/settings/profile-picture/{userUuid}',
         operationId: 'deleteProfilePicture',
         description: 'Delete a profile picture. The userUuid may be omitted to delete the own picture, which answers with a message. Deleting the picture of another user requires the admin role, is meant for moderation and answers with 204.',
         summary: 'Delete a profile picture',
-        security: [['passport' => ['write-settings-profile-picture']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings-profile-picture']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Settings'],
         parameters: [
             new OA\Parameter(
@@ -318,13 +306,12 @@ class SettingsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Success',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['message'],
                     properties: [
                         new OA\Property(
                             property: 'message',
-                            type: 'string',
-                            example: 'Profile picture deleted successfully.',
+                            schema: new OA\Schema(type: 'string', example: 'Profile picture deleted successfully.'),
                         ),
                     ]
                 )
@@ -357,21 +344,19 @@ class SettingsController extends Controller
         return $this->sendResponse(['message' => __('settings.profilePicture.deleted')]);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/settings/profile-picture',
         operationId: 'uploadProfilePicture',
         description: 'Upload a new profile picture for the current user',
         summary: 'Upload a new profile picture for the current user',
-        security: [['passport' => ['write-settings-profile-picture']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings-profile-picture']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 properties: [
                     new OA\Property(
                         property: 'image',
-                        type: 'string',
-                        format: 'base64',
-                        example: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA...',
+                        schema: new OA\Schema(type: 'string', format: 'base64', example: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA...'),
                     ),
                 ]
             )
@@ -381,13 +366,12 @@ class SettingsController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Success',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['message'],
                     properties: [
                         new OA\Property(
                             property: 'message',
-                            type: 'string',
-                            example: 'Profile picture updated successfully.',
+                            schema: new OA\Schema(type: 'string', example: 'Profile picture updated successfully.'),
                         ),
                     ]
                 )
@@ -411,12 +395,12 @@ class SettingsController extends Controller
         return $this->sendError(__('errors.unsupported-image'), 400);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/settings/profile-picture/mastodon',
         operationId: 'importProfilePictureFromMastodon',
         description: 'Import the profile picture from the connected Mastodon account',
         summary: 'Import profile picture from Mastodon',
-        security: [['passport' => ['write-settings-profile-picture']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings-profile-picture']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Settings'],
         responses: [
             new OA\Response(response: 204, description: Controller::OA_DESC_NO_CONTENT),

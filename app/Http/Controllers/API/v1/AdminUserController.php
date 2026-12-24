@@ -17,7 +17,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class AdminUserController extends Controller
 {
@@ -25,12 +25,12 @@ class AdminUserController extends Controller
         private readonly PrivacyPolicyRepository $privacyPolicyRepository,
     ) {}
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/users',
         operationId: 'getAdminUsers',
         description: 'Admin only. Returns a cursor-paginated list of all users, optionally filtered by a search query.',
         summary: 'List users',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -40,13 +40,12 @@ class AdminUserController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Paginated list of users',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: AdminUserListResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: AdminUserListResource::class)),
                         ),
                     ],
                 ),
@@ -85,12 +84,12 @@ class AdminUserController extends Controller
         );
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/users/{id}',
         operationId: 'getAdminUser',
         description: 'Admin only. Returns full details for a single user including stats, roles, mail changes, and recent statuses.',
         summary: 'Get user details',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -99,9 +98,9 @@ class AdminUserController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'User details',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: AdminUserResource::class)],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: AdminUserResource::class))],
                 ),
             ),
             new OA\Response(response: 403, description: 'Forbidden'),
@@ -140,21 +139,21 @@ class AdminUserController extends Controller
         return new AdminUserResource($user);
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/admin/users/{id}/email',
         operationId: 'updateAdminUserEmail',
         description: 'Admin only. Updates the email address for a user and sends a verification notification.',
         summary: 'Update user email',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
         ],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['email'],
-                properties: [new OA\Property(property: 'email', type: 'string', format: 'email')],
+                properties: [new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', format: 'email'))],
             ),
         ),
         responses: [
@@ -189,22 +188,22 @@ class AdminUserController extends Controller
         return response()->noContent();
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/admin/users/{id}/roles',
         operationId: 'updateAdminUserRoles',
         description: 'Admin only. Syncs roles for a user. The admin role is protected and cannot be removed.',
         summary: 'Update user roles',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
         ],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 required: ['roles'],
                 properties: [
-                    new OA\Property(property: 'roles', type: 'array', items: new OA\Items(type: 'string')),
+                    new OA\Property(property: 'roles', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string'))),
                 ],
             ),
         ),
@@ -238,32 +237,31 @@ class AdminUserController extends Controller
         return response()->noContent();
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/admin/users/{id}',
         operationId: 'updateAdminUser',
         description: 'Admin only. Updates the given fields of a user.',
         summary: 'Update user',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
         ],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
+            content: new OA\MediaType\Json(
                 properties: [
-                    new OA\Property(property: 'username', type: 'string', maxLength: 25),
-                    new OA\Property(property: 'displayName', type: 'string', maxLength: 50),
-                    new OA\Property(property: 'bio', type: 'string', maxLength: 255, nullable: true),
+                    new OA\Property(property: 'username', schema: new OA\Schema(type: 'string', maxLength: 25)),
+                    new OA\Property(property: 'displayName', schema: new OA\Schema(type: 'string', maxLength: 50)),
+                    new OA\Property(property: 'bio', schema: new OA\Schema(type: 'string', maxLength: 255, nullable: true)),
                     new OA\Property(
                         property: 'profileLinks',
-                        type: 'array',
-                        items: new OA\Items(ref: ProfileLinkResource::class),
+                        schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ProfileLinkResource::class)),
                     ),
-                    new OA\Property(property: 'privateProfile', type: 'boolean'),
-                    new OA\Property(property: 'preventIndex', type: 'boolean'),
-                    new OA\Property(property: 'timezone', type: 'string', example: 'Europe/Berlin'),
-                    new OA\Property(property: 'language', type: 'string', example: 'de'),
+                    new OA\Property(property: 'privateProfile', schema: new OA\Schema(type: 'boolean')),
+                    new OA\Property(property: 'preventIndex', schema: new OA\Schema(type: 'boolean')),
+                    new OA\Property(property: 'timezone', schema: new OA\Schema(type: 'string', example: 'Europe/Berlin')),
+                    new OA\Property(property: 'language', schema: new OA\Schema(type: 'string', example: 'de')),
                 ],
             ),
         ),

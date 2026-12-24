@@ -13,22 +13,22 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'AdminEventRequest',
     title: 'AdminEventRequest',
     required: ['name', 'checkin_start', 'checkin_end'],
     properties: [
-        new OA\Property(property: 'name', type: 'string', maxLength: 255),
-        new OA\Property(property: 'hashtag', type: 'string', nullable: true, maxLength: 30),
-        new OA\Property(property: 'host', type: 'string', nullable: true, maxLength: 255),
-        new OA\Property(property: 'url', type: 'string', nullable: true, maxLength: 255),
-        new OA\Property(property: 'station_id', type: 'integer', nullable: true),
-        new OA\Property(property: 'checkin_start', type: 'string', format: 'date'),
-        new OA\Property(property: 'checkin_end', type: 'string', format: 'date'),
-        new OA\Property(property: 'event_start', type: 'string', format: 'date', nullable: true),
-        new OA\Property(property: 'event_end', type: 'string', format: 'date', nullable: true),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', maxLength: 255)),
+        new OA\Property(property: 'hashtag', schema: new OA\Schema(type: 'string', nullable: true, maxLength: 30)),
+        new OA\Property(property: 'host', schema: new OA\Schema(type: 'string', nullable: true, maxLength: 255)),
+        new OA\Property(property: 'url', schema: new OA\Schema(type: 'string', nullable: true, maxLength: 255)),
+        new OA\Property(property: 'station_id', schema: new OA\Schema(type: 'integer', nullable: true)),
+        new OA\Property(property: 'checkin_start', schema: new OA\Schema(type: 'string', format: 'date')),
+        new OA\Property(property: 'checkin_end', schema: new OA\Schema(type: 'string', format: 'date')),
+        new OA\Property(property: 'event_start', schema: new OA\Schema(type: 'string', format: 'date', nullable: true)),
+        new OA\Property(property: 'event_end', schema: new OA\Schema(type: 'string', format: 'date', nullable: true)),
     ],
 )]
 class AdminEventController extends Controller
@@ -43,11 +43,11 @@ class AdminEventController extends Controller
         $this->eventRepository = new EventRepository();
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/events',
         operationId: 'getAdminEvents',
         summary: 'List events for admin management.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'search', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -58,10 +58,10 @@ class AdminEventController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Paginated list of events.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/EventAdminResource')),
+                        new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/EventAdminResource'))),
                     ]
                 ),
             ),
@@ -82,11 +82,11 @@ class AdminEventController extends Controller
         );
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/admin/events/{uuid}',
         operationId: 'getAdminEvent',
         summary: 'Get a single event for editing.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(
@@ -102,10 +102,10 @@ class AdminEventController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Event details.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', ref: '#/components/schemas/EventAdminResource'),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/EventAdminResource')),
                     ]),
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -120,21 +120,21 @@ class AdminEventController extends Controller
         return new EventAdminResource($event);
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/admin/events',
         operationId: 'createAdminEvent',
         summary: 'Create a new event.',
-        security: [['passport' => []], ['token' => []]],
-        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/AdminEventRequest')),
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: '#/components/schemas/AdminEventRequest')),
         tags: ['Admin'],
         responses: [
             new OA\Response(
                 response: 201,
                 description: 'Event created.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', ref: '#/components/schemas/EventAdminResource'),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/EventAdminResource')),
                     ]),
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -165,12 +165,12 @@ class AdminEventController extends Controller
         return new EventAdminResource($event->load(['station']));
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v1/admin/events/{uuid}',
         operationId: 'updateAdminEvent',
         summary: 'Update an existing event.',
-        security: [['passport' => []], ['token' => []]],
-        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/AdminEventRequest')),
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: '#/components/schemas/AdminEventRequest')),
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(
@@ -186,10 +186,10 @@ class AdminEventController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Event updated.',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
-                        new OA\Property(property: 'data', ref: '#/components/schemas/EventAdminResource'),
+                        new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/EventAdminResource')),
                     ]),
             ),
             new OA\Response(response: 403, description: 'Forbidden.'),
@@ -222,11 +222,11 @@ class AdminEventController extends Controller
         return new EventAdminResource($event->fresh(['station']));
     }
 
-    #[OA\Delete(
+    #[OA\Operation\Delete(
         path: '/v1/admin/events/{uuid}',
         operationId: 'deleteAdminEvent',
         summary: 'Delete an event.',
-        security: [['passport' => []], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(

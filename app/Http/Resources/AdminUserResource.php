@@ -7,7 +7,7 @@ namespace App\Http\Resources;
 use App\Models\User;
 use App\Services\ProfilePictureService;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 use Spatie\Permission\Models\Role;
 
 #[OA\Schema(
@@ -21,65 +21,60 @@ use Spatie\Permission\Models\Role;
         'recentStatuses',
     ],
     properties: [
-        new OA\Property(property: 'id', type: 'integer'),
-        new OA\Property(property: 'uuid', type: 'string', format: 'uuid'),
-        new OA\Property(property: 'username', type: 'string'),
-        new OA\Property(property: 'displayName', type: 'string'),
-        new OA\Property(property: 'email', type: 'string', nullable: true),
-        new OA\Property(property: 'emailVerifiedAt', type: 'string', format: 'date-time', nullable: true),
-        new OA\Property(property: 'hasPassword', type: 'boolean'),
-        new OA\Property(property: 'mastodonUrl', type: 'string', nullable: true),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+        new OA\Property(property: 'uuid', schema: new OA\Schema(type: 'string', format: 'uuid')),
+        new OA\Property(property: 'username', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'displayName', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'emailVerifiedAt', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+        new OA\Property(property: 'hasPassword', schema: new OA\Schema(type: 'boolean')),
+        new OA\Property(property: 'mastodonUrl', schema: new OA\Schema(type: 'string', nullable: true)),
         new OA\Property(
             property: 'profilePictureUrl',
-            description: 'URL of the uploaded profile picture. Null if the user has no uploaded picture.',
-            type: 'string',
-            nullable: true,
+            schema: new OA\Schema(description: 'URL of the uploaded profile picture. Null if the user has no uploaded picture.', type: 'string', nullable: true),
         ),
-        new OA\Property(property: 'bio', type: 'string', nullable: true),
-        new OA\Property(property: 'profileLinks', type: 'array', items: new OA\Items(ref: ProfileLinkResource::class)),
-        new OA\Property(property: 'privateProfile', type: 'boolean'),
-        new OA\Property(property: 'preventIndex', type: 'boolean'),
-        new OA\Property(property: 'timezone', type: 'string'),
-        new OA\Property(property: 'language', type: 'string', nullable: true),
-        new OA\Property(property: 'lastLogin', type: 'string', format: 'date-time', nullable: true),
-        new OA\Property(property: 'createdAt', type: 'string', format: 'date-time'),
-        new OA\Property(property: 'trainDistance', type: 'number', description: 'Total distance in metres'),
-        new OA\Property(property: 'trainDuration', type: 'number', description: 'Total duration in minutes'),
-        new OA\Property(property: 'points', type: 'integer'),
-        new OA\Property(property: 'roles', type: 'array', items: new OA\Items(type: 'string')),
+        new OA\Property(property: 'bio', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'profileLinks', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ProfileLinkResource::class))),
+        new OA\Property(property: 'privateProfile', schema: new OA\Schema(type: 'boolean')),
+        new OA\Property(property: 'preventIndex', schema: new OA\Schema(type: 'boolean')),
+        new OA\Property(property: 'timezone', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'language', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'lastLogin', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+        new OA\Property(property: 'createdAt', schema: new OA\Schema(type: 'string', format: 'date-time')),
+        new OA\Property(property: 'trainDistance', schema: new OA\Schema(type: 'number', description: 'Total distance in metres')),
+        new OA\Property(property: 'trainDuration', schema: new OA\Schema(type: 'number', description: 'Total duration in minutes')),
+        new OA\Property(property: 'points', schema: new OA\Schema(type: 'integer')),
+        new OA\Property(property: 'roles', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string'))),
         new OA\Property(
             property: 'allRoles',
-            type: 'array',
-            items: new OA\Items(
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                 required: ['name', 'permissions'],
                 properties: [
-                    new OA\Property(property: 'name', type: 'string'),
-                    new OA\Property(property: 'permissions', type: 'array', items: new OA\Items(type: 'string')),
+                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'permissions', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string'))),
                 ],
                 type: 'object',
-            ),
+            )),
         ),
         new OA\Property(
             property: 'mailChanges',
-            type: 'array',
-            items: new OA\Items(
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(
                 required: ['id', 'oldEmail', 'newEmail', 'createdAt'],
                 properties: [
-                    new OA\Property(property: 'id', type: 'string'),
-                    new OA\Property(property: 'oldEmail', type: 'string'),
-                    new OA\Property(property: 'newEmail', type: 'string'),
-                    new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', nullable: true),
+                    new OA\Property(property: 'id', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'oldEmail', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'newEmail', schema: new OA\Schema(type: 'string')),
+                    new OA\Property(property: 'createdAt', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
                 ],
                 type: 'object',
-            ),
+            )),
         ),
-        new OA\Property(property: 'privacyPolicyCurrent', type: 'string', format: 'date-time', nullable: true),
-        new OA\Property(property: 'privacyPolicyFuture', type: 'string', format: 'date-time', nullable: true),
-        new OA\Property(property: 'privacyPolicyFutureExists', type: 'boolean'),
+        new OA\Property(property: 'privacyPolicyCurrent', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+        new OA\Property(property: 'privacyPolicyFuture', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+        new OA\Property(property: 'privacyPolicyFutureExists', schema: new OA\Schema(type: 'boolean')),
         new OA\Property(
             property: 'recentStatuses',
-            type: 'array',
-            items: new OA\Items(ref: AdminStatusResource::class),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: AdminStatusResource::class)),
         ),
     ],
 )]

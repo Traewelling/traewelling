@@ -8,32 +8,32 @@ use App\Enum\StatusVisibility;
 use App\Rules\ExistsByIdOrUuid;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'CheckinRequestBody',
     title: 'CheckinRequestBody',
     description: 'Fields for creating a transit checkin',
     properties: [
-        new OA\Property(property: 'body', type: 'string', example: 'Meine erste Fahrt nach Knuffingen!', nullable: true, maxLength: 280),
-        new OA\Property(property: 'business', ref: Business::class),
-        new OA\Property(property: 'visibility', ref: StatusVisibility::class),
-        new OA\Property(property: 'eventId', description: 'UUID of an event the status should be connected to. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
-        new OA\Property(property: 'toot', description: 'Should this status be posted to mastodon?', type: 'boolean', example: false, nullable: true),
-        new OA\Property(property: 'chainPost', description: 'Should this status be posted to mastodon as a chained post?', type: 'boolean', example: false, nullable: true),
-        new OA\Property(property: 'ibnr', description: 'If true, `start` and `destination` can be supplied as IBNR. Otherwise Träwelling-ID. Default: false.', type: 'boolean', example: true, nullable: true, deprecated: true),
-        new OA\Property(property: 'tripId', description: 'The tripId for the trip to check into', type: 'string', example: 'b37ff515-22e1-463c-94de-3ad7964b5cb8', nullable: true),
-        new OA\Property(property: 'lineName', description: 'The line name for the trip to check into', type: 'string', example: 'S 4', nullable: true),
-        new OA\Property(property: 'start', description: 'Träwelling-Station-ID of the starting point, required without startIdentifier', type: 'integer', example: 8000191),
-        new OA\Property(property: 'startIdentifier', description: '(EXPERIMENTAL: this is not guaranteed to work. It might lead to inconsistent behaviour) External station identifier of the starting point, required without startIdentifier, requires startIdentifierType', type: 'string', example: 'de-0815-1234:56:78'),
-        new OA\Property(property: 'startIdentifierType', ref: StationIdentifierType::class),
-        new OA\Property(property: 'destination', description: 'Träwelling-Station-ID of the destination, required without destinationIdentifier', type: 'integer', example: 8000192),
-        new OA\Property(property: 'destinationIdentifier', description: '(EXPERIMENTAL: this is not guaranteed to work. It might lead to inconsistent behaviour) External station identifier of the destination, required without destinationIdentifier, requires destinationIdentifierType', type: 'string', example: 'de-0815-1234:56:78'),
-        new OA\Property(property: 'destinationIdentifierType', ref: StationIdentifierType::class),
-        new OA\Property(property: 'departure', description: 'Timestamp of the departure', type: 'string', format: 'date-time', example: '2022-12-19T20:41:00+01:00'),
-        new OA\Property(property: 'arrival', description: 'Timestamp of the arrival', type: 'string', format: 'date-time', example: '2022-12-19T20:42:00+01:00'),
-        new OA\Property(property: 'force', description: 'If true, the checkin is created even on collision. No points awarded.', type: 'boolean', example: false, nullable: true),
-        new OA\Property(property: 'with', description: 'Also check in these user IDs (max. 10). Requires mutual follow.', type: 'array', items: new OA\Items(type: 'integer', example: 1), nullable: true),
+        new OA\Property(property: 'body', schema: new OA\Schema(type: 'string', example: 'Meine erste Fahrt nach Knuffingen!', nullable: true, maxLength: 280)),
+        new OA\Property(property: 'business', schema: new OA\Schema(ref: Business::class)),
+        new OA\Property(property: 'visibility', schema: new OA\Schema(ref: StatusVisibility::class)),
+        new OA\Property(property: 'eventId', schema: new OA\Schema(description: 'UUID of an event the status should be connected to. The legacy ID is still accepted.', example: '00000000-0000-0000-0000-000000000000', nullable: true, oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')])),
+        new OA\Property(property: 'toot', schema: new OA\Schema(description: 'Should this status be posted to mastodon?', type: 'boolean', example: false, nullable: true)),
+        new OA\Property(property: 'chainPost', schema: new OA\Schema(description: 'Should this status be posted to mastodon as a chained post?', type: 'boolean', example: false, nullable: true)),
+        new OA\Property(property: 'ibnr', schema: new OA\Schema(description: 'If true, `start` and `destination` can be supplied as IBNR. Otherwise Träwelling-ID. Default: false.', type: 'boolean', example: true, nullable: true, deprecated: true)),
+        new OA\Property(property: 'tripId', schema: new OA\Schema(description: 'The tripId for the trip to check into', type: 'string', example: 'b37ff515-22e1-463c-94de-3ad7964b5cb8', nullable: true)),
+        new OA\Property(property: 'lineName', schema: new OA\Schema(description: 'The line name for the trip to check into', type: 'string', example: 'S 4', nullable: true)),
+        new OA\Property(property: 'start', schema: new OA\Schema(description: 'Träwelling-Station-ID of the starting point, required without startIdentifier', type: 'integer', example: 8000191)),
+        new OA\Property(property: 'startIdentifier', schema: new OA\Schema(description: '(EXPERIMENTAL: this is not guaranteed to work. It might lead to inconsistent behaviour) External station identifier of the starting point, required without startIdentifier, requires startIdentifierType', type: 'string', example: 'de-0815-1234:56:78')),
+        new OA\Property(property: 'startIdentifierType', schema: new OA\Schema(ref: StationIdentifierType::class)),
+        new OA\Property(property: 'destination', schema: new OA\Schema(description: 'Träwelling-Station-ID of the destination, required without destinationIdentifier', type: 'integer', example: 8000192)),
+        new OA\Property(property: 'destinationIdentifier', schema: new OA\Schema(description: '(EXPERIMENTAL: this is not guaranteed to work. It might lead to inconsistent behaviour) External station identifier of the destination, required without destinationIdentifier, requires destinationIdentifierType', type: 'string', example: 'de-0815-1234:56:78')),
+        new OA\Property(property: 'destinationIdentifierType', schema: new OA\Schema(ref: StationIdentifierType::class)),
+        new OA\Property(property: 'departure', schema: new OA\Schema(description: 'Timestamp of the departure', type: 'string', format: 'date-time', example: '2022-12-19T20:41:00+01:00')),
+        new OA\Property(property: 'arrival', schema: new OA\Schema(description: 'Timestamp of the arrival', type: 'string', format: 'date-time', example: '2022-12-19T20:42:00+01:00')),
+        new OA\Property(property: 'force', schema: new OA\Schema(description: 'If true, the checkin is created even on collision. No points awarded.', type: 'boolean', example: false, nullable: true)),
+        new OA\Property(property: 'with', schema: new OA\Schema(description: 'Also check in these user IDs (max. 10). Requires mutual follow.', type: 'array', items: new OA\Schema\Items(type: 'integer', example: 1), nullable: true)),
     ],
 )]
 /**

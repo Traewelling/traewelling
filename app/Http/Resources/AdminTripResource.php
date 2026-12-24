@@ -6,56 +6,50 @@ namespace App\Http\Resources;
 
 use App\Models\Trip;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'AdminTrip',
     required: ['id', 'uuid', 'tripId', 'feed', 'routeId', 'checkinsCount', 'category', 'mode', 'number', 'lineName', 'routeColor', 'journeyNumber',
         'operator', 'source', 'user', 'lastRefreshed', 'origin', 'destination', 'stopovers', 'statuses'],
     properties: [
-        new OA\Property(property: 'id', type: 'integer'),
-        new OA\Property(property: 'uuid', type: 'string', format: 'uuid', nullable: true),
-        new OA\Property(property: 'tripId', type: 'string'),
-        new OA\Property(property: 'feed', type: 'string', nullable: true),
-        new OA\Property(property: 'routeId', type: 'string', nullable: true),
-        new OA\Property(property: 'checkinsCount', type: 'integer', nullable: true),
-        new OA\Property(property: 'category', type: 'string'),
-        new OA\Property(property: 'mode', type: 'string', nullable: true),
-        new OA\Property(property: 'number', type: 'string', nullable: true),
-        new OA\Property(property: 'lineName', type: 'string', nullable: true),
-        new OA\Property(property: 'routeColor', type: 'string', nullable: true),
-        new OA\Property(property: 'journeyNumber', type: 'integer', nullable: true),
-        new OA\Property(property: 'operator', type: 'string', nullable: true),
-        new OA\Property(property: 'source', type: 'string', nullable: true),
-        new OA\Property(property: 'user', ref: LightUserResource::class, nullable: true),
-        new OA\Property(property: 'lastRefreshed', type: 'string', format: 'date-time', nullable: true),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+        new OA\Property(property: 'uuid', schema: new OA\Schema(type: 'string', format: 'uuid', nullable: true)),
+        new OA\Property(property: 'tripId', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'feed', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'routeId', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'checkinsCount', schema: new OA\Schema(type: 'integer', nullable: true)),
+        new OA\Property(property: 'category', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'mode', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'number', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'lineName', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'routeColor', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'journeyNumber', schema: new OA\Schema(type: 'integer', nullable: true)),
+        new OA\Property(property: 'operator', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'source', schema: new OA\Schema(type: 'string', nullable: true)),
+        new OA\Property(property: 'user', schema: new OA\Schema(ref: LightUserResource::class, nullable: true)),
+        new OA\Property(property: 'lastRefreshed', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
         new OA\Property(
             property: 'origin',
-            type: 'object',
-            nullable: true,
-            properties: [
-                new OA\Property(property: 'id', type: 'integer'),
-                new OA\Property(property: 'name', type: 'string'),
-            ],
+            schema: new OA\Schema(type: 'object', nullable: true, properties: [
+                new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+            ]),
         ),
         new OA\Property(
             property: 'destination',
-            type: 'object',
-            nullable: true,
-            properties: [
-                new OA\Property(property: 'id', type: 'integer'),
-                new OA\Property(property: 'name', type: 'string'),
-            ],
+            schema: new OA\Schema(type: 'object', nullable: true, properties: [
+                new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+            ]),
         ),
         new OA\Property(
             property: 'stopovers',
-            type: 'array',
-            items: new OA\Items(ref: AdminStopoverResource::class),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: AdminStopoverResource::class)),
         ),
         new OA\Property(
             property: 'statuses',
-            type: 'array',
-            items: new OA\Items(ref: AdminStatusResource::class),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: AdminStatusResource::class)),
         ),
     ],
 )]

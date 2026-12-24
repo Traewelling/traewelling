@@ -9,7 +9,7 @@ use App\Enum\MotisCategory;
 use App\Http\Resources\DataSourceResource;
 use App\Models\Trip;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'TripResourceV2',
@@ -30,20 +30,20 @@ use OpenApi\Attributes as OA;
         'dataSource',
     ],
     properties: [
-        new OA\Property(property: 'id', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-        new OA\Property(property: 'sourceTripId', description: 'Identifier of the trip at its source', type: 'string', example: '20260101_12:00_de-DELFI_12345'),
-        new OA\Property(property: 'feed', description: 'Transitous feed of the trip, if available', type: 'string', example: 'de-DELFI', nullable: true),
-        new OA\Property(property: 'routeId', description: 'GTFS route_id of the trip within its feed, if available', type: 'string', example: 'de:nvbw:90T44_:_100', nullable: true),
-        new OA\Property(property: 'category', ref: HafasTravelType::class),
-        new OA\Property(property: 'mode', ref: MotisCategory::class, nullable: true),
-        new OA\Property(property: 'lineName', type: 'string', example: 'S 1'),
-        new OA\Property(property: 'routeColor', description: 'Hex color code of the route, if available', type: 'string', example: 'FFEE00', nullable: true),
-        new OA\Property(property: 'routeTextColor', description: 'Hex color code of the route text, if available', type: 'string', example: 'FFFFFF', nullable: true),
-        new OA\Property(property: 'journeyNumber', type: 'integer', example: 85639, nullable: true),
-        new OA\Property(property: 'origin', ref: StationResource::class),
-        new OA\Property(property: 'destination', ref: StationResource::class),
-        new OA\Property(property: 'operator', ref: OperatorResource::class, nullable: true),
-        new OA\Property(property: 'dataSource', ref: DataSourceResource::class, nullable: true),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
+        new OA\Property(property: 'sourceTripId', schema: new OA\Schema(description: 'Identifier of the trip at its source', type: 'string', example: '20260101_12:00_de-DELFI_12345')),
+        new OA\Property(property: 'feed', schema: new OA\Schema(description: 'Transitous feed of the trip, if available', type: 'string', example: 'de-DELFI', nullable: true)),
+        new OA\Property(property: 'routeId', schema: new OA\Schema(description: 'GTFS route_id of the trip within its feed, if available', type: 'string', example: 'de:nvbw:90T44_:_100', nullable: true)),
+        new OA\Property(property: 'category', schema: new OA\Schema(ref: HafasTravelType::class)),
+        new OA\Property(property: 'mode', schema: new OA\Schema(ref: MotisCategory::class, nullable: true)),
+        new OA\Property(property: 'lineName', schema: new OA\Schema(type: 'string', example: 'S 1')),
+        new OA\Property(property: 'routeColor', schema: new OA\Schema(description: 'Hex color code of the route, if available', type: 'string', example: 'FFEE00', nullable: true)),
+        new OA\Property(property: 'routeTextColor', schema: new OA\Schema(description: 'Hex color code of the route text, if available', type: 'string', example: 'FFFFFF', nullable: true)),
+        new OA\Property(property: 'journeyNumber', schema: new OA\Schema(type: 'integer', example: 85639, nullable: true)),
+        new OA\Property(property: 'origin', schema: new OA\Schema(ref: StationResource::class)),
+        new OA\Property(property: 'destination', schema: new OA\Schema(ref: StationResource::class)),
+        new OA\Property(property: 'operator', schema: new OA\Schema(ref: OperatorResource::class, nullable: true)),
+        new OA\Property(property: 'dataSource', schema: new OA\Schema(ref: DataSourceResource::class, nullable: true)),
     ],
 )]
 class TripResource extends JsonResource

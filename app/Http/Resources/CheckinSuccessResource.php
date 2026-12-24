@@ -6,17 +6,17 @@ namespace App\Http\Resources;
 
 use App\Dto\Internal\CheckinSuccessDto;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'PointsCalculation',
     title: 'PointsCalculation',
     required: ['base', 'distance', 'factor', 'reason'],
     properties: [
-        new OA\Property(property: 'base', description: 'Basepoints for this type of vehicle', type: 'number', format: 'float', example: 0.5),
-        new OA\Property(property: 'distance', description: 'Points for the travelled distance', type: 'number', format: 'float', example: 0.25),
-        new OA\Property(property: 'factor', type: 'number', format: 'float', example: 0.25),
-        new OA\Property(property: 'reason', ref: '#/components/schemas/PointReason', example: 1),
+        new OA\Property(property: 'base', schema: new OA\Schema(description: 'Basepoints for this type of vehicle', type: 'number', format: 'float', example: 0.5)),
+        new OA\Property(property: 'distance', schema: new OA\Schema(description: 'Points for the travelled distance', type: 'number', format: 'float', example: 0.25)),
+        new OA\Property(property: 'factor', schema: new OA\Schema(type: 'number', format: 'float', example: 0.25)),
+        new OA\Property(property: 'reason', schema: new OA\Schema(ref: '#/components/schemas/PointReason', example: 1)),
     ],
 )]
 #[OA\Schema(
@@ -25,21 +25,19 @@ use OpenApi\Attributes as OA;
     description: 'Points model',
     required: ['points', 'calculation'],
     properties: [
-        new OA\Property(property: 'points', description: 'points', type: 'integer', example: 1),
-        new OA\Property(property: 'calculation', ref: '#/components/schemas/PointsCalculation'),
+        new OA\Property(property: 'points', schema: new OA\Schema(description: 'points', type: 'integer', example: 1)),
+        new OA\Property(property: 'calculation', schema: new OA\Schema(ref: '#/components/schemas/PointsCalculation')),
     ],
 )]
 #[OA\Schema(
     title: 'CheckinResponse',
     required: ['status', 'points', 'alsoOnThisConnection'],
     properties: [
-        new OA\Property(property: 'status', ref: '#/components/schemas/StatusResource'),
-        new OA\Property(property: 'points', ref: '#/components/schemas/Points'),
+        new OA\Property(property: 'status', schema: new OA\Schema(ref: '#/components/schemas/StatusResource')),
+        new OA\Property(property: 'points', schema: new OA\Schema(ref: '#/components/schemas/Points')),
         new OA\Property(
             property: 'alsoOnThisConnection',
-            description: 'Statuses of other people on this connection',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/StatusResource'),
+            schema: new OA\Schema(description: 'Statuses of other people on this connection', type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StatusResource')),
         ),
     ],
 )]

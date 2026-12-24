@@ -7,7 +7,7 @@ namespace App\Http\Resources\Contribution;
 use App\Models\User;
 use App\Services\Contribution\ContributionLevelService;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'CommunityProfile',
@@ -17,28 +17,19 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(
             property: 'xp',
-            description: 'Total contribution XP earned',
-            type: 'integer',
-            example: 75,
+            schema: new OA\Schema(description: 'Total contribution XP earned', type: 'integer', example: 75),
         ),
         new OA\Property(
             property: 'level',
-            description: 'Current contribution level',
-            type: 'integer',
-            example: 1,
+            schema: new OA\Schema(description: 'Current contribution level', type: 'integer', example: 1),
         ),
         new OA\Property(
             property: 'nextLevelXP',
-            description: 'XP required for next level',
-            type: 'integer',
-            example: 150,
+            schema: new OA\Schema(description: 'XP required for next level', type: 'integer', example: 150),
         ),
         new OA\Property(
             property: 'progressPercent',
-            description: 'Progress percentage to next level',
-            type: 'number',
-            format: 'float',
-            example: 25.0,
+            schema: new OA\Schema(description: 'Progress percentage to next level', type: 'number', format: 'float', example: 25.0),
         ),
     ],
 )]

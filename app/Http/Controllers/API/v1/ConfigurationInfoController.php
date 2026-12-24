@@ -4,7 +4,7 @@ namespace App\Http\Controllers\API\v1;
 
 use App\Dto\ConfigurationInformation\ConfigurationInformation;
 use Illuminate\Http\JsonResponse;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Tag(
     name: 'Configuration Information',
@@ -19,7 +19,7 @@ class ConfigurationInfoController
         $this->backendController = $backendController;
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/app/configuration',
         operationId: 'getConfigurationInfo',
         description: 'Retrieves configuration information about the application, including features and supported languages.',
@@ -29,7 +29,7 @@ class ConfigurationInfoController
             new OA\Response(
                 response: 200,
                 description: 'Successful retrieval of configuration information.',
-                content: new OA\JsonContent(ref: ConfigurationInformation::class)
+                content: new OA\MediaType\Json(ref: ConfigurationInformation::class)
             ),
         ]
     )]

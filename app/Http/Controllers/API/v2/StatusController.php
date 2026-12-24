@@ -11,15 +11,15 @@ use App\Models\Status;
 use App\Repositories\StatusRepository;
 use App\Services\Status\StatusEditService;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class StatusController extends Controller
 {
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v2/statuses/{uuid}',
         operationId: 'getStatusV2',
         summary: 'Get a status',
-        security: [['passport' => ['read-statuses']], ['token' => []], []],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token'), new OA\Security\Requirement()],
         tags: ['Status'],
         parameters: [
             new OA\Parameter(name: 'uuid', description: 'UUID of the status', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
@@ -29,9 +29,9 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'The status',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: StatusResource::class)],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: StatusResource::class))],
                 ),
             ),
             new OA\Response(response: 403, description: 'The status is not visible to you'),
@@ -46,12 +46,12 @@ class StatusController extends Controller
         return new StatusResource($status);
     }
 
-    #[OA\Put(
+    #[OA\Operation\Put(
         path: '/v2/statuses/{uuid}',
         operationId: 'updateStatusV2',
         summary: 'Update a status',
-        security: [['passport' => ['write-statuses']], ['token' => []]],
-        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: UpdateStatusRequest::class)),
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
+        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: UpdateStatusRequest::class)),
         tags: ['Status'],
         parameters: [
             new OA\Parameter(name: 'uuid', description: 'UUID of the status', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
@@ -60,9 +60,9 @@ class StatusController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'The updated status',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
-                    properties: [new OA\Property(property: 'data', ref: StatusResource::class)],
+                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: StatusResource::class))],
                 ),
             ),
             new OA\Response(response: 401, description: 'Not authenticated'),

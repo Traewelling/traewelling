@@ -36,7 +36,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rules\Enum;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 class TransportController extends Controller
 {
@@ -50,12 +50,12 @@ class TransportController extends Controller
     /**
      * @todo: This endpoint needs to be restructured to use own Resources! Currently we just throw the raw db-rest response.
      */
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/station/{id}/departures',
         operationId: 'getDepartures',
         description: 'Get departures from a station.',
         summary: 'Get departures from a station',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         parameters: [
             new OA\Parameter(
@@ -94,52 +94,40 @@ class TransportController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data', 'meta'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: DepartureResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: DepartureResource::class)),
                         ),
                         new OA\Property(
                             property: 'meta',
-                            required: ['station', 'times', 'removedLicenses', 'removedCount', 'availableTravelTypes'],
-                            properties: [
+                            schema: new OA\Schema(required: ['station', 'times', 'removedLicenses', 'removedCount', 'availableTravelTypes'], properties: [
                                 new OA\Property(
                                     property: 'station',
-                                    ref: StationDto::class,
+                                    schema: new OA\Schema(ref: StationDto::class),
                                 ),
                                 new OA\Property(
                                     property: 'times',
-                                    required: ['now', 'prev', 'next'],
-                                    properties: [
+                                    schema: new OA\Schema(required: ['now', 'prev', 'next'], properties: [
                                         new OA\Property(
                                             property: 'now',
-                                            type: 'string',
-                                            format: 'date-time',
-                                            example: '2020-01-01T12:00:00.000Z',
+                                            schema: new OA\Schema(type: 'string', format: 'date-time', example: '2020-01-01T12:00:00.000Z'),
                                         ),
                                         new OA\Property(
                                             property: 'prev',
-                                            type: 'string',
-                                            format: 'date-time',
-                                            example: '2020-01-01T11:45:00.000Z',
+                                            schema: new OA\Schema(type: 'string', format: 'date-time', example: '2020-01-01T11:45:00.000Z'),
                                         ),
                                         new OA\Property(
                                             property: 'next',
-                                            type: 'string',
-                                            format: 'date-time',
-                                            example: '2020-01-01T12:15:00.000Z',
+                                            schema: new OA\Schema(type: 'string', format: 'date-time', example: '2020-01-01T12:15:00.000Z'),
                                         ),
-                                    ],
-                                    type: 'object',
+                                    ], type: 'object'),
                                 ),
                                 new OA\Property(
                                     property: 'removedLicenses',
-                                    description: 'List of licenses that were filtered out',
-                                    type: 'array',
-                                    items: new OA\Items(
+                                    schema: new OA\Schema(description: 'List of licenses that were filtered out', type: 'array', items: new OA\Schema\Items(
                                         oneOf: [
                                             new OA\Schema(
                                                 type: 'string',
@@ -147,22 +135,17 @@ class TransportController extends Controller
                                             ),
                                             new OA\Schema(ref: LicenseDto::class),
                                         ],
-                                    ),
+                                    )),
                                 ),
                                 new OA\Property(
                                     property: 'removedCount',
-                                    description: 'Number of removed entries due to license filtering',
-                                    type: 'integer',
-                                    example: 2,
+                                    schema: new OA\Schema(description: 'Number of removed entries due to license filtering', type: 'integer', example: 2),
                                 ),
                                 new OA\Property(
                                     property: 'availableTravelTypes',
-                                    description: 'Travel types served at this station according to the data provider, independent of the requested travelType. Empty if unknown.',
-                                    type: 'array',
-                                    items: new OA\Items(ref: TravelType::class),
+                                    schema: new OA\Schema(description: 'Travel types served at this station according to the data provider, independent of the requested travelType. Empty if unknown.', type: 'array', items: new OA\Schema\Items(ref: TravelType::class)),
                                 ),
-                            ],
-                            type: 'object',
+                            ], type: 'object'),
                         ),
                     ],
                     type: 'object',
@@ -230,11 +213,11 @@ class TransportController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/trains/trip',
         operationId: 'getTrainTrip',
         summary: 'Get the stopovers and trip information for a given train',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         parameters: [
             new OA\Parameter(
@@ -256,12 +239,12 @@ class TransportController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: TripResource::class,
+                            schema: new OA\Schema(ref: TripResource::class),
                         ),
                     ],
                 ),
@@ -300,12 +283,12 @@ class TransportController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/trains/station/nearby',
         operationId: 'trainStationsNearby',
         description: 'Returns the nearest station to the given coordinates',
         summary: 'Location based search for stations',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         parameters: [
             new OA\Parameter(
@@ -327,12 +310,12 @@ class TransportController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: StationResource::class,
+                            schema: new OA\Schema(ref: StationResource::class),
                         ),
                     ],
                 ),
@@ -376,26 +359,26 @@ class TransportController extends Controller
         return $this->sendResponse(new StationResource($nearestStation));
     }
 
-    #[OA\Post(
+    #[OA\Operation\Post(
         path: '/v1/trains/checkin',
         operationId: 'createCheckin',
         summary: 'Check in to a trip.',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(ref: CheckinRequest::class),
+            content: new OA\MediaType\Json(ref: CheckinRequest::class),
         ),
         tags: ['Checkin'],
         responses: [
             new OA\Response(
                 response: 201,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: CheckinSuccessResource::class,
+                            schema: new OA\Schema(ref: CheckinSuccessResource::class),
                         ),
                     ],
                 ),
@@ -405,17 +388,15 @@ class TransportController extends Controller
             new OA\Response(
                 response: 403,
                 description: 'Forbidden — one or more users in `with` cannot be checked in',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['message', 'meta'],
                     properties: [
-                        new OA\Property(property: 'message', type: 'string', example: 'You are not allowed to check in the following users: 1'),
+                        new OA\Property(property: 'message', schema: new OA\Schema(type: 'string', example: 'You are not allowed to check in the following users: 1')),
                         new OA\Property(
                             property: 'meta',
-                            required: ['invalidUsers'],
-                            properties: [
-                                new OA\Property(property: 'invalidUsers', type: 'array', items: new OA\Items(type: 'integer', example: 1)),
-                            ],
-                            type: 'object',
+                            schema: new OA\Schema(required: ['invalidUsers'], properties: [
+                                new OA\Property(property: 'invalidUsers', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer', example: 1))),
+                            ], type: 'object'),
                         ),
                     ],
                 ),
@@ -423,20 +404,17 @@ class TransportController extends Controller
             new OA\Response(
                 response: 409,
                 description: 'Checkin collision',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            required: ['conflicts'],
-                            properties: [
+                            schema: new OA\Schema(required: ['conflicts'], properties: [
                                 new OA\Property(
                                     property: 'conflicts',
-                                    type: 'array',
-                                    items: new OA\Items(ref: StatusResource::class)
+                                    schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: StatusResource::class))
                                 ),
-                            ],
-                            type: 'object'
+                            ], type: 'object')
                         ),
                     ]
                 )
@@ -486,12 +464,12 @@ class TransportController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/trains/station/autocomplete/{query}',
         operationId: 'trainStationAutocomplete',
         description: 'This request returns an array of max. 10 station objects matching the query. **CAUTION:** All slashes (as well as encoded to %2F) in {query} need to be replaced, preferrably by a space (%20)',
         summary: 'Autocomplete for stations',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         parameters: [
             new OA\Parameter(
@@ -505,13 +483,12 @@ class TransportController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: StationResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: StationResource::class)),
                         ),
                     ],
                 ),
@@ -540,24 +517,23 @@ class TransportController extends Controller
         }
     }
 
-    #[OA\Get(
+    #[OA\Operation\Get(
         path: '/v1/trains/station/history',
         operationId: 'trainStationHistory',
         description: 'This request returns an array of max. 10 most recent station objects that the user has arrived at.',
         summary: 'History for stations',
-        security: [['passport' => ['create-statuses']], ['token' => []]],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'successful operation',
-                content: new OA\JsonContent(
+                content: new OA\MediaType\Json(
                     required: ['data'],
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: StationResource::class),
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: StationResource::class)),
                         ),
                     ],
                 ),

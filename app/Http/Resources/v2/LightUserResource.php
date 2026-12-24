@@ -12,17 +12,17 @@ use App\Models\User;
 use App\Services\ProfilePictureService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     schema: 'LightUserResourceV2',
     required: ['id', 'displayName', 'username', 'pictureUrl', 'links'],
     properties: [
-        new OA\Property(property: 'id', type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000'),
-        new OA\Property(property: 'displayName', type: 'string', example: 'Gertrud'),
-        new OA\Property(property: 'username', type: 'string', example: 'Gertrud123'),
-        new OA\Property(property: 'pictureUrl', type: 'string', example: 'https://traewelling.de/@Gertrud123/picture'),
-        new OA\Property(property: 'links', type: 'array', items: new OA\Items(ref: ProfileLinkResource::class)),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'string', format: 'uuid', example: '00000000-0000-0000-0000-000000000000')),
+        new OA\Property(property: 'displayName', schema: new OA\Schema(type: 'string', example: 'Gertrud')),
+        new OA\Property(property: 'username', schema: new OA\Schema(type: 'string', example: 'Gertrud123')),
+        new OA\Property(property: 'pictureUrl', schema: new OA\Schema(type: 'string', example: 'https://traewelling.de/@Gertrud123/picture')),
+        new OA\Property(property: 'links', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ProfileLinkResource::class))),
     ],
 )]
 class LightUserResource extends JsonResource

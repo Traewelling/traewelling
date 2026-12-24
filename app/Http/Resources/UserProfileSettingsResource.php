@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use App\Models\User;
 use App\Services\ProfilePictureService;
 use Illuminate\Http\Resources\Json\JsonResource;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OA;
 
 #[OA\Schema(
     title: 'UserProfileSettings',
@@ -34,61 +34,51 @@ use OpenApi\Attributes as OA;
         'bio',
     ],
     properties: [
-        new OA\Property(property: 'uuid', type: 'string', format: 'uuid'),
-        new OA\Property(property: 'username', type: 'string', example: 'Gertrud123'),
-        new OA\Property(property: 'displayName', type: 'string', example: 'Gertrud'),
+        new OA\Property(property: 'uuid', schema: new OA\Schema(type: 'string', format: 'uuid')),
+        new OA\Property(property: 'username', schema: new OA\Schema(type: 'string', example: 'Gertrud123')),
+        new OA\Property(property: 'displayName', schema: new OA\Schema(type: 'string', example: 'Gertrud')),
         new OA\Property(
             property: 'profilePicture',
-            type: 'string',
-            example: 'https://traewelling.de/@Gertrud123/picture',
+            schema: new OA\Schema(type: 'string', example: 'https://traewelling.de/@Gertrud123/picture'),
         ),
-        new OA\Property(property: 'privateProfile', type: 'boolean', example: false),
+        new OA\Property(property: 'privateProfile', schema: new OA\Schema(type: 'boolean', example: false)),
         new OA\Property(
             property: 'preventIndex',
-            description: 'Did the user choose to prevent search engines from indexing their profile?',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Did the user choose to prevent search engines from indexing their profile?', type: 'boolean', example: false),
         ),
         new OA\Property(
             property: 'defaultStatusVisibility',
-            ref: '#/components/schemas/StatusVisibility',
+            schema: new OA\Schema(ref: '#/components/schemas/StatusVisibility'),
         ),
         new OA\Property(
             property: 'privacyHideDays',
-            description: 'Number of days to hide the user\'s location history. Null if disabled.',
-            type: 'integer',
-            example: 1,
-            nullable: true,
+            schema: new OA\Schema(description: 'Number of days to hide the user\'s location history. Null if disabled.', type: 'integer', example: 1, nullable: true),
         ),
-        new OA\Property(property: 'password', type: 'boolean', example: true),
-        new OA\Property(property: 'email', type: 'string', example: 'gertrud@traewelling.de'),
-        new OA\Property(property: 'emailVerified', type: 'boolean', example: true),
-        new OA\Property(property: 'profilePictureSet', type: 'boolean', example: true),
+        new OA\Property(property: 'password', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', example: 'gertrud@traewelling.de')),
+        new OA\Property(property: 'emailVerified', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'profilePictureSet', schema: new OA\Schema(type: 'boolean', example: true)),
         new OA\Property(
             property: 'mastodon',
-            type: 'string',
-            example: 'https://mastodon.social/@Gertrud123',
+            schema: new OA\Schema(type: 'string', example: 'https://mastodon.social/@Gertrud123'),
         ),
         new OA\Property(
             property: 'mastodonVisibility',
-            ref: '#/components/schemas/MastodonVisibility',
+            schema: new OA\Schema(ref: '#/components/schemas/MastodonVisibility'),
         ),
-        new OA\Property(property: 'friendCheckin', ref: '#/components/schemas/FriendCheckinSetting'),
-        new OA\Property(property: 'likesEnabled', type: 'boolean', example: true),
-        new OA\Property(property: 'pointsEnabled', type: 'boolean', example: true),
-        new OA\Property(property: 'mapProvider', ref: '#/components/schemas/MapProvider'),
-        new OA\Property(property: 'timezone', type: 'string', example: 'Europe/Berlin'),
-        new OA\Property(property: 'bio', type: 'string', example: 'Hi there! I am Gertrud!'),
+        new OA\Property(property: 'friendCheckin', schema: new OA\Schema(ref: '#/components/schemas/FriendCheckinSetting')),
+        new OA\Property(property: 'likesEnabled', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'pointsEnabled', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'mapProvider', schema: new OA\Schema(ref: '#/components/schemas/MapProvider')),
+        new OA\Property(property: 'timezone', schema: new OA\Schema(type: 'string', example: 'Europe/Berlin')),
+        new OA\Property(property: 'bio', schema: new OA\Schema(type: 'string', example: 'Hi there! I am Gertrud!')),
         new OA\Property(
             property: 'profileLinks',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/ProfileLinkResource'),
+            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/ProfileLinkResource')),
         ),
         new OA\Property(
             property: 'experimental',
-            description: 'Experimental features enabled',
-            type: 'boolean',
-            example: false,
+            schema: new OA\Schema(description: 'Experimental features enabled', type: 'boolean', example: false),
         ),
     ],
 )]
