@@ -9,6 +9,7 @@ use App\Dto\Wikidata\WikidataEntity;
 use App\Enum\StationIdentifierType;
 use App\Exceptions\Wikidata\FetchException;
 use App\Models\Station;
+use App\Models\StationIdentifier;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -77,6 +78,8 @@ class WikidataImportService
         $ibnr = $wikidataEntity->getClaims('P954')[0]['mainsnak']['datavalue']['value'] ?? null;    // P954 = IBNR
         $rl100 = $wikidataEntity->getClaims('P8671')[0]['mainsnak']['datavalue']['value'] ?? null;   // P8671 = RL100
         $ifopt = $wikidataEntity->getClaims('P12393')[0]['mainsnak']['datavalue']['value'] ?? null;  // P12393 = IFOPT
+        $iata = $wikidataEntity->getClaims('P238')[0]['mainsnak']['datavalue']['value'] ?? null;    // P238 = IATA airport code
+        $icao = $wikidataEntity->getClaims('P239')[0]['mainsnak']['datavalue']['value'] ?? null;    // P239 = ICAO airport code
 
         // if ibnr is already in use, we can't import the station, but we can add the wikidata information to the existing station
         $existingStation = $ibnr !== null
@@ -84,7 +87,7 @@ class WikidataImportService
             : null;
 
         if ($existingStation !== null) {
-            self::upsertIdentifiers($existingStation, $qId, $ibnr, $rl100, $ifopt);
+            self::upsertIdentifiers($existingStation, $qId, $ibnr, $rl100, $ifopt, $iata, $icao);
 
             return $existingStation;
         }
@@ -96,7 +99,7 @@ class WikidataImportService
             'source' => 'wikidata',
         ]);
 
-        self::upsertIdentifiers($station, $qId, $ibnr, $rl100, $ifopt);
+        self::upsertIdentifiers($station, $qId, $ibnr, $rl100, $ifopt, $iata, $icao);
 
         return $station;
     }
@@ -140,7 +143,7 @@ class WikidataImportService
         Log::debug('Fetched object ' . $object->qId . ' for station ' . $station->name . ' (Trwl-ID: ' . $station->id . ')');
     }
 
-    private static function upsertIdentifiers(Station $station, string $qId, ?string $ibnr, ?string $rl100, ?string $ifopt): void
+    private static function upsertIdentifiers(Station $station, string $qId, ?string $ibnr, ?string $rl100, ?string $ifopt, ?string $iata = null, ?string $icao = null): void
     {
         $station->stationIdentifiers()->firstOrCreate(
             ['type' => StationIdentifierType::WIKIDATA_ID->value],
@@ -165,6 +168,13 @@ class WikidataImportService
                 ['type' => StationIdentifierType::IFOPT->value],
                 ['identifier' => $ifopt],
             );
+        }
+
+        // Closed airports can share their code with the successor, which keeps it.
+        foreach ([StationIdentifierType::IATA->value => $iata, StationIdentifierType::ICAO->value => $icao] as $type => $code) {
+            if ($code !== null && StationIdentifier::where('type', $type)->where('identifier', $code)->doesntExist()) {
+                $station->stationIdentifiers()->firstOrCreate(['type' => $type], ['identifier' => $code]);
+            }
         }
     }
 

@@ -138,6 +138,8 @@ class Station extends Model
     public function getShortCode(): ?string
     {
         return $this->getIdentifier(StationIdentifierType::DE_DB_RIL100)?->identifier
+            ?? $this->getIdentifier(StationIdentifierType::IATA)?->identifier
+            ?? $this->getIdentifier(StationIdentifierType::ICAO)?->identifier
             ?? $this->getIdentifiers(StationIdentifierType::LOCAL_CODE)->sortByDesc('relevance')->first()?->identifier;
     }
 
