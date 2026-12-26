@@ -5,10 +5,13 @@ namespace App\Http\Controllers\API\v1;
 use App\Http\Controllers\StatusController;
 use App\Http\Resources\EventDetailsResource;
 use App\Http\Resources\EventResource;
+use App\Http\Resources\RouteMapEntryResource;
 use App\Http\Resources\StatusResource;
+use App\Models\Event;
 use App\Models\Station;
 use App\Repositories\EventRepository;
 use App\Services\Event\EventService;
+use App\Services\RouteMap\RouteMapService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -168,6 +171,42 @@ class EventController extends Controller
         $statuses = StatusController::getStatusesByEvent($event);
 
         return StatusResource::collection($statuses['statuses']->paginate());
+    }
+
+    #[OA\Operation\Get(
+        path: '/v1/events/{uuid}/route-map',
+        operationId: 'getEventRouteMap',
+        description: 'Returns the route segments of all statuses of the event that are visible to you. Each route segment is returned once.',
+        summary: 'Get the route map of an event',
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token'), new OA\Security\Requirement()],
+        tags: ['Events'],
+        parameters: [
+            new OA\Parameter(name: 'uuid', description: 'UUID of the event', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: self::OA_DESC_SUCCESS,
+                content: new OA\MediaType\Json(
+                    required: ['data'],
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: RouteMapEntryResource::class)),
+                        ),
+                    ],
+                ),
+            ),
+            new OA\Response(response: 404, description: 'No event with this UUID'),
+        ],
+    )]
+    public function routeMap(Event $event, RouteMapService $routeMapService): AnonymousResourceCollection
+    {
+        $visibleStatuses = StatusController::getStatusesByEvent($event)['statuses'];
+
+        return RouteMapEntryResource::collection(
+            $routeMapService->getRouteMapOfStatuses($visibleStatuses->reorder()->select('statuses.id'))
+        );
     }
 
     #[OA\Operation\Get(
