@@ -11,6 +11,7 @@ use App\Enum\HafasTravelType;
 use App\Models\User;
 use App\Repositories\RouteMapRepository;
 use App\Services\GeoService;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Traewelling\GooglePolyline\PolylineTranscoder;
@@ -26,10 +27,28 @@ class RouteMapService
         private readonly GeoService $geoService,
     ) {}
 
+    /**
+     * @return Collection<int, RouteMapEntryDto>
+     */
     public function getRouteMap(User $user, RouteMapFilterDto $filter): Collection
     {
-        $stretches = $this->repository->getTravelledStretches($user, $filter);
+        return $this->buildEntries($this->repository->getTravelledStretches($user, $filter));
+    }
 
+    /**
+     * @param  Builder  $statusIds  Query selecting the status ids
+     * @return Collection<int, RouteMapEntryDto>
+     */
+    public function getRouteMapOfStatuses(Builder $statusIds): Collection
+    {
+        return $this->buildEntries($this->repository->getRouteSegmentsOfStatuses($statusIds));
+    }
+
+    /**
+     * @return Collection<int, RouteMapEntryDto>
+     */
+    private function buildEntries(Collection $stretches): Collection
+    {
         /** @var array<string, HafasTravelType[]> $categoriesPerSegment */
         $categoriesPerSegment = [];
         /** @var array<string, array{from: int, to: int, categories: HafasTravelType[]}> $unroutedLegs */

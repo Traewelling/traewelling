@@ -2469,6 +2469,65 @@
                 ]
             }
         },
+        "/v1/events/{uuid}/route-map": {
+            "get": {
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Get the route map of an event",
+                "description": "Returns the route segments of all statuses of the event that are visible to you. Each route segment is returned once.",
+                "operationId": "getEventRouteMap",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "description": "UUID of the event",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RouteMapEntryResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No event with this UUID"
+                    }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "read-statuses"
+                        ]
+                    },
+                    {
+                        "token": []
+                    },
+                    {}
+                ]
+            }
+        },
         "/v1/events": {
             "get": {
                 "tags": [

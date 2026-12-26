@@ -4620,6 +4620,29 @@ export class Api<
   };
   events = {
     /**
+     * @description Returns the route segments of all statuses of the event that are visible to you. Each route segment is returned once.
+     *
+     * @tags Events
+     * @name GetEventRouteMap
+     * @summary Get the route map of an event
+     * @request GET:/v1/events/{uuid}/route-map
+     * @secure
+     */
+    getEventRouteMap: (uuid: string, params: RequestParams = {}) =>
+      this.request<
+        {
+          data: RouteMapEntryResource[];
+        },
+        void
+      >({
+        path: `/v1/events/${uuid}/route-map`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description Returns all active or upcoming events for the given timestamp. Default timestamp is now. If upcoming is set to true, all events ending after the timestamp are returned.
      *
      * @tags Events

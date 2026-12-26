@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ChevronDown } from '@lucide/vue';
+import type { Feature, LineString } from 'geojson';
 import { trans } from 'laravel-vue-i18n';
 import { forEach } from 'lodash';
 import { DateTime } from 'luxon';
 import { LngLat, LngLatBounds } from 'maplibre-gl';
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { Api, EventResource, LivePointDto, MapProvider, StatusResource } from '../../../types/Api.gen';
 import EventMarker from '../../../vue/components/Map/EventMarker.vue';
@@ -13,9 +14,12 @@ import { useUserStore } from '../../../vue/stores/user';
 import ErrorPage from '../../components/ErrorPage.vue';
 import Loading from '../../components/Loading.vue';
 import StatusCard from '../../components/Status/StatusCard.vue';
+import { decodePolyline } from '../../helpers/polyline';
 import AppLayout from '../../layouts/AppLayout.vue';
 import { PageTitleService } from '../../services/PageTitleService';
+import { categoryColor, primaryCategory } from '../RouteMap/categoryColors';
 import EventDetail from './partials/EventDetail.vue';
+import EventRoutes from './partials/EventRoutes.vue';
 
 const route = useRoute();
 const slug = route.params.slug as string;
@@ -31,6 +35,7 @@ const errorMsg = ref<string | null>(null);
 const currentPage = ref(1);
 const showMore = ref(false);
 const livePositions = ref<LivePointDto[]>([]);
+const routes = shallowRef<Feature<LineString>[]>([]);
 const bounds = ref<LngLatBounds>(LngLatBounds.fromLngLat(new LngLat(9.902056, 49.843), 1000000));
 
 async function fetchEvent(): Promise<void> {
@@ -106,6 +111,32 @@ async function fetchPolyLines() {
     });
 }
 
+async function fetchRoutes({ uuid, station }: EventResource): Promise<void> {
+    if (!station) {
+        return;
+    }
+
+    const res = await api.events.getEventRouteMap(uuid);
+    const routeBounds = new LngLatBounds();
+
+    routes.value = res.data.data
+        .filter((entry) => !entry.approximated)
+        .map((entry) => {
+            const coordinates = decodePolyline(entry.polyline, entry.polylinePrecision);
+            coordinates.forEach((coordinate) => routeBounds.extend(coordinate));
+
+            return {
+                type: 'Feature',
+                geometry: { type: 'LineString', coordinates },
+                properties: { color: categoryColor(primaryCategory(entry.categories)) },
+            };
+        });
+
+    if (routes.value.length > 0) {
+        bounds.value = routeBounds.extend([station.longitude, station.latitude]);
+    }
+}
+
 onMounted(() => {
     fetchEvent();
     fetchStatuses();
@@ -114,6 +145,7 @@ onMounted(() => {
 watch(event, (newEvent) => {
     if (newEvent) {
         PageTitleService.setRawTitle(newEvent.name);
+        fetchRoutes(newEvent);
     }
 });
 </script>
@@ -138,6 +170,7 @@ watch(event, (newEvent) => {
                                 "
                                 :bounds="bounds"
                             >
+                                <EventRoutes v-if="routes.length > 0" :routes="routes" />
                                 <EventMarker :event="event" />
                             </GenericMap>
                         </div>

@@ -19,6 +19,12 @@ Check back here regularly to stay ahead of removals.
 
 ---
 
+# 2026-12-26
+
+New endpoint `GET /api/v1/events/{uuid}/route-map`.
+
+---
+
 # 2026-12-20
 
 `EventResource` and `EventDetailsResource` now contain `uuid`.
