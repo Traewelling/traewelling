@@ -154,10 +154,10 @@
                                                         <span>
                                                             {{ station.name }}
                                                             <span
-                                                                v-if="stationShortCode(station)"
+                                                                v-if="stationShortCode(station, stationQuery)"
                                                                 class="badge badge-xs badge-ghost ml-1"
                                                             >
-                                                                {{ stationShortCode(station) }}
+                                                                {{ stationShortCode(station, stationQuery) }}
                                                             </span>
                                                         </span>
                                                         <span v-if="getStationArea(station)" class="text-xs opacity-50">

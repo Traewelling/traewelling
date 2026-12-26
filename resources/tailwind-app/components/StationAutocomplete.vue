@@ -184,8 +184,8 @@ function pickFirst(): void {
                 >
                     <House v-if="isHome(station)" class="size-4 inline-block me-1 -mt-0.5 text-primary" />
                     {{ station.name }}
-                    <span v-if="stationShortCode(station)" class="badge badge-soft badge-accent badge-sm ml-1">
-                        {{ stationShortCode(station) }}
+                    <span v-if="stationShortCode(station, query)" class="badge badge-soft badge-accent badge-sm ml-1">
+                        {{ stationShortCode(station, query) }}
                     </span>
                     <span v-if="area(station)" class="opacity-65 text-xs">
                         <br />

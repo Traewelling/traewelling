@@ -1,16 +1,18 @@
 import type { StationIdentifierResource } from '../../types/Api.gen';
 
+const SHORT_CODE_TYPES = ['de_db_ril100', 'local_code', 'iata', 'icao'];
+
 /**
- * The short code shown next to a station name: the RIL100 code where there is one, otherwise the airport code or a local code.
- * Same order as Station::getShortCode() in the backend.
+ * The short code shown next to a station name, in the order of SHORT_CODE_TYPES.
+ * Same order as Station::getShortCode() in the backend. A code that equals the search term takes precedence.
  */
-export function stationShortCode(station: { identifiers?: StationIdentifierResource[] | null }): string | undefined {
-    const identifiers = station.identifiers ?? [];
-    return (
-        identifiers.find((i) => i.type === 'de_db_ril100')?.identifier ??
-        identifiers.find((i) => i.type === 'iata')?.identifier ??
-        identifiers.find((i) => i.type === 'icao')?.identifier ??
-        identifiers.find((i) => i.type === 'local_code')?.identifier ??
-        undefined
+export function stationShortCode(
+    station: { identifiers?: StationIdentifierResource[] | null },
+    search = '',
+): string | undefined {
+    const codes = SHORT_CODE_TYPES.flatMap((type) =>
+        (station.identifiers ?? []).filter((i) => i.type === type).map((i) => i.identifier),
     );
+    const term = search.trim().toLowerCase();
+    return codes.find((code) => code.toLowerCase() === term) ?? codes[0];
 }
