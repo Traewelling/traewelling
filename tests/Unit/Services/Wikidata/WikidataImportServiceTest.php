@@ -226,6 +226,24 @@ class WikidataImportServiceTest extends UnitTestCase
         $this->assertSame('de:08212:90', $identifiers[StationIdentifierType::IFOPT->value]);
     }
 
+    public function test_import_station_stores_airport_codes_unless_another_station_has_them(): void
+    {
+        $data = $this->karlsruheHbfEntityData();
+        $data['entities']['Q688541']['claims']['P238'] = [['mainsnak' => ['datavalue' => ['value' => 'HAJ']]]];
+        $data['entities']['Q688541']['claims']['P239'] = [['mainsnak' => ['datavalue' => ['value' => 'EDDV']]]];
+        Http::fake(['*/Special:EntityData/Q688541.json' => Http::response($data)]);
+
+        Station::factory()->create()->stationIdentifiers()->create([
+            'type' => StationIdentifierType::ICAO,
+            'identifier' => 'EDDV',
+        ]);
+
+        $identifiers = WikidataImportService::importStation('Q688541')->stationIdentifiers()->pluck('identifier', 'type');
+
+        $this->assertSame('HAJ', $identifiers[StationIdentifierType::IATA->value]);
+        $this->assertArrayNotHasKey(StationIdentifierType::ICAO->value, $identifiers);
+    }
+
     public function test_import_station_falls_back_to_german_label_when_no_p1448(): void
     {
         $data = $this->karlsruheHbfEntityData();

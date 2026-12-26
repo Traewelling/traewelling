@@ -13350,13 +13350,15 @@
             "StationIdentifierType": {
                 "type": "string",
                 "title": "StationIdentifierType",
-                "description": "The type of the station identifier to look up. Not all types are available for every station. Subject to unannounced change.\n    * motis – all transitous.org/motis supplied identifiers\n    * wikidata_id – ID of wikidata.org\n    * de_db_ril100 – Germany: Deutsche Bahn Richtlinie 100 identifier (e.g. RK for Karlsruhe Hbf)\n    * de_db_ibnr – Germany: internal train station ID of Deutsche Bahn (e.g. 8000191 for Karlsruhe Hbf)\n    * local_code – short code a local transport authority or operator uses for the station. `origin` names who issued it (e.g. de_uestra)\n    ",
+                "description": "The type of the station identifier to look up. Not all types are available for every station. Subject to unannounced change.\n    * motis – all transitous.org/motis supplied identifiers\n    * wikidata_id – ID of wikidata.org\n    * de_db_ril100 – Germany: Deutsche Bahn Richtlinie 100 identifier (e.g. RK for Karlsruhe Hbf)\n    * de_db_ibnr – Germany: internal train station ID of Deutsche Bahn (e.g. 8000191 for Karlsruhe Hbf)\n    * iata – IATA airport code (e.g. HAJ for Hannover Airport)\n    * icao – ICAO airport code (e.g. EDDV for Hannover Airport)\n    * local_code – short code a local transport authority or operator uses for the station. `origin` names who issued it (e.g. de_uestra)\n    ",
                 "enum": [
                     "MOTIS",
                     "WIKIDATA_ID",
                     "IFOPT",
                     "DE_DB_RIL100",
                     "DE_DB_IBNR",
+                    "IATA",
+                    "ICAO",
                     "LOCAL_CODE"
                 ],
                 "example": 0

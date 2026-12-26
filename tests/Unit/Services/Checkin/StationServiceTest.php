@@ -42,7 +42,7 @@ class StationServiceTest extends UnitTestCase
 
         $this->repo->shouldReceive('getStationsByShortCode')
             ->once()
-            ->with('HH', [StationIdentifierType::DE_DB_RIL100, StationIdentifierType::LOCAL_CODE])
+            ->with('HH', [StationIdentifierType::DE_DB_RIL100, StationIdentifierType::IATA, StationIdentifierType::ICAO, StationIdentifierType::LOCAL_CODE])
             ->andReturn($stations);
         $this->dataProvider->shouldNotReceive('getStations');
 

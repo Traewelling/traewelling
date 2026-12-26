@@ -23,6 +23,8 @@ Check back here regularly to stay ahead of removals.
 
 New endpoint `GET /api/v1/events/{uuid}/route-map`.
 
+`StationIdentifierType` has two new values: `iata` and `icao` for airport codes.
+
 ---
 
 # 2026-12-20
