@@ -169,34 +169,39 @@ class AdminEventController extends Controller
         path: '/v1/admin/events/{uuid}',
         operationId: 'updateAdminEvent',
         summary: 'Update an existing event.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
-        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: '#/components/schemas/AdminEventRequest')),
         tags: ['Admin'],
-        parameters: [
-            new OA\Parameter(
-                name: 'uuid',
-                description: 'UUID of the event. The legacy ID is still accepted.',
-                in: 'path',
-                required: true,
-                schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
-                example: '00000000-0000-0000-0000-000000000000',
-            ),
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Event updated.',
-                content: new OA\MediaType\Json(
-                    required: ['data'],
-                    properties: [
-                        new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/EventAdminResource')),
-                    ]),
-            ),
-            new OA\Response(response: 403, description: 'Forbidden.'),
-            new OA\Response(response: 404, description: 'Not found.'),
-            new OA\Response(response: 422, description: 'Validation error.'),
-        ],
     )]
+    #[OA\Operation\Patch(
+        path: '/v1/admin/events/{uuid}',
+        operationId: 'patchAdminEvent',
+        summary: 'Update an existing event.',
+        tags: ['Admin'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: '#/components/schemas/AdminEventRequest'), fan: OA\Fan::All)]
+    #[OA\Parameter(
+        name: 'uuid',
+        description: 'UUID of the event. The legacy ID is still accepted.',
+        in: 'path',
+        required: true,
+        schema: new OA\Schema(oneOf: [new OA\Schema(type: 'string', format: 'uuid'), new OA\Schema(type: 'integer')]),
+        example: '00000000-0000-0000-0000-000000000000',
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'Event updated.',
+        content: new OA\MediaType\Json(
+            required: ['data'],
+            properties: [
+                new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/EventAdminResource')),
+            ]),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(response: 403, description: 'Forbidden.', fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: 'Not found.', fan: OA\Fan::All)]
+    #[OA\Response(response: 422, description: 'Validation error.', fan: OA\Fan::All)]
     public function update(string $id, Request $request): EventAdminResource
     {
         $event = $this->eventRepository->getByIdOrUuid($id)?->load('station') ?? abort(404);

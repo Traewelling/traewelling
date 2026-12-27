@@ -212,44 +212,51 @@ class TicketController extends Controller
         operationId: 'updateTicket',
         description: 'Updates a ticket of the currently authenticated user.',
         summary: 'Update a ticket',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
-        requestBody: new OA\RequestBody(
-            required: true,
-            content: new OA\MediaType\Json(
-                properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'My BahnCard 100')),
-                    new OA\Property(property: 'valid_from', schema: new OA\Schema(type: 'string', format: 'date', example: '2026-01-01', nullable: true)),
-                    new OA\Property(property: 'valid_until', schema: new OA\Schema(type: 'string', format: 'date', example: '2026-12-31', nullable: true)),
-                    new OA\Property(property: 'price', schema: new OA\Schema(type: 'number', format: 'float', example: 3199.00, nullable: true)),
-                    new OA\Property(property: 'currency', schema: new OA\Schema(type: 'string', example: 'EUR', nullable: true)),
-                ],
-            ),
-        ),
         tags: ['Tickets'],
-        parameters: [
-            new OA\Parameter(
-                name: 'id',
-                description: 'Ticket UUID',
-                in: 'path',
-                required: true,
-                schema: new OA\Schema(type: 'string', format: 'uuid'),
-            ),
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: self::OA_DESC_SUCCESS,
-                content: new OA\MediaType\Json(
-                    required: ['data'],
-                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/TicketResource'))],
-                ),
-            ),
-            new OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED),
-            new OA\Response(response: 403, description: self::OA_DESC_FORBIDDEN),
-            new OA\Response(response: 404, description: self::OA_DESC_NOT_FOUND),
-            new OA\Response(response: 422, description: self::OA_DESC_UNPROCESSABLE),
-        ],
     )]
+    #[OA\Operation\Patch(
+        path: '/v1/tickets/{id}',
+        operationId: 'patchTicket',
+        description: 'Updates a ticket of the currently authenticated user.',
+        summary: 'Update a ticket',
+        tags: ['Tickets'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\MediaType\Json(
+            properties: [
+                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'My BahnCard 100')),
+                new OA\Property(property: 'valid_from', schema: new OA\Schema(type: 'string', format: 'date', example: '2026-01-01', nullable: true)),
+                new OA\Property(property: 'valid_until', schema: new OA\Schema(type: 'string', format: 'date', example: '2026-12-31', nullable: true)),
+                new OA\Property(property: 'price', schema: new OA\Schema(type: 'number', format: 'float', example: 3199.00, nullable: true)),
+                new OA\Property(property: 'currency', schema: new OA\Schema(type: 'string', example: 'EUR', nullable: true)),
+            ],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'id',
+        description: 'Ticket UUID',
+        in: 'path',
+        required: true,
+        schema: new OA\Schema(type: 'string', format: 'uuid'),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(
+        response: 200,
+        description: self::OA_DESC_SUCCESS,
+        content: new OA\MediaType\Json(
+            required: ['data'],
+            properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/TicketResource'))],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(response: 401, description: self::OA_DESC_UNAUTHENTICATED, fan: OA\Fan::All)]
+    #[OA\Response(response: 403, description: self::OA_DESC_FORBIDDEN, fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: self::OA_DESC_NOT_FOUND, fan: OA\Fan::All)]
+    #[OA\Response(response: 422, description: self::OA_DESC_UNPROCESSABLE, fan: OA\Fan::All)]
     public function update(UpdateTicketRequest $request, string $id): TicketResource|JsonResponse
     {
         $ticket = Ticket::find($id);

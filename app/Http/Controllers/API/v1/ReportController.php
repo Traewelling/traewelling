@@ -166,28 +166,32 @@ class ReportController extends Controller
         path: '/v1/reports/{id}',
         operationId: 'updateReport',
         summary: 'Update a report status. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
-        requestBody: new OA\RequestBody(
-            required: true,
-            content: new OA\MediaType\Json(
-                required: ['status'],
-                properties: [
-                    new OA\Property(property: 'status', schema: new OA\Schema(type: 'string', enum: ['open', 'waiting', 'closed'])),
-                    new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true)),
-                    new OA\Property(property: 'applyToSameSubject', schema: new OA\Schema(description: 'Also update the other open and waiting reports on the same subject', type: 'boolean', nullable: true)),
-                ],
-            ),
-        ),
         tags: ['Report'],
-        parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
-        ],
-        responses: [
-            new OA\Response(response: 204, description: 'Report updated.'),
-            new OA\Response(response: 403, description: 'Forbidden.'),
-            new OA\Response(response: 404, description: 'Not found.'),
-        ],
     )]
+    #[OA\Operation\Patch(
+        path: '/v1/reports/{id}',
+        operationId: 'patchReport',
+        summary: 'Update a report status. Admin only.',
+        tags: ['Report'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\MediaType\Json(
+            required: ['status'],
+            properties: [
+                new OA\Property(property: 'status', schema: new OA\Schema(type: 'string', enum: ['open', 'waiting', 'closed'])),
+                new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true)),
+                new OA\Property(property: 'applyToSameSubject', schema: new OA\Schema(description: 'Also update the other open and waiting reports on the same subject', type: 'boolean', nullable: true)),
+            ],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'), fan: OA\Fan::All)]
+    #[OA\Response(response: 204, description: 'Report updated.', fan: OA\Fan::All)]
+    #[OA\Response(response: 403, description: 'Forbidden.', fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: 'Not found.', fan: OA\Fan::All)]
     public function update(Request $request, string $reportId): Response
     {
         $report = Report::findOrFail($reportId);

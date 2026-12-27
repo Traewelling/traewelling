@@ -36,32 +36,40 @@ class StationController extends Controller
         operationId: 'createStation',
         description: 'Admin only. Create a station from a name and coordinates.',
         summary: 'Create a station',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
-        requestBody: new OA\RequestBody(
-            required: true,
-            content: new OA\MediaType\Json(
-                required: ['name', 'latitude', 'longitude'],
-                properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', maxLength: 255)),
-                    new OA\Property(property: 'latitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -90, maximum: 90)),
-                    new OA\Property(property: 'longitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -180, maximum: 180)),
-                ],
-            ),
-        ),
-        responses: [
-            new OA\Response(
-                response: 201,
-                description: 'Created station',
-                content: new OA\MediaType\Json(
-                    required: ['data'],
-                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StationResource'))],
-                ),
-            ),
-            new OA\Response(response: 403, description: 'Forbidden'),
-            new OA\Response(response: 422, description: 'Validation error'),
-        ],
     )]
+    #[OA\Operation\Post(
+        path: '/v1/station',
+        operationId: 'createStationLegacy',
+        description: 'Admin only. Create a station from a name and coordinates.',
+        summary: 'Create a station',
+        tags: ['Stations'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', scopes: ['*'], fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\MediaType\Json(
+            required: ['name', 'latitude', 'longitude'],
+            properties: [
+                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', maxLength: 255)),
+                new OA\Property(property: 'latitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -90, maximum: 90)),
+                new OA\Property(property: 'longitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -180, maximum: 180)),
+            ],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(
+        response: 201,
+        description: 'Created station',
+        content: new OA\MediaType\Json(
+            required: ['data'],
+            properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StationResource'))],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(response: 403, description: 'Forbidden', fan: OA\Fan::All)]
+    #[OA\Response(response: 422, description: 'Validation error', fan: OA\Fan::All)]
     public function store(Request $request): StationResource
     {
         $this->authorize('create', Station::class);
@@ -184,27 +192,32 @@ class StationController extends Controller
         operationId: 'deleteStation',
         description: 'Admin only. Deletes a station. Only possible when no other records reference the station, see the usages endpoint.',
         summary: 'Delete a station',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
-        parameters: [
-            new OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
-        ],
-        responses: [
-            new OA\Response(response: 204, description: 'Station deleted'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-            new OA\Response(response: 404, description: 'Station not found'),
-            new OA\Response(
-                response: 409,
-                description: 'Station is still referenced by other records',
-                content: new OA\MediaType\Json(
-                    required: ['message', 'data'],
-                    properties: [
-                        new OA\Property(property: 'message', schema: new OA\Schema(type: 'string', example: 'Station is still in use and cannot be deleted')),
-                        new OA\Property(property: 'data', schema: new OA\Schema(ref: StationUsageDto::class)),
-                    ],
-                ),
-            ),
-        ],
+    )]
+    #[OA\Operation\Delete(
+        path: '/v1/station/{id}',
+        operationId: 'deleteStationLegacy',
+        description: 'Admin only. Deletes a station. Only possible when no other records reference the station, see the usages endpoint.',
+        summary: 'Delete a station',
+        tags: ['Stations'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', scopes: ['*'], fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), fan: OA\Fan::All)]
+    #[OA\Response(response: 204, description: 'Station deleted', fan: OA\Fan::All)]
+    #[OA\Response(response: 403, description: 'Forbidden', fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: 'Station not found', fan: OA\Fan::All)]
+    #[OA\Response(
+        response: 409,
+        description: 'Station is still referenced by other records',
+        content: new OA\MediaType\Json(
+            required: ['message', 'data'],
+            properties: [
+                new OA\Property(property: 'message', schema: new OA\Schema(type: 'string', example: 'Station is still in use and cannot be deleted')),
+                new OA\Property(property: 'data', schema: new OA\Schema(ref: StationUsageDto::class)),
+            ],
+        ),
+        fan: OA\Fan::All,
     )]
     public function destroy(int $id): Response|JsonResponse
     {
@@ -298,35 +311,55 @@ class StationController extends Controller
         operationId: 'updateStation',
         description: 'Admin only. Update a station\'s name, coordinates, or time offset.',
         summary: 'Update a station',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
-        parameters: [
-            new OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
-        ],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType\Json(
-                properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', maxLength: 255, nullable: true)),
-                    new OA\Property(property: 'latitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -90, maximum: 90, nullable: true)),
-                    new OA\Property(property: 'longitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -180, maximum: 180, nullable: true)),
-                    new OA\Property(property: 'time_offset', schema: new OA\Schema(type: 'integer', nullable: true)),
-                ],
-            ),
-        ),
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Updated station',
-                content: new OA\MediaType\Json(
-                    required: ['data'],
-                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StationResource'))],
-                ),
-            ),
-            new OA\Response(response: 403, description: 'Forbidden'),
-            new OA\Response(response: 404, description: 'Station not found'),
-            new OA\Response(response: 422, description: 'Validation error'),
-        ],
     )]
+    #[OA\Operation\Put(
+        path: '/v1/stations/{id}',
+        operationId: 'putStation',
+        description: 'Admin only. Update a station\'s name, coordinates, or time offset.',
+        summary: 'Update a station',
+        tags: ['Stations'],
+    )]
+    #[OA\Operation\Patch(
+        path: '/v1/station/{id}',
+        operationId: 'updateStationLegacy',
+        description: 'Admin only. Update a station\'s name, coordinates, or time offset.',
+        summary: 'Update a station',
+        tags: ['Stations'],
+    )]
+    #[OA\Operation\Put(
+        path: '/v1/station/{id}',
+        operationId: 'putStationLegacy',
+        description: 'Admin only. Update a station\'s name, coordinates, or time offset.',
+        summary: 'Update a station',
+        tags: ['Stations'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', scopes: ['*'], fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\RequestBody(
+        content: new OA\MediaType\Json(
+            properties: [
+                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', maxLength: 255, nullable: true)),
+                new OA\Property(property: 'latitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -90, maximum: 90, nullable: true)),
+                new OA\Property(property: 'longitude', schema: new OA\Schema(type: 'number', format: 'float', minimum: -180, maximum: 180, nullable: true)),
+                new OA\Property(property: 'time_offset', schema: new OA\Schema(type: 'integer', nullable: true)),
+            ],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), fan: OA\Fan::All)]
+    #[OA\Response(
+        response: 200,
+        description: 'Updated station',
+        content: new OA\MediaType\Json(
+            required: ['data'],
+            properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/StationResource'))],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(response: 403, description: 'Forbidden', fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: 'Station not found', fan: OA\Fan::All)]
+    #[OA\Response(response: 422, description: 'Validation error', fan: OA\Fan::All)]
     public function update(Request $request, int $id): StationResource
     {
         $station = Station::findOrFail($id);
@@ -353,93 +386,108 @@ class StationController extends Controller
         operationId: 'indexStation',
         description: 'UNSTABLE: Returns stations by fuzzy text, exact identifier, or within a bounding box (BBOX). **CAUTION:** Slashes in {query} must be replaced (e.g. with %20).',
         summary: 'Search for stations',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
-        parameters: [
-            new OA\Parameter(
-                name: 'query',
-                description: 'Fuzzy station search',
-                in: 'query',
-                schema: new OA\Schema(type: 'string', maxLength: 255),
-                example: 'Karlsruhe Hbf',
-            ),
-            new OA\Parameter(
-                name: 'identifier_provider',
-                description: 'Identifier provider for exact lookup',
-                in: 'query',
-                schema: new OA\Schema(type: 'string', enum: ['ibnr', 'transitous']),
-                example: 'ibnr',
-            ),
-            new OA\Parameter(
-                name: 'identifier',
-                description: 'Station identifier for exact lookup',
-                in: 'query',
-                schema: new OA\Schema(type: 'string', maxLength: 255),
-                example: '8000191',
-            ),
-            new OA\Parameter(
-                name: 'min_lat',
-                description: 'Minimum latitude of BBOX (WGS84, -90..90)',
-                in: 'query',
-                schema: new OA\Schema(type: 'number', format: 'float'),
-                example: 48.90,
-            ),
-            new OA\Parameter(
-                name: 'max_lat',
-                description: 'Maximum latitude of BBOX (WGS84, -90..90)',
-                in: 'query',
-                schema: new OA\Schema(type: 'number', format: 'float'),
-                example: 49.10,
-            ),
-            new OA\Parameter(
-                name: 'min_lon',
-                description: 'Minimum longitude of BBOX (WGS84, -180..180)',
-                in: 'query',
-                schema: new OA\Schema(type: 'number', format: 'float'),
-                example: 8.20,
-            ),
-            new OA\Parameter(
-                name: 'max_lon',
-                description: 'Maximum longitude of BBOX (WGS84, -180..180)',
-                in: 'query',
-                schema: new OA\Schema(type: 'number', format: 'float'),
-                example: 8.60,
-            ),
-            new OA\Parameter(
-                name: 'limit',
-                description: 'Maximum number of results for the bounding-box query (capped at 1000).',
-                in: 'query',
-                schema: new OA\Schema(type: 'integer', maximum: 1000, minimum: 1),
-                example: 50,
-            ),
-            new OA\Parameter(
-                name: 'withIdentifiers',
-                description: 'Include station identifiers in the response.',
-                in: 'query',
-                schema: new OA\Schema(type: 'boolean'),
-            ),
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'successful operation',
-                content: new OA\MediaType\Json(
-                    required: ['data'],
-                    properties: [
-                        new OA\Property(
-                            property: 'data',
-                            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StationResource')),
-                        ),
-                    ],
+    )]
+    #[OA\Operation\Get(
+        path: '/v1/station',
+        operationId: 'indexStationLegacy',
+        description: 'UNSTABLE: Returns stations by fuzzy text, exact identifier, or within a bounding box (BBOX). **CAUTION:** Slashes in {query} must be replaced (e.g. with %20).',
+        summary: 'Search for stations',
+        tags: ['Checkin'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses'], fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\Parameter(
+        name: 'query',
+        description: 'Fuzzy station search',
+        in: 'query',
+        schema: new OA\Schema(type: 'string', maxLength: 255),
+        example: 'Karlsruhe Hbf',
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'identifier_provider',
+        description: 'Identifier provider for exact lookup',
+        in: 'query',
+        schema: new OA\Schema(type: 'string', enum: ['ibnr', 'transitous']),
+        example: 'ibnr',
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'identifier',
+        description: 'Station identifier for exact lookup',
+        in: 'query',
+        schema: new OA\Schema(type: 'string', maxLength: 255),
+        example: '8000191',
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'min_lat',
+        description: 'Minimum latitude of BBOX (WGS84, -90..90)',
+        in: 'query',
+        schema: new OA\Schema(type: 'number', format: 'float'),
+        example: 48.90,
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'max_lat',
+        description: 'Maximum latitude of BBOX (WGS84, -90..90)',
+        in: 'query',
+        schema: new OA\Schema(type: 'number', format: 'float'),
+        example: 49.10,
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'min_lon',
+        description: 'Minimum longitude of BBOX (WGS84, -180..180)',
+        in: 'query',
+        schema: new OA\Schema(type: 'number', format: 'float'),
+        example: 8.20,
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'max_lon',
+        description: 'Maximum longitude of BBOX (WGS84, -180..180)',
+        in: 'query',
+        schema: new OA\Schema(type: 'number', format: 'float'),
+        example: 8.60,
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'limit',
+        description: 'Maximum number of results for the bounding-box query (capped at 1000).',
+        in: 'query',
+        schema: new OA\Schema(type: 'integer', maximum: 1000, minimum: 1),
+        example: 50,
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'withIdentifiers',
+        description: 'Include station identifiers in the response.',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean'),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'successful operation',
+        content: new OA\MediaType\Json(
+            required: ['data'],
+            properties: [
+                new OA\Property(
+                    property: 'data',
+                    schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: '#/components/schemas/StationResource')),
                 ),
-            ),
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 404, description: 'Station not found'),
-            new OA\Response(
-                response: 503,
-                description: 'There has been an error with our data provider',
-            ),
-        ],
+            ],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(response: 401, description: 'Unauthorized', fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: 'Station not found', fan: OA\Fan::All)]
+    #[OA\Response(
+        response: 503,
+        description: 'There has been an error with our data provider',
+        fan: OA\Fan::All,
     )]
     public function index(Request $request): AnonymousResourceCollection|JsonResponse
     {
@@ -552,44 +600,52 @@ class StationController extends Controller
         operationId: 'showStation',
         description: 'This request returns a single station object',
         summary: 'Show station',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Checkin'],
-        parameters: [
-            new OA\Parameter(
-                name: 'id',
-                description: 'UUID of the station. The legacy Träwelling-ID is still accepted.',
-                in: 'path',
-                required: true,
-                example: '00000000-0000-0000-0000-000000000000',
-            ),
-            new OA\Parameter(
-                name: 'withIdentifiers',
-                description: 'Include station identifiers in the response.',
-                in: 'query',
-                schema: new OA\Schema(type: 'boolean'),
-            ),
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'successful operation',
-                content: new OA\MediaType\Json(
-                    required: ['data'],
-                    properties: [
-                        new OA\Property(
-                            property: 'data',
-                            schema: new OA\Schema(ref: '#/components/schemas/StationResource', type: 'object'),
-                        ),
-                    ],
+    )]
+    #[OA\Operation\Get(
+        path: '/v1/station/{id}',
+        operationId: 'showStationLegacy',
+        description: 'This request returns a single station object',
+        summary: 'Show station',
+        tags: ['Checkin'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', scopes: ['create-statuses'], fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\Parameter(
+        name: 'id',
+        description: 'UUID of the station. The legacy Träwelling-ID is still accepted.',
+        in: 'path',
+        required: true,
+        example: '00000000-0000-0000-0000-000000000000',
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(
+        name: 'withIdentifiers',
+        description: 'Include station identifiers in the response.',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean'),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'successful operation',
+        content: new OA\MediaType\Json(
+            required: ['data'],
+            properties: [
+                new OA\Property(
+                    property: 'data',
+                    schema: new OA\Schema(ref: '#/components/schemas/StationResource', type: 'object'),
                 ),
-            ),
-            new OA\Response(response: 401, description: 'Unauthorized'),
-            new OA\Response(response: 404, description: self::OA_DESC_NOT_FOUND),
-            new OA\Response(
-                response: 503,
-                description: 'There has been an error with our data provider',
-            ),
-        ],
+            ],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(response: 401, description: 'Unauthorized', fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: self::OA_DESC_NOT_FOUND, fan: OA\Fan::All)]
+    #[OA\Response(
+        response: 503,
+        description: 'There has been an error with our data provider',
+        fan: OA\Fan::All,
     )]
     public function show(Request $request, string $id): JsonResponse
     {

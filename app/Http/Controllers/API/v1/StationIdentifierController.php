@@ -74,30 +74,35 @@ class StationIdentifierController extends Controller
         operationId: 'updateStationIdentifier',
         description: 'Admin only. Update the type and value of an existing station identifier. `origin` is required for `local_code` and must be omitted for every other type, which keep their imported origin.',
         summary: 'Update a station identifier',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
-        requestBody: new OA\RequestBody(
-            required: true,
-            content: new OA\MediaType\Json(
-                required: ['type', 'identifier'],
-                properties: [
-                    new OA\Property(property: 'type', schema: new OA\Schema(ref: '#/components/schemas/StationIdentifierType')),
-                    new OA\Property(property: 'identifier', schema: new OA\Schema(type: 'string', example: 'de:08212:1', maxLength: 255)),
-                    new OA\Property(property: 'origin', schema: new OA\Schema(description: 'Issuer of a `local_code`, lowercase letters, digits and underscores', type: 'string', maxLength: 64, example: 'de_uestra', nullable: true)),
-                ],
-            ),
-        ),
         tags: ['Stations'],
-        parameters: [
-            new OA\Parameter(name: 'stationId', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
-            new OA\Parameter(name: 'identifierId', description: 'Identifier UUID', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
-        ],
-        responses: [
-            new OA\Response(response: 204, description: 'Updated'),
-            new OA\Response(response: 403, description: 'Forbidden'),
-            new OA\Response(response: 404, description: 'Station or identifier not found'),
-            new OA\Response(response: 422, description: 'Validation error'),
-        ],
     )]
+    #[OA\Operation\Put(
+        path: '/v1/stations/{stationId}/identifiers/{identifierId}',
+        operationId: 'putStationIdentifier',
+        description: 'Admin only. Update the type and value of an existing station identifier. `origin` is required for `local_code` and must be omitted for every other type, which keep their imported origin.',
+        summary: 'Update a station identifier',
+        tags: ['Stations'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', scopes: ['*'], fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\MediaType\Json(
+            required: ['type', 'identifier'],
+            properties: [
+                new OA\Property(property: 'type', schema: new OA\Schema(ref: '#/components/schemas/StationIdentifierType')),
+                new OA\Property(property: 'identifier', schema: new OA\Schema(type: 'string', example: 'de:08212:1', maxLength: 255)),
+                new OA\Property(property: 'origin', schema: new OA\Schema(description: 'Issuer of a `local_code`, lowercase letters, digits and underscores', type: 'string', maxLength: 64, example: 'de_uestra', nullable: true)),
+            ],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(name: 'stationId', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), fan: OA\Fan::All)]
+    #[OA\Parameter(name: 'identifierId', description: 'Identifier UUID', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'), fan: OA\Fan::All)]
+    #[OA\Response(response: 204, description: 'Updated', fan: OA\Fan::All)]
+    #[OA\Response(response: 403, description: 'Forbidden', fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: 'Station or identifier not found', fan: OA\Fan::All)]
+    #[OA\Response(response: 422, description: 'Validation error', fan: OA\Fan::All)]
     public function update(StationIdentifierRequest $request, int $stationId, string $identifierId): Response|JsonResponse
     {
         $station = Station::findOrFail($stationId);
