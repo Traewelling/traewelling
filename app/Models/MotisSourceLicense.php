@@ -149,6 +149,10 @@ class MotisSourceLicense extends Model
             'name' => 'Italian Open Data Licence',
             'url' => 'https://www.dati.gov.it/iodl/2.0',
         ],
+        'DL-DE-BY-2.0' => [
+            'name' => 'Datenlizenz Deutschland Namensnennung 2.0',
+            'url' => 'https://www.govdata.de/dl-de/by-2-0',
+        ],
     ];
 
     public function trips(): HasMany
