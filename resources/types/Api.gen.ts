@@ -3662,6 +3662,36 @@ export class Api<
      * No description
      *
      * @tags Admin
+     * @name PatchAdminEvent
+     * @summary Update an existing event.
+     * @request PATCH:/v1/admin/events/{uuid}
+     * @secure
+     */
+    patchAdminEvent: (
+      uuid: string | number,
+      data: AdminEventRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          /** Full event data for admin management */
+          data: EventAdminResource;
+        },
+        void
+      >({
+        path: `/v1/admin/events/${uuid}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Admin
      * @name DeleteAdminEvent
      * @summary Delete an event.
      * @request DELETE:/v1/admin/events/{uuid}
@@ -4241,6 +4271,48 @@ export class Api<
       >({
         path: `/v1/alerts/${id}`,
         method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notifications
+     * @name PatchAlert
+     * @summary Update an alert. Admin only.
+     * @request PATCH:/v1/alerts/{id}
+     * @secure
+     */
+    patchAlert: (
+      id: string,
+      data: {
+        type: "info" | "warning" | "danger" | "success";
+        /** @format date */
+        active_from: string;
+        /** @format date */
+        active_until?: string | null;
+        title_de: string;
+        content_de: string;
+        title_en: string;
+        content_en: string;
+        url_de?: string | null;
+        url_en?: string | null;
+        url?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: AlertResource;
+        },
+        void
+      >({
+        path: `/v1/alerts/${id}`,
+        method: "PATCH",
         body: data,
         secure: true,
         type: ContentType.Json,
@@ -5383,6 +5455,272 @@ export class Api<
       }),
 
     /**
+     * @description Admin only. Create a station from a name and coordinates.
+     *
+     * @tags Stations
+     * @name CreateStationLegacy
+     * @summary Create a station
+     * @request POST:/v1/station
+     * @secure
+     */
+    createStationLegacy: (
+      data: {
+        /** @maxLength 255 */
+        name: string;
+        /**
+         * @format float
+         * @min -90
+         * @max 90
+         */
+        latitude: number;
+        /**
+         * @format float
+         * @min -180
+         * @max 180
+         */
+        longitude: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StationResource;
+        },
+        void
+      >({
+        path: `/v1/station`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description UNSTABLE: Returns stations by fuzzy text, exact identifier, or within a bounding box (BBOX). **CAUTION:** Slashes in {query} must be replaced (e.g. with %20).
+     *
+     * @tags Checkin
+     * @name IndexStationLegacy
+     * @summary Search for stations
+     * @request GET:/v1/station
+     * @secure
+     */
+    indexStationLegacy: (
+      query?: {
+        /**
+         * Fuzzy station search
+         * @maxLength 255
+         * @example "Karlsruhe Hbf"
+         */
+        query?: string;
+        /**
+         * Identifier provider for exact lookup
+         * @example "ibnr"
+         */
+        identifier_provider?: "ibnr" | "transitous";
+        /**
+         * Station identifier for exact lookup
+         * @maxLength 255
+         * @example "8000191"
+         */
+        identifier?: string;
+        /**
+         * Minimum latitude of BBOX (WGS84, -90..90)
+         * @format float
+         * @example 48.9
+         */
+        min_lat?: number;
+        /**
+         * Maximum latitude of BBOX (WGS84, -90..90)
+         * @format float
+         * @example 49.1
+         */
+        max_lat?: number;
+        /**
+         * Minimum longitude of BBOX (WGS84, -180..180)
+         * @format float
+         * @example 8.2
+         */
+        min_lon?: number;
+        /**
+         * Maximum longitude of BBOX (WGS84, -180..180)
+         * @format float
+         * @example 8.6
+         */
+        max_lon?: number;
+        /**
+         * Maximum number of results for the bounding-box query (capped at 1000).
+         * @min 1
+         * @max 1000
+         * @example 50
+         */
+        limit?: number;
+        /** Include station identifiers in the response. */
+        withIdentifiers?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StationResource[];
+        },
+        void
+      >({
+        path: `/v1/station`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Admin only. Deletes a station. Only possible when no other records reference the station, see the usages endpoint.
+     *
+     * @tags Stations
+     * @name DeleteStationLegacy
+     * @summary Delete a station
+     * @request DELETE:/v1/station/{id}
+     * @secure
+     */
+    deleteStationLegacy: (id: number, params: RequestParams = {}) =>
+      this.request<
+        void,
+        void | {
+          /** @example "Station is still in use and cannot be deleted" */
+          message: string;
+          data: StationUsageDto;
+        }
+      >({
+        path: `/v1/station/${id}`,
+        method: "DELETE",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * @description Admin only. Update a station's name, coordinates, or time offset.
+     *
+     * @tags Stations
+     * @name UpdateStationLegacy
+     * @summary Update a station
+     * @request PATCH:/v1/station/{id}
+     * @secure
+     */
+    updateStationLegacy: (
+      id: number,
+      data: {
+        /** @maxLength 255 */
+        name?: string | null;
+        /**
+         * @format float
+         * @min -90
+         * @max 90
+         */
+        latitude?: number | null;
+        /**
+         * @format float
+         * @min -180
+         * @max 180
+         */
+        longitude?: number | null;
+        time_offset?: number | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StationResource;
+        },
+        void
+      >({
+        path: `/v1/station/${id}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Admin only. Update a station's name, coordinates, or time offset.
+     *
+     * @tags Stations
+     * @name PutStationLegacy
+     * @summary Update a station
+     * @request PUT:/v1/station/{id}
+     * @secure
+     */
+    putStationLegacy: (
+      id: number,
+      data: {
+        /** @maxLength 255 */
+        name?: string | null;
+        /**
+         * @format float
+         * @min -90
+         * @max 90
+         */
+        latitude?: number | null;
+        /**
+         * @format float
+         * @min -180
+         * @max 180
+         */
+        longitude?: number | null;
+        time_offset?: number | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StationResource;
+        },
+        void
+      >({
+        path: `/v1/station/${id}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description This request returns a single station object
+     *
+     * @tags Checkin
+     * @name ShowStationLegacy
+     * @summary Show station
+     * @request GET:/v1/station/{id}
+     * @secure
+     */
+    showStationLegacy: (
+      id: any,
+      query?: {
+        /** Include station identifiers in the response. */
+        withIdentifiers?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StationResource;
+        },
+        void
+      >({
+        path: `/v1/station/${id}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description Admin only. Move everything that references the old station to the new one, then delete the old station.
      *
      * @tags Stations
@@ -6326,6 +6664,34 @@ export class Api<
       this.request<void, void>({
         path: `/v1/reports/${id}`,
         method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Report
+     * @name PatchReport
+     * @summary Update a report status. Admin only.
+     * @request PATCH:/v1/reports/{id}
+     * @secure
+     */
+    patchReport: (
+      id: string,
+      data: {
+        status: "open" | "waiting" | "closed";
+        description?: string | null;
+        /** Also update the other open and waiting reports on the same subject */
+        applyToSameSubject?: boolean | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, void>({
+        path: `/v1/reports/${id}`,
+        method: "PATCH",
         body: data,
         secure: true,
         type: ContentType.Json,
@@ -7288,6 +7654,51 @@ export class Api<
       }),
 
     /**
+     * @description Admin only. Update a station's name, coordinates, or time offset.
+     *
+     * @tags Stations
+     * @name PutStation
+     * @summary Update a station
+     * @request PUT:/v1/stations/{id}
+     * @secure
+     */
+    putStation: (
+      id: number,
+      data: {
+        /** @maxLength 255 */
+        name?: string | null;
+        /**
+         * @format float
+         * @min -90
+         * @max 90
+         */
+        latitude?: number | null;
+        /**
+         * @format float
+         * @min -180
+         * @max 180
+         */
+        longitude?: number | null;
+        time_offset?: number | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          data: StationResource;
+        },
+        void
+      >({
+        path: `/v1/stations/${id}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description This request returns a single station object
      *
      * @tags Checkin
@@ -7407,6 +7818,54 @@ export class Api<
       this.request<void, void>({
         path: `/v1/stations/${stationId}/identifiers/${identifierId}`,
         method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * @description Admin only. Update the type and value of an existing station identifier. `origin` is required for `local_code` and must be omitted for every other type, which keep their imported origin.
+     *
+     * @tags Stations
+     * @name PutStationIdentifier
+     * @summary Update a station identifier
+     * @request PUT:/v1/stations/{stationId}/identifiers/{identifierId}
+     * @secure
+     */
+    putStationIdentifier: (
+      stationId: number,
+      identifierId: string,
+      data: {
+        /**
+         * The type of the station identifier to look up. Not all types are available for every station. Subject to unannounced change.
+         *     * motis – all transitous.org/motis supplied identifiers
+         *     * wikidata_id – ID of wikidata.org
+         *     * de_db_ril100 – Germany: Deutsche Bahn Richtlinie 100 identifier (e.g. RK for Karlsruhe Hbf)
+         *     * de_db_ibnr – Germany: internal train station ID of Deutsche Bahn (e.g. 8000191 for Karlsruhe Hbf)
+         *     * iata – IATA airport code (e.g. HAJ for Hannover Airport)
+         *     * icao – ICAO airport code (e.g. EDDV for Hannover Airport)
+         *     * local_code – short code a local transport authority or operator uses for the station. `origin` names who issued it (e.g. de_uestra)
+         *
+         */
+        type: StationIdentifierType;
+        /**
+         * @maxLength 255
+         * @example "de:08212:1"
+         */
+        identifier: string;
+        /**
+         * Issuer of a `local_code`, lowercase letters, digits and underscores
+         * @maxLength 64
+         * @example "de_uestra"
+         */
+        origin?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, void>({
+        path: `/v1/stations/${stationId}/identifiers/${identifierId}`,
+        method: "PUT",
         body: data,
         secure: true,
         type: ContentType.Json,
@@ -8558,6 +9017,56 @@ export class Api<
       >({
         path: `/v1/tickets/${id}`,
         method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Updates a ticket of the currently authenticated user.
+     *
+     * @tags Tickets
+     * @name PatchTicket
+     * @summary Update a ticket
+     * @request PATCH:/v1/tickets/{id}
+     * @secure
+     */
+    patchTicket: (
+      id: string,
+      data: {
+        /** @example "My BahnCard 100" */
+        name?: string;
+        /**
+         * @format date
+         * @example "2026-01-01"
+         */
+        valid_from?: string | null;
+        /**
+         * @format date
+         * @example "2026-12-31"
+         */
+        valid_until?: string | null;
+        /**
+         * @format float
+         * @example 3199
+         */
+        price?: number | null;
+        /** @example "EUR" */
+        currency?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          /** A transit ticket / Fahrkarte */
+          data: TicketResource;
+        },
+        void
+      >({
+        path: `/v1/tickets/${id}`,
+        method: "PATCH",
         body: data,
         secure: true,
         type: ContentType.Json,

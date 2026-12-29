@@ -192,43 +192,48 @@ class AlertController extends Controller
         path: '/v1/alerts/{id}',
         operationId: 'updateAlert',
         summary: 'Update an alert. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
-        requestBody: new OA\RequestBody(
-            required: true,
-            content: new OA\MediaType\Json(
-                required: ['type', 'active_from', 'title_de', 'content_de', 'title_en', 'content_en'],
-                properties: [
-                    new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', enum: ['info', 'warning', 'danger', 'success'])),
-                    new OA\Property(property: 'active_from', schema: new OA\Schema(type: 'string', format: 'date')),
-                    new OA\Property(property: 'active_until', schema: new OA\Schema(type: 'string', format: 'date', nullable: true)),
-                    new OA\Property(property: 'title_de', schema: new OA\Schema(type: 'string')),
-                    new OA\Property(property: 'content_de', schema: new OA\Schema(type: 'string')),
-                    new OA\Property(property: 'title_en', schema: new OA\Schema(type: 'string')),
-                    new OA\Property(property: 'content_en', schema: new OA\Schema(type: 'string')),
-                    new OA\Property(property: 'url_de', schema: new OA\Schema(type: 'string', nullable: true)),
-                    new OA\Property(property: 'url_en', schema: new OA\Schema(type: 'string', nullable: true)),
-                    new OA\Property(property: 'url', schema: new OA\Schema(type: 'string', nullable: true)),
-                ],
-            ),
-        ),
         tags: ['Notifications'],
-        parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Alert updated.',
-                content: new OA\MediaType\Json(
-                    required: ['data'],
-                    properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/AlertResource'))]
-                )
-            ),
-            new OA\Response(response: 403, description: 'Forbidden.'),
-            new OA\Response(response: 404, description: 'Not found.'),
-            new OA\Response(response: 422, description: 'Validation error.'),
-        ],
     )]
+    #[OA\Operation\Patch(
+        path: '/v1/alerts/{id}',
+        operationId: 'patchAlert',
+        summary: 'Update an alert. Admin only.',
+        tags: ['Notifications'],
+    )]
+    #[OA\Security\Requirement(scheme: 'passport', fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\MediaType\Json(
+            required: ['type', 'active_from', 'title_de', 'content_de', 'title_en', 'content_en'],
+            properties: [
+                new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', enum: ['info', 'warning', 'danger', 'success'])),
+                new OA\Property(property: 'active_from', schema: new OA\Schema(type: 'string', format: 'date')),
+                new OA\Property(property: 'active_until', schema: new OA\Schema(type: 'string', format: 'date', nullable: true)),
+                new OA\Property(property: 'title_de', schema: new OA\Schema(type: 'string')),
+                new OA\Property(property: 'content_de', schema: new OA\Schema(type: 'string')),
+                new OA\Property(property: 'title_en', schema: new OA\Schema(type: 'string')),
+                new OA\Property(property: 'content_en', schema: new OA\Schema(type: 'string')),
+                new OA\Property(property: 'url_de', schema: new OA\Schema(type: 'string', nullable: true)),
+                new OA\Property(property: 'url_en', schema: new OA\Schema(type: 'string', nullable: true)),
+                new OA\Property(property: 'url', schema: new OA\Schema(type: 'string', nullable: true)),
+            ],
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'), fan: OA\Fan::All)]
+    #[OA\Response(
+        response: 200,
+        description: 'Alert updated.',
+        content: new OA\MediaType\Json(
+            required: ['data'],
+            properties: [new OA\Property(property: 'data', schema: new OA\Schema(ref: '#/components/schemas/AlertResource'))]
+        ),
+        fan: OA\Fan::All,
+    )]
+    #[OA\Response(response: 403, description: 'Forbidden.', fan: OA\Fan::All)]
+    #[OA\Response(response: 404, description: 'Not found.', fan: OA\Fan::All)]
+    #[OA\Response(response: 422, description: 'Validation error.', fan: OA\Fan::All)]
     public function update(StoreAlertRequest $request, string $id): AlertResource
     {
         $alert = Alert::findOrFail($id);
