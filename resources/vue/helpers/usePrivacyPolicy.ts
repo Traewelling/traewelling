@@ -1,22 +1,15 @@
 import { trans } from 'laravel-vue-i18n';
 import { Notyf } from 'notyf';
-import { computed, inject, onMounted, ref } from 'vue';
-import { Api } from '../../types/Api.gen';
+import { computed, inject, onMounted, ref, type Ref } from 'vue';
+import { Api, type PrivacyPolicy } from '../../types/Api.gen';
 
-export function usePrivacyPolicy(isLoggedIn: boolean) {
+export function usePrivacyPolicy(isLoggedIn: Ref<boolean>) {
     const api = new Api({ baseUrl: window.location.origin + '/api' });
     const locale = document.documentElement.lang ?? 'en';
     const notyf = inject('notyf') as Notyf;
 
     const loading = ref(true);
-    const policyId = ref<string | null>(null);
-    const policyChanged = ref(false);
-    const hasUserSigned = ref(false);
-    const policyMarkdown = ref('');
-    const upcomingPolicyMarkdown = ref('');
-    const upcomingPolicyId = ref<string | null>(null);
-    const upcomingValidFrom = ref<string | null>(null);
-    const hasUserSignedUpcoming = ref(false);
+    const policy = ref<PrivacyPolicy | null>(null);
     const loadingAccept = ref(false);
 
     function formatDate(isoString: string): string {
@@ -27,54 +20,47 @@ export function usePrivacyPolicy(isLoggedIn: boolean) {
         });
     }
 
+    function localizedText(texts?: { de?: string; en?: string } | null): string {
+        return (locale.startsWith('de') ? texts?.de : texts?.en) ?? '';
+    }
+
+    const upcomingPolicy = computed(() => policy.value?.upcoming ?? null);
+    const upcomingValidFrom = computed(() => upcomingPolicy.value?.validFrom ?? null);
+    const upcomingPolicyMarkdown = computed(() => localizedText(upcomingPolicy.value));
+
+    const hasUserSigned = computed(() => !!policy.value?.acceptedAt);
+    const policyChanged = computed(() => !hasUserSigned.value && !!policy.value?.hasOldAcceptance);
+
     const showUpcoming = computed(
-        () => isLoggedIn && hasUserSigned.value && upcomingPolicyId.value !== null && !hasUserSignedUpcoming.value,
+        () =>
+            isLoggedIn.value &&
+            hasUserSigned.value &&
+            upcomingPolicy.value !== null &&
+            !upcomingPolicy.value.acceptedAt,
     );
 
-    const showActions = computed(() => isLoggedIn && (!hasUserSigned.value || showUpcoming.value));
+    const showActions = computed(() => isLoggedIn.value && (!hasUserSigned.value || showUpcoming.value));
 
-    const activeAcceptId = computed(() => (showUpcoming.value ? upcomingPolicyId.value : policyId.value));
+    const displayedPolicy = computed(() => (showUpcoming.value ? upcomingPolicy.value : policy.value));
+    const policyMarkdown = computed(() => localizedText(displayedPolicy.value));
 
     onMounted(async () => {
         const policyResponse = await api.privacyPolicies.getCurrentPrivacyPolicy();
 
         if (policyResponse.ok) {
-            const policy = policyResponse.data.data;
-            const md = locale.startsWith('de') ? policy.de : policy.en;
-
-            if (!isLoggedIn) {
-                policyMarkdown.value = md;
-                if (policy.upcoming) {
-                    upcomingValidFrom.value = policy.upcoming.validFrom ?? null;
-                    upcomingPolicyMarkdown.value =
-                        (locale.startsWith('de') ? policy.upcoming.de : policy.upcoming.en) ?? '';
-                }
-            } else {
-                policyId.value = policy.id;
-                hasUserSigned.value = policy.acceptedAt !== null;
-                policyChanged.value = !hasUserSigned.value && policy.hasOldAcceptance;
-
-                if (policy.upcoming) {
-                    upcomingPolicyId.value = policy.upcoming.id ?? null;
-                    upcomingValidFrom.value = policy.upcoming.validFrom ?? null;
-                    hasUserSignedUpcoming.value = policy.upcoming.acceptedAt !== null;
-                }
-
-                const displayPolicy = showUpcoming.value && policy.upcoming ? policy.upcoming : policy;
-                policyMarkdown.value = (locale.startsWith('de') ? displayPolicy.de : displayPolicy.en) ?? '';
-            }
+            policy.value = policyResponse.data.data;
         }
 
         loading.value = false;
     });
 
     async function acceptPolicy(): Promise<void> {
-        if (!activeAcceptId.value) {
+        if (!displayedPolicy.value?.id) {
             return;
         }
         loadingAccept.value = true;
         try {
-            const response = await api.privacyPolicies.acceptPrivacyPolicy(activeAcceptId.value);
+            const response = await api.privacyPolicies.acceptPrivacyPolicy(displayedPolicy.value.id);
             if (response.ok) {
                 window.location.href = '/dashboard';
             } else {

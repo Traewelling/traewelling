@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ShieldCheck } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
+import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
 import { usePrivacyPolicy } from '../../../vue/helpers/usePrivacyPolicy';
 import { useUserStore } from '../../../vue/stores/user';
@@ -12,7 +13,7 @@ import PolicyActionButtons from './partials/PolicyActionButtons.vue';
 
 const user = useUserStore();
 
-const isLoggedIn = user.isAuthenticated;
+const { isAuthenticated: isLoggedIn } = storeToRefs(user);
 
 const {
     loading,
