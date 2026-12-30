@@ -27,6 +27,7 @@ use App\Services\GeoService;
 use App\Services\Transport\ExcludedSourceService;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -76,6 +77,11 @@ class Motis extends Controller implements DataProviderInterface
         $this->excludedSourceService = $excludedSourceService ?? new ExcludedSourceService();
     }
 
+    private function client(): PendingRequest
+    {
+        return Http::withUserAgent(VersionController::getUserAgent())->withHeader('Accept-Encoding', 'gzip');
+    }
+
     public function getStationByRilIdentifier(string $rilIdentifier): ?Station
     {
         return $this->stationRepository->getStationByrilIdentifier($rilIdentifier);
@@ -88,7 +94,7 @@ class Motis extends Controller implements DataProviderInterface
     {
         try {
             $url = sprintf(self::API_URL . '/v1/geocode?text=%s&limit=%d&type=STOP', urlencode($query), $results);
-            $response = Http::withUserAgent(VersionController::getUserAgent())->get($url);
+            $response = $this->client()->get($url);
 
             if (!$response->ok()) {
                 CacheKey::increment(HCK::LOCATIONS_NOT_OK);
@@ -114,7 +120,7 @@ class Motis extends Controller implements DataProviderInterface
         $center = new Coordinate($latitude, $longitude);
         $bbox = $this->geoService->getBoundingBox($center, config('trwl.motis.nearby_radius'));
 
-        $response = Http::withUserAgent(VersionController::getUserAgent())->get(self::API_URL . '/v6/map/stops', [
+        $response = $this->client()->get(self::API_URL . '/v6/map/stops', [
             'min' => (string) $bbox->lowerRight,
             'max' => (string) $bbox->upperLeft,
         ]);
@@ -304,7 +310,7 @@ class Motis extends Controller implements DataProviderInterface
             'stopId' => $identifier,
             'n' => 0,
         ];
-        $response = Http::withUserAgent(VersionController::getUserAgent())
+        $response = $this->client()
             ->get(self::API_URL . '/v6/stoptimes', $params);
 
         if (!$response->ok()) {
@@ -354,7 +360,7 @@ class Motis extends Controller implements DataProviderInterface
                 $params['mode'] = implode(',', $params['mode']);
             }
 
-            $response = Http::withUserAgent(VersionController::getUserAgent())
+            $response = $this->client()
                 ->get(self::API_URL . '/v6/stoptimes', $params);
 
             if (!$response->ok()) {
@@ -428,7 +434,7 @@ class Motis extends Controller implements DataProviderInterface
         $response = null;
 
         try {
-            $response = Http::withUserAgent(VersionController::getUserAgent())->get(self::API_URL . '/v6/trip', [
+            $response = $this->client()->get(self::API_URL . '/v6/trip', [
                 'tripId' => $tripId,
             ]);
 
