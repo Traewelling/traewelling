@@ -60,7 +60,6 @@ use Illuminate\Support\Facades\Route;
 Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static function () {
     Route::group(['prefix' => 'auth'], function () {
         Route::group(['middleware' => 'auth:api'], static function () {
-            Route::post('refresh', [v1Auth::class, 'refresh']);
             Route::post('logout', [v1Auth::class, 'logout']);
             Route::get('user', [v1Auth::class, 'user']);
         });

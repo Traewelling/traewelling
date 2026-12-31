@@ -2301,47 +2301,6 @@
                 ]
             }
         },
-        "/v1/auth/refresh": {
-            "post": {
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Refresh Bearer Token",
-                "description": "This request issues a new Bearer-Token with a new expiration date while also revoking the old token.",
-                "operationId": "refreshToken",
-                "responses": {
-                    "200": {
-                        "description": "successful operation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/BearerTokenResponse"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    }
-                },
-                "security": [
-                    {
-                        "passport": []
-                    },
-                    {
-                        "token": []
-                    }
-                ]
-            }
-        },
         "/v1/community/profile": {
             "get": {
                 "tags": [
@@ -14569,26 +14528,6 @@
                     "checkin_end"
                 ]
             },
-            "BearerTokenResponse": {
-                "type": "object",
-                "title": "BearerTokenResponse",
-                "properties": {
-                    "token": {
-                        "type": "string",
-                        "description": "Bearer Token. Use in Authentication-Header with prefix 'Bearer '. (space is needed)",
-                        "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."
-                    },
-                    "expires_at": {
-                        "type": "string",
-                        "description": "End of life for this token.",
-                        "example": "2023-10-19T15:15:06+02:00"
-                    }
-                },
-                "required": [
-                    "token",
-                    "expires_at"
-                ]
-            },
             "EventSuggestion": {
                 "type": "object",
                 "title": "EventSuggestion",
@@ -19815,7 +19754,7 @@
                     "authorizationCode": {
                         "authorizationUrl": "http://localhost:8000/oauth/authorize",
                         "tokenUrl": "http://localhost:8000/oauth/token",
-                        "refreshUrl": "http://localhost:8000/auth/refresh",
+                        "refreshUrl": "http://localhost:8000/oauth/token",
                         "scopes": {
                             "read-statuses": "see all statuses",
                             "read-notifications": "see your notifications",

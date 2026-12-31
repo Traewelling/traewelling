@@ -19,6 +19,16 @@ Check back here regularly to stay ahead of removals.
 
 ---
 
+# 2026-12-31
+
+Removed the endpoint `POST /api/v1/auth/refresh`.
+Tokens issued by this endpoint are revoked.
+
+- OAuth applications: use `POST /oauth/token` with `grant_type=refresh_token`.
+- Personal access tokens: use `POST /api/v1/security/tokens`.
+
+---
+
 # 2026-12-26
 
 New endpoint `GET /api/v1/events/{uuid}/route-map`.

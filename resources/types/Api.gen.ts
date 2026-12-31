@@ -622,20 +622,6 @@ export interface AdminEventRequest {
   event_end?: string | null;
 }
 
-/** BearerTokenResponse */
-export interface BearerTokenResponse {
-  /**
-   * Bearer Token. Use in Authentication-Header with prefix 'Bearer '. (space is needed)
-   * @example "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."
-   */
-  token: string;
-  /**
-   * End of life for this token.
-   * @example "2023-10-19T15:15:06+02:00"
-   */
-  expires_at: string;
-}
-
 /**
  * EventSuggestion
  * Fields for suggesting an event
@@ -4507,29 +4493,6 @@ export class Api<
       >({
         path: `/v1/auth/user`,
         method: "GET",
-        secure: true,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description This request issues a new Bearer-Token with a new expiration date while also revoking the old token.
-     *
-     * @tags Auth
-     * @name RefreshToken
-     * @summary Refresh Bearer Token
-     * @request POST:/v1/auth/refresh
-     * @secure
-     */
-    refreshToken: (params: RequestParams = {}) =>
-      this.request<
-        {
-          data: BearerTokenResponse;
-        },
-        void
-      >({
-        path: `/v1/auth/refresh`,
-        method: "POST",
         secure: true,
         format: "json",
         ...params,

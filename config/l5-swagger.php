@@ -196,7 +196,7 @@ return [
                         'authorizationCode' => [
                             'authorizationUrl' => env('L5_SWAGGER_CONST_HOST', 'http://localhost:8000') . '/oauth/authorize',
                             'tokenUrl' => env('L5_SWAGGER_CONST_HOST', 'http://localhost:8000') . '/oauth/token',
-                            'refreshUrl' => env('L5_SWAGGER_CONST_HOST', 'http://localhost:8000') . '/auth/refresh',
+                            'refreshUrl' => env('L5_SWAGGER_CONST_HOST', 'http://localhost:8000') . '/oauth/token',
                             'scopes' => AuthServiceProvider::$scopes,
                         ],
                     ],
