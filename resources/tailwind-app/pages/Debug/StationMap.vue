@@ -210,7 +210,7 @@ onBeforeUnmount(() => {
                     @close="selectedStation = null"
                 >
                     <div style="min-width: 220px">
-                        <div style="font-weight: 600; margin-bottom: 2px">
+                        <div class="dark:text-black" style="font-weight: 600; margin-bottom: 2px">
                             {{ selectedStation.name ?? '???' }}
                         </div>
                         <div style="font-size: 12px; color: #555">
@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
                     >
                         <mgl-popup>
                             <div style="min-width: 200px">
-                                <div style="font-weight: 600; margin-bottom: 2px">
+                                <div class="dark:text-black" style="font-weight: 600; margin-bottom: 2px">
                                     {{ selectedStation.name }} · {{ identifier.type }}
                                 </div>
                                 <div style="font-size: 12px; color: #555">
