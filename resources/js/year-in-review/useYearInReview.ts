@@ -51,7 +51,8 @@ export function useYearInReview() {
     const minutesSection = ref<HTMLElement | null>(null);
     const isPastHero = ref(false);
     const isLastSection = ref(false);
-    const locale = getActiveLanguage().replace('_', '-');
+    const language = getActiveLanguage();
+    const locale = language.startsWith('de') ? 'de' : language.replace('_', '-');
     const associationUrl = locale.startsWith('de') ? 'https://traewelling.org' : 'https://traewelling.org/en/';
     const animatedMinutes = ref(0);
 
