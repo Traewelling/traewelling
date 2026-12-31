@@ -25,6 +25,7 @@ class TrustedUserController extends Controller
         operationId: 'trustedUserIndex',
         description: 'Get all trusted users for the current user or a specific user (admin only).',
         summary: 'Get all trusted users for a user',
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-settings']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User'],
         parameters: [
             new OA\Parameter(
@@ -70,6 +71,7 @@ class TrustedUserController extends Controller
         path: '/v1/user/self/trusted-by',
         operationId: 'trustedByUserIndex',
         summary: 'Get all users who trust the current user',
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-settings']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User'],
         responses: [
             new OA\Response(
@@ -121,6 +123,7 @@ class TrustedUserController extends Controller
         operationId: 'trustedUserStore',
         description: 'Add a user to the trusted users for the current user or a specific user (admin only).',
         summary: 'Add a user to the trusted users for a user',
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings-privacy']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType\Json(
@@ -183,6 +186,7 @@ class TrustedUserController extends Controller
         operationId: 'trustedUserDestroy',
         description: 'Remove a user from the trusted users for the current user or a specific user (admin only).',
         summary: 'Remove a user from the trusted users for a user',
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-settings-privacy']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['User'],
         parameters: [
             new OA\Parameter(

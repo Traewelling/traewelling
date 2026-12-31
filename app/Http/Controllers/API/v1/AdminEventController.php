@@ -47,7 +47,7 @@ class AdminEventController extends Controller
         path: '/v1/admin/events',
         operationId: 'getAdminEvents',
         summary: 'List events for admin management.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'search', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -86,7 +86,7 @@ class AdminEventController extends Controller
         path: '/v1/admin/events/{uuid}',
         operationId: 'getAdminEvent',
         summary: 'Get a single event for editing.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(
@@ -124,7 +124,7 @@ class AdminEventController extends Controller
         path: '/v1/admin/events',
         operationId: 'createAdminEvent',
         summary: 'Create a new event.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: '#/components/schemas/AdminEventRequest')),
         tags: ['Admin'],
         responses: [
@@ -177,7 +177,6 @@ class AdminEventController extends Controller
         summary: 'Update an existing event.',
         tags: ['Admin'],
     )]
-    #[OA\Security\Requirement(scheme: 'passport', fan: OA\Fan::All)]
     #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
     #[OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: '#/components/schemas/AdminEventRequest'), fan: OA\Fan::All)]
     #[OA\Parameter(
@@ -231,7 +230,7 @@ class AdminEventController extends Controller
         path: '/v1/admin/events/{uuid}',
         operationId: 'deleteAdminEvent',
         summary: 'Delete an event.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(

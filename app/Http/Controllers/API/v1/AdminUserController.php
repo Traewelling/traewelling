@@ -30,7 +30,7 @@ class AdminUserController extends Controller
         operationId: 'getAdminUsers',
         description: 'Admin only. Returns a cursor-paginated list of all users, optionally filtered by a search query.',
         summary: 'List users',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -89,7 +89,7 @@ class AdminUserController extends Controller
         operationId: 'getAdminUser',
         description: 'Admin only. Returns full details for a single user including stats, roles, mail changes, and recent statuses.',
         summary: 'Get user details',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -144,7 +144,7 @@ class AdminUserController extends Controller
         operationId: 'updateAdminUserEmail',
         description: 'Admin only. Updates the email address for a user and sends a verification notification.',
         summary: 'Update user email',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -193,7 +193,7 @@ class AdminUserController extends Controller
         operationId: 'updateAdminUserRoles',
         description: 'Admin only. Syncs roles for a user. The admin role is protected and cannot be removed.',
         summary: 'Update user roles',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -242,7 +242,7 @@ class AdminUserController extends Controller
         operationId: 'updateAdminUser',
         description: 'Admin only. Updates the given fields of a user.',
         summary: 'Update user',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),

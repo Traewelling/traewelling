@@ -117,7 +117,7 @@ class AlertController extends Controller
         path: '/v1/alerts/{id}',
         operationId: 'getAlert',
         summary: 'Get a single alert. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
@@ -146,7 +146,7 @@ class AlertController extends Controller
         path: '/v1/alerts',
         operationId: 'createAlert',
         summary: 'Create a new alert. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType\Json(
@@ -200,7 +200,6 @@ class AlertController extends Controller
         summary: 'Update an alert. Admin only.',
         tags: ['Notifications'],
     )]
-    #[OA\Security\Requirement(scheme: 'passport', fan: OA\Fan::All)]
     #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
     #[OA\RequestBody(
         required: true,
@@ -247,7 +246,7 @@ class AlertController extends Controller
         path: '/v1/alerts/{id}',
         operationId: 'deleteAlert',
         summary: 'Delete an alert. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Notifications'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),

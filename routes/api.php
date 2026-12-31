@@ -217,15 +217,19 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
             Route::delete('applications/{clientId}', [ApplicationController::class, 'destroy'])->name('api.applications.destroy');
         });
 
-        Route::apiResource('station', StationController::class); // TODO: rename to "stations" when stable
-        Route::apiResource('stations', StationController::class);
-        Route::put('station/{oldStationId}/merge/{newStationId}', [StationController::class, 'merge']); // currently admin/backend only
-        Route::apiResource('stations/{stationId}/identifiers', StationIdentifierController::class)
-            ->only(['store', 'update'])
-            ->parameters(['identifiers' => 'identifierId']); // admin only
-        Route::put('stations/{stationId}/identifiers/{identifierId}/move', [StationIdentifierController::class, 'move']); // admin only
-        Route::get('stations/{id}/usages', [StationController::class, 'usages'])->whereNumber('id'); // admin only
-        Route::put('stations/{id}/usages/move', [StationController::class, 'moveUsages'])->whereNumber('id'); // admin only
+        Route::apiResource('station', StationController::class) // TODO: rename to "stations" when stable
+            ->middlewareFor(['store', 'update', 'destroy'], 'personal-token');
+        Route::apiResource('stations', StationController::class)
+            ->middlewareFor(['store', 'update', 'destroy'], 'personal-token');
+        Route::middleware('personal-token')->group(static function () { // admin only
+            Route::put('station/{oldStationId}/merge/{newStationId}', [StationController::class, 'merge']);
+            Route::apiResource('stations/{stationId}/identifiers', StationIdentifierController::class)
+                ->only(['store', 'update'])
+                ->parameters(['identifiers' => 'identifierId']);
+            Route::put('stations/{stationId}/identifiers/{identifierId}/move', [StationIdentifierController::class, 'move']);
+            Route::get('stations/{id}/usages', [StationController::class, 'usages'])->whereNumber('id');
+            Route::put('stations/{id}/usages/move', [StationController::class, 'moveUsages'])->whereNumber('id');
+        });
 
         Route::group(['prefix' => 'user/self'], static function () { // move new endpoints to users/self to comply api guidelines
             Route::group(['middleware' => ['scope:read-settings-followers']], static function () {
@@ -239,7 +243,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
                 Route::delete('follow-requests/{userId}', [FollowController::class, 'rejectFollowRequestByUserId']);
             });
 
-            Route::get('trusted-by', [TrustedUserController::class, 'indexTrustedBy']);
+            Route::get('trusted-by', [TrustedUserController::class, 'indexTrustedBy'])->middleware(['scope:read-settings']);
         });
 
         Route::group(['prefix' => 'users/self', 'middleware' => ['scope:write-blocks']], static function () {
@@ -247,18 +251,27 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
             Route::get('mutes', [UserController::class, 'getMutedUsers']);
         });
 
-        Route::apiResource('user.trusted', TrustedUserController::class)->only(['index', 'store', 'destroy']);
-        Route::apiResource('reports', ReportController::class)->except(['destroy']);
+        Route::apiResource('user.trusted', TrustedUserController::class)->only(['index', 'store', 'destroy'])
+            ->middlewareFor('index', 'scope:read-settings')
+            ->middlewareFor(['store', 'destroy'], 'scope:write-settings-privacy');
+        Route::apiResource('reports', ReportController::class)->except(['destroy'])
+            ->middlewareFor(['index', 'show', 'update'], 'personal-token');
         Route::apiResource('operators', OperatorController::class)->only(['index'])->middleware('sunset:2027-05-31');
-        Route::apiResource('alerts', AlertController::class);
-        Route::put('/operators/{oldOperatorId}/merge/{newOperatorId}', [OperatorController::class, 'merge']); // currently admin/backend only
+        Route::apiResource('alerts', AlertController::class)
+            ->middlewareFor(['show', 'store', 'update', 'destroy'], 'personal-token');
 
-        Route::apiResource('route-segments', RouteSegmentController::class)->only(['index', 'show', 'store', 'destroy']);
-        Route::post('route-segments/{id}/assign-stopovers', [RouteSegmentController::class, 'assignStopovers']);
-        Route::post('route-segments/{id}/brouter-preview', [RouteSegmentController::class, 'brouterPreview']);
-        Route::post('route-segments/{id}/polyline', [RouteSegmentController::class, 'applyPolyline']);
+        Route::middleware('personal-token')->group(static function () { // admin only
+            Route::put('/operators/{oldOperatorId}/merge/{newOperatorId}', [OperatorController::class, 'merge']);
 
-        Route::apiResource('tickets', TicketController::class);
+            Route::apiResource('route-segments', RouteSegmentController::class)->only(['index', 'show', 'store', 'destroy']);
+            Route::post('route-segments/{id}/assign-stopovers', [RouteSegmentController::class, 'assignStopovers']);
+            Route::post('route-segments/{id}/brouter-preview', [RouteSegmentController::class, 'brouterPreview']);
+            Route::post('route-segments/{id}/polyline', [RouteSegmentController::class, 'applyPolyline']);
+        });
+
+        Route::apiResource('tickets', TicketController::class)
+            ->middlewareFor(['index', 'show'], 'scope:read-statuses')
+            ->middlewareFor(['store', 'update', 'destroy'], 'scope:write-statuses');
         Route::get('tickets/{id}/statistics', [TicketController::class, 'statistics'])->middleware(['scope:read-statistics']);
 
         Route::prefix('community')->group(static function () {
@@ -266,7 +279,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['return-json']], static functio
             Route::get('history', [CommunityController::class, 'getHistory']);
         });
 
-        Route::prefix('admin')->group(static function () {
+        Route::prefix('admin')->middleware('personal-token')->group(static function () {
             Route::get('activity', [AdminActivityController::class, 'index']);
 
             Route::get('users', [AdminUserController::class, 'index']);

@@ -118,9 +118,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -192,9 +189,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -242,9 +236,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -305,9 +296,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -380,9 +368,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -454,9 +439,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -499,9 +481,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -552,9 +531,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -644,9 +620,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -707,9 +680,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -769,9 +739,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -835,9 +802,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -888,9 +852,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -1017,9 +978,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -1070,9 +1028,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -1125,9 +1080,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -1163,9 +1115,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -1226,9 +1175,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -1279,9 +1225,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -1365,9 +1308,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -1425,9 +1365,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -1488,9 +1425,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -1643,9 +1577,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -1696,9 +1627,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -1814,9 +1742,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -1931,9 +1856,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -1967,9 +1889,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -4505,9 +4424,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -4647,9 +4563,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -4716,9 +4629,6 @@
                 },
                 "security": [
                     {
-                        "passport": []
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -4784,9 +4694,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": []
-                    },
                     {
                         "token": []
                     }
@@ -6080,11 +5987,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -6303,11 +6205,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -6504,11 +6401,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -6598,11 +6490,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -6662,11 +6549,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": [
-                            "*"
-                        ]
-                    },
                     {
                         "token": []
                     }
@@ -6755,11 +6637,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -6846,11 +6723,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": [
-                            "*"
-                        ]
-                    },
                     {
                         "token": []
                     }
@@ -6976,11 +6848,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -7068,11 +6935,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -7159,11 +7021,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": [
-                            "*"
-                        ]
-                    },
                     {
                         "token": []
                     }
@@ -7290,11 +7147,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -7365,11 +7217,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": [
-                            "*"
-                        ]
-                    },
                     {
                         "token": []
                     }
@@ -7452,11 +7299,6 @@
                 },
                 "security": [
                     {
-                        "passport": [
-                            "*"
-                        ]
-                    },
-                    {
                         "token": []
                     }
                 ]
@@ -7535,11 +7377,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": [
-                            "*"
-                        ]
-                    },
                     {
                         "token": []
                     }
@@ -7649,11 +7486,6 @@
                     }
                 },
                 "security": [
-                    {
-                        "passport": [
-                            "*"
-                        ]
-                    },
                     {
                         "token": []
                     }
@@ -10230,7 +10062,9 @@
                 },
                 "security": [
                     {
-                        "passport": []
+                        "passport": [
+                            "read-statuses"
+                        ]
                     },
                     {
                         "token": []
@@ -10317,7 +10151,9 @@
                 },
                 "security": [
                     {
-                        "passport": []
+                        "passport": [
+                            "write-statuses"
+                        ]
                     },
                     {
                         "token": []
@@ -10376,7 +10212,9 @@
                 },
                 "security": [
                     {
-                        "passport": []
+                        "passport": [
+                            "read-statuses"
+                        ]
                     },
                     {
                         "token": []
@@ -10475,7 +10313,9 @@
                 },
                 "security": [
                     {
-                        "passport": []
+                        "passport": [
+                            "write-statuses"
+                        ]
                     },
                     {
                         "token": []
@@ -10574,7 +10414,9 @@
                 },
                 "security": [
                     {
-                        "passport": []
+                        "passport": [
+                            "write-statuses"
+                        ]
                     },
                     {
                         "token": []
@@ -10616,7 +10458,9 @@
                 },
                 "security": [
                     {
-                        "passport": []
+                        "passport": [
+                            "write-statuses"
+                        ]
                     },
                     {
                         "token": []
@@ -12301,7 +12145,17 @@
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "read-settings"
+                        ]
+                    },
+                    {
+                        "token": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
@@ -12366,7 +12220,17 @@
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "write-settings-privacy"
+                        ]
+                    },
+                    {
+                        "token": []
+                    }
+                ]
             }
         },
         "/v1/user/self/trusted-by": {
@@ -12404,7 +12268,17 @@
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "read-settings"
+                        ]
+                    },
+                    {
+                        "token": []
+                    }
+                ]
             }
         },
         "/v1/user/{user}/trusted/{trusted}": {
@@ -12469,7 +12343,17 @@
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "write-settings-privacy"
+                        ]
+                    },
+                    {
+                        "token": []
+                    }
+                ]
             }
         },
         "/v1/settings/account": {

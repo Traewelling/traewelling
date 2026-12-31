@@ -35,7 +35,7 @@ class AdminEventSuggestionController extends Controller
         path: '/v1/admin/event-suggestions',
         operationId: 'getAdminEventSuggestions',
         summary: 'List unprocessed event suggestions.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -64,7 +64,7 @@ class AdminEventSuggestionController extends Controller
         path: '/v1/admin/event-suggestions/{id}',
         operationId: 'getAdminEventSuggestion',
         summary: 'Get a single suggestion with parallel events for the accept view.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -129,7 +129,7 @@ class AdminEventSuggestionController extends Controller
         path: '/v1/admin/event-suggestions/{id}/accept',
         operationId: 'acceptAdminEventSuggestion',
         summary: 'Accept an event suggestion and create the event.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType\Json(ref: '#/components/schemas/AdminEventRequest')),
         tags: ['Admin'],
         parameters: [
@@ -191,7 +191,7 @@ class AdminEventSuggestionController extends Controller
         path: '/v1/admin/event-suggestions/{id}/deny',
         operationId: 'denyAdminEventSuggestion',
         summary: 'Deny an event suggestion.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType\Json(

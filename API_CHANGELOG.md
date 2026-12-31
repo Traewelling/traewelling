@@ -27,6 +27,18 @@ Tokens issued by this endpoint are revoked.
 - OAuth applications: use `POST /oauth/token` with `grant_type=refresh_token`.
 - Personal access tokens: use `POST /api/v1/security/tokens`.
 
+These endpoints now require a scope:
+
+- `GET /api/v1/user/{user}/trusted`: `read-settings`
+- `GET /api/v1/user/self/trusted-by`: `read-settings`
+- `POST /api/v1/user/{user}/trusted`: `write-settings-privacy`
+- `DELETE /api/v1/user/{user}/trusted/{trusted}`: `write-settings-privacy`
+- `GET /api/v1/tickets`: `read-statuses`
+- `GET /api/v1/tickets/{id}`: `read-statuses`
+- `POST /api/v1/tickets`: `write-statuses`
+- `PUT /api/v1/tickets/{id}`: `write-statuses`
+- `DELETE /api/v1/tickets/{id}`: `write-statuses`
+
 ---
 
 # 2026-12-26

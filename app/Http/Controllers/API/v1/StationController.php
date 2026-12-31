@@ -45,7 +45,6 @@ class StationController extends Controller
         summary: 'Create a station',
         tags: ['Stations'],
     )]
-    #[OA\Security\Requirement(scheme: 'passport', scopes: ['*'], fan: OA\Fan::All)]
     #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
     #[OA\RequestBody(
         required: true,
@@ -89,7 +88,7 @@ class StationController extends Controller
         operationId: 'getStationUsages',
         description: 'Admin only. Returns the number of records referencing this station. The station can only be deleted when all counts are zero.',
         summary: 'Get station usage counts',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
         parameters: [
             new OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -125,7 +124,7 @@ class StationController extends Controller
                      . 'Route segment sides bound to a station identifier are not moved here, they follow their identifier via the identifier move endpoint. '
                      . 'Station identifiers must also be moved via their own endpoint.',
         summary: 'Move station references to another station',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType\Json(
@@ -201,7 +200,6 @@ class StationController extends Controller
         summary: 'Delete a station',
         tags: ['Stations'],
     )]
-    #[OA\Security\Requirement(scheme: 'passport', scopes: ['*'], fan: OA\Fan::All)]
     #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
     #[OA\Parameter(name: 'id', description: 'Station ID', in: 'path', required: true, schema: new OA\Schema(type: 'integer'), fan: OA\Fan::All)]
     #[OA\Response(response: 204, description: 'Station deleted', fan: OA\Fan::All)]
@@ -248,7 +246,7 @@ class StationController extends Controller
         operationId: 'mergeStations',
         description: 'Admin only. Move everything that references the old station to the new one, then delete the old station.',
         summary: 'Merge two stations',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Stations'],
         parameters: [
             new OA\Parameter(name: 'oldStationId', description: 'ID of the station to merge and delete', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -334,7 +332,6 @@ class StationController extends Controller
         summary: 'Update a station',
         tags: ['Stations'],
     )]
-    #[OA\Security\Requirement(scheme: 'passport', scopes: ['*'], fan: OA\Fan::All)]
     #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
     #[OA\RequestBody(
         content: new OA\MediaType\Json(

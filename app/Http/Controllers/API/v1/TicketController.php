@@ -50,7 +50,7 @@ class TicketController extends Controller
         operationId: 'getTickets',
         description: 'Returns all tickets of the currently authenticated user. Only available to users with the closed-beta role. Optionally filter by validity date using the `validOn` parameter.',
         summary: 'List all tickets of the current user',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Tickets'],
         parameters: [
             new OA\Parameter(
@@ -109,7 +109,7 @@ class TicketController extends Controller
         operationId: 'createTicket',
         description: 'Creates a new ticket for the currently authenticated user. Only available to users with the closed-beta role.',
         summary: 'Create a ticket',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType\Json(
@@ -163,7 +163,7 @@ class TicketController extends Controller
         operationId: 'getTicket',
         description: 'Returns a single ticket of the currently authenticated user.',
         summary: 'Get a ticket',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['read-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Tickets'],
         parameters: [
             new OA\Parameter(
@@ -221,7 +221,7 @@ class TicketController extends Controller
         summary: 'Update a ticket',
         tags: ['Tickets'],
     )]
-    #[OA\Security\Requirement(scheme: 'passport', fan: OA\Fan::All)]
+    #[OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses'], fan: OA\Fan::All)]
     #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
     #[OA\RequestBody(
         required: true,
@@ -399,7 +399,7 @@ class TicketController extends Controller
         operationId: 'deleteTicket',
         description: 'Deletes a ticket of the currently authenticated user. Associated statuses will have their ticket reference removed.',
         summary: 'Delete a ticket',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['write-statuses']), new OA\Security\Requirement(scheme: 'token')],
         tags: ['Tickets'],
         parameters: [
             new OA\Parameter(

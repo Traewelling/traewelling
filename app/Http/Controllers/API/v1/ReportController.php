@@ -23,7 +23,7 @@ class ReportController extends Controller
         path: '/v1/reports',
         operationId: 'listReports',
         summary: 'List all reports. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Report'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -79,7 +79,7 @@ class ReportController extends Controller
         path: '/v1/reports/{id}',
         operationId: 'getReport',
         summary: 'Get a single report with activity log. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Report'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
@@ -174,7 +174,6 @@ class ReportController extends Controller
         summary: 'Update a report status. Admin only.',
         tags: ['Report'],
     )]
-    #[OA\Security\Requirement(scheme: 'passport', fan: OA\Fan::All)]
     #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
     #[OA\RequestBody(
         required: true,

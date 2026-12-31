@@ -17,7 +17,7 @@ class AdminActivityController extends Controller
         operationId: 'getAdminActivity',
         description: 'Requires "view activity" permission. Returns the last 3 months of activity log entries, excluding system entries.',
         summary: 'List activity log',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),

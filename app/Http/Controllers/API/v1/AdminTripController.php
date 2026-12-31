@@ -19,7 +19,7 @@ class AdminTripController extends Controller
         operationId: 'getAdminTrips',
         description: 'Admin only. Returns a cursor-paginated list of all trips with checkin counts.',
         summary: 'List trips',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'cursor', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -55,7 +55,7 @@ class AdminTripController extends Controller
         operationId: 'getAdminTrip',
         description: 'Admin only. Returns full trip details including stopovers with route segment info and checkins.',
         summary: 'Get trip details',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -99,7 +99,7 @@ class AdminTripController extends Controller
         operationId: 'rerouteAdminTrip',
         description: 'Admin only. Dispatches a background job to recalculate the polyline for the given trip.',
         summary: 'Dispatch reroute job',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),

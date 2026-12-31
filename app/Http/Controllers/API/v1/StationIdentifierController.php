@@ -26,7 +26,7 @@ class StationIdentifierController extends Controller
         operationId: 'storeStationIdentifier',
         description: 'Admin only. Manually add an identifier to a station. `origin` is required for `local_code` (the issuing authority, e.g. `de_uestra`) and must be omitted for every other type, which get `null`.',
         summary: 'Add a station identifier',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType\Json(
@@ -83,7 +83,6 @@ class StationIdentifierController extends Controller
         summary: 'Update a station identifier',
         tags: ['Stations'],
     )]
-    #[OA\Security\Requirement(scheme: 'passport', scopes: ['*'], fan: OA\Fan::All)]
     #[OA\Security\Requirement(scheme: 'token', fan: OA\Fan::All)]
     #[OA\RequestBody(
         required: true,
@@ -135,7 +134,7 @@ class StationIdentifierController extends Controller
                      . 'Also moves the stopovers created via this identifier, updates origin/destination of affected trips and re-points route segments. '
                      . 'Stopovers that would collide with an already existing stopover on the target station are skipped and reported.',
         summary: 'Move a station identifier',
-        security: [new OA\Security\Requirement(scheme: 'passport', scopes: ['*']), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType\Json(

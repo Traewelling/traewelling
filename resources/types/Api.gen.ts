@@ -5048,6 +5048,7 @@ export class Api<
      * @name TrustedUserIndex
      * @summary Get all trusted users for a user
      * @request GET:/v1/user/{user}/trusted
+     * @secure
      */
     trustedUserIndex: (user: string, params: RequestParams = {}) =>
       this.request<
@@ -5058,6 +5059,7 @@ export class Api<
       >({
         path: `/v1/user/${user}/trusted`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -5069,6 +5071,7 @@ export class Api<
      * @name TrustedUserStore
      * @summary Add a user to the trusted users for a user
      * @request POST:/v1/user/{user}/trusted
+     * @secure
      */
     trustedUserStore: (
       user: string,
@@ -5090,6 +5093,7 @@ export class Api<
         path: `/v1/user/${user}/trusted`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
         ...params,
       }),
@@ -5101,6 +5105,7 @@ export class Api<
      * @name TrustedByUserIndex
      * @summary Get all users who trust the current user
      * @request GET:/v1/user/self/trusted-by
+     * @secure
      */
     trustedByUserIndex: (params: RequestParams = {}) =>
       this.request<
@@ -5111,6 +5116,7 @@ export class Api<
       >({
         path: `/v1/user/self/trusted-by`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -5122,6 +5128,7 @@ export class Api<
      * @name TrustedUserDestroy
      * @summary Remove a user from the trusted users for a user
      * @request DELETE:/v1/user/{user}/trusted/{trusted}
+     * @secure
      */
     trustedUserDestroy: (
       user: string | number,
@@ -5131,6 +5138,7 @@ export class Api<
       this.request<void, void>({
         path: `/v1/user/${user}/trusted/${trusted}`,
         method: "DELETE",
+        secure: true,
         ...params,
       }),
 

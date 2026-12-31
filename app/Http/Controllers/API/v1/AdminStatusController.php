@@ -28,7 +28,7 @@ class AdminStatusController extends Controller
         path: '/v1/admin/statuses',
         operationId: 'getAdminStatuses',
         summary: 'List statuses for admin moderation. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'userQuery', description: 'Filter by user name or username', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -81,7 +81,7 @@ class AdminStatusController extends Controller
         path: '/v1/admin/statuses/{id}',
         operationId: 'getAdminStatus',
         summary: 'Get a single status with all admin details. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         tags: ['Admin'],
         parameters: [
             new OA\Parameter(name: 'id', description: 'UUID of the status. The numeric ID is still accepted.', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
@@ -122,7 +122,7 @@ class AdminStatusController extends Controller
         path: '/v1/admin/statuses/{id}',
         operationId: 'updateAdminStatus',
         summary: 'Update a status including moderation fields. Admin only.',
-        security: [new OA\Security\Requirement(scheme: 'passport'), new OA\Security\Requirement(scheme: 'token')],
+        security: [new OA\Security\Requirement(scheme: 'token')],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType\Json(
